@@ -15,55 +15,69 @@
 <style>
   /* A tela de login é a única coisa aberta sob /admin: por isso não
      carrega painel.css (que está atrás da tranca): o pouco que
-     precisa mora aqui. */
+     precisa mora aqui. Visual da referência de 02/12/2026: fundo com
+     lavado pêssego e verde, cartão branco grande, campos e botão em pílula. */
+  :root {
+    --e-claro: #F3F4F6;       /* campos */
+    --e-tinta: #141517;       /* botão */
+    --e-lavado-1: #FBE3DA;    /* lavado do canto esquerdo */
+    --e-lavado-2: #DDF3E5;    /* lavado do canto direito */
+    --e-verde: #1FA55A; --e-verde-claro: #E6F6EC;
+  }
   html, body { height: 100%; }
-  body { background: var(--bg); display: grid; place-items: center; padding: var(--sp-md); }
-  .entrar { width: 100%; max-width: 380px; }
-  .marca { font-size: var(--t-lead); font-weight: var(--w-black); letter-spacing: -.035em; line-height: 1; }
-  .marca em { font-style: italic; font-weight: var(--w-book); }
-  .marca::before {
-    content: ""; display: inline-block; width: var(--tick); height: var(--tick);
-    background: var(--brand); margin-right: .55em; vertical-align: .15em;
-  }
-  .sub { color: var(--muted); font-size: var(--t-small); margin-top: var(--sp-2xs); }
-  form { margin-top: var(--sp-2xl); }
-  label { display: block; margin-bottom: var(--sp-md); }
-  label span { display: block; font-size: var(--t-eyebrow); font-weight: var(--w-semi); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--sp-2xs); }
+  body { display: grid; place-items: center; padding: var(--sp-md);
+    background: radial-gradient(55% 60% at 0% 0%, var(--e-lavado-1), transparent 70%), radial-gradient(55% 60% at 100% 0%, var(--e-lavado-2), transparent 70%), #F7F8FA; }
+  .entrar { width: 100%; max-width: 440px; background: var(--bg); border-radius: 32px; padding: 34px 32px 28px; box-shadow: 0 40px 80px -40px rgba(20, 21, 23, .25); animation: sobe .6s cubic-bezier(.22, 1, .36, 1) both; }
+  .marca { display: flex; align-items: center; gap: .8rem; }
+  .marca img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; }
+  .marca b { display: block; font-size: 1.1rem; font-weight: var(--w-bold); letter-spacing: -.02em; }
+  .marca b i { font-weight: var(--w-book); }
+  .marca em { font-style: normal; font-size: 11px; font-weight: var(--w-bold); color: var(--e-verde); background: var(--e-verde-claro); padding: 2px 8px; border-radius: 99px; margin-left: 4px; vertical-align: 2px; }
+  .marca small { color: var(--muted); font-size: var(--t-small); }
+  h1 { margin: var(--sp-lg) 0 0; font-size: 2rem; line-height: 1.1; letter-spacing: -.035em; font-weight: var(--w-semi); }
+  .sub { color: var(--muted); font-size: var(--t-small); margin: var(--sp-2xs) 0 0; }
+  form { margin-top: var(--sp-lg); }
+  label { display: block; margin-bottom: var(--sp-sm); }
+  label span { display: block; font-size: 13px; font-weight: var(--w-semi); color: var(--ink); margin: 0 0 6px 4px; }
   input {
-    width: 100%; padding: .85em 1em; background: var(--bg); color: var(--ink);
-    border: var(--hair) solid var(--line-2); border-radius: var(--radius-img);
-    font-size: var(--t-body); font-family: inherit;
+    width: 100%; height: 3.25rem; padding: 0 1.2rem; background: var(--e-claro); color: var(--ink);
+    border: 1px solid transparent; border-radius: 999px; font-size: var(--t-body); font-family: inherit; transition: border-color .2s, background-color .2s;
   }
-  input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-  .btn { width: 100%; justify-content: center; margin-top: var(--sp-sm); }
+  input:focus-visible { outline: none; background: var(--bg); border-color: var(--e-tinta); }
+  .btn { width: 100%; height: 3.25rem; justify-content: center; margin-top: var(--sp-sm); border-radius: 999px; background: var(--e-tinta); color: #fff; border: 0; font-weight: var(--w-semi); box-shadow: 0 12px 24px -12px rgba(20, 21, 23, .6); cursor: pointer; transition: transform .2s, background-color .2s; }
+  .btn:hover { background: #2A2D31; } .btn:active { transform: scale(.98); }
   .erro {
-    display: none; margin-top: var(--sp-md); padding: var(--sp-sm) var(--sp-md);
-    background: var(--brand); color: #fff; font-size: var(--t-small); border-radius: var(--radius-img);
+    display: none; margin-top: var(--sp-sm); padding: .8em 1.1em;
+    background: #FFF0EB; color: var(--brand); font-size: var(--t-small); border-radius: 16px; font-weight: var(--w-semi);
   }
   .erro.mostra { display: block; }
-  .pe { margin-top: var(--sp-2xl); padding-top: var(--sp-md); border-top: var(--hair) solid var(--line); color: var(--muted); font-size: var(--t-eyebrow); }
+  .pe { margin: var(--sp-lg) 0 0; padding-top: var(--sp-sm); border-top: var(--hair) solid #E2E8F0; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: .5em; }
+  .pe svg { width: 14px; height: 14px; flex: none; }
+  @keyframes sobe { from { opacity: 0; translate: 0 14px; } }
+  @media (prefers-reduced-motion: reduce) { .entrar { animation: none; } }
 </style>
 </head>
 <body>
 
 <main class="entrar">
-  <p class="marca">Samuel<em>Freire</em></p>
-  <p class="sub">Painel interno</p>
+  <div class="marca"><img src="/img/favicon.png" alt=""><div><b>Samuel <i>Freire</i> <em>Admin</em></b><small>Painel interno</small></div></div>
+  <h1>Bem-vindo de volta <span aria-hidden="true">👋</span></h1>
+  <p class="sub">Entre para ver seus clientes, tarefas e propostas.</p>
 
   <form id="form" autocomplete="on">
     <label>
       <span>Usuário</span>
-      <input type="text" name="usuario" id="usuario" autocomplete="username" required autofocus>
+      <input type="text" name="usuario" id="usuario" autocomplete="username" placeholder="Seu usuário" required autofocus>
     </label>
     <label>
       <span>Senha</span>
-      <input type="password" name="senha" id="senha" autocomplete="current-password" required>
+      <input type="password" name="senha" id="senha" autocomplete="current-password" placeholder="Sua senha" required>
     </label>
-    <button class="btn btn--brand" type="submit" id="botao">Entrar</button>
+    <button class="btn" type="submit" id="botao">Entrar</button>
     <p class="erro" id="erro" role="alert"></p>
   </form>
 
-  <p class="pe">Acesso restrito. Só quem tem a senha da stack entra.</p>
+  <p class="pe"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7V5.5a3.5 3.5 0 0 1 7 0V7 M3.5 7h9v6.5h-9z"/></svg>Acesso restrito. Só quem tem a senha da stack entra.</p>
 </main>
 
 <script>

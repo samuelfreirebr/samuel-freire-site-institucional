@@ -107,20 +107,7 @@ input[type=text], input[type=number], input[type=password], input[type=url], inp
 .casca__recolher .ico { width: 1.05rem; height: 1.05rem; transition: rotate var(--d-base) var(--ease-out); }
 .casca__criar { height: 2.65rem; margin: var(--sp-2xs) 0 var(--sp-xs); border-radius: 12px; }
 
-/* Menu recolhido: 72px, só ícones; o nome aparece ao parar o mouse (title). */
-@media (min-width: 901px) {
-  body.casca-recolhida { --casca-largura: 72px; }
-  body.casca-recolhida .casca { align-items: center; padding-inline: var(--sp-2xs); }
-  body.casca-recolhida .casca__cab { flex-direction: column; }
-  body.casca-recolhida .casca__marca span, body.casca-recolhida .casca__titulo,
-  body.casca-recolhida .casca__item span, body.casca-recolhida .casca__criar span { display: none; }
-  body.casca-recolhida .casca__marca { padding: 0; }
-  body.casca-recolhida .casca__recolher .ico { rotate: 180deg; }
-  body.casca-recolhida .casca__criar { width: 2.65rem; padding: 0; }
-  body.casca-recolhida .casca__criar::before { margin: 0; font-size: 1.3rem; }
-  body.casca-recolhida .casca__item { justify-content: center; width: 2.65rem; padding: 0; }
-  body.casca-recolhida .casca__grupo + .casca__grupo { padding-top: var(--sp-2xs); border-top: var(--hair) solid var(--line); }
-}
+/* Menu recolhido: regras em visual.css (abre ao passar o mouse). */
 @media (max-width: 900px) { .casca__recolher { display: none; } }
 
 /* ---------- Notificações: sino no topo, janelinha e aviso ao entrar ---------- */

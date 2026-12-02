@@ -127,7 +127,7 @@ body { background: var(--bg-2); color: var(--ink); font-family: var(--font); }
 .cl-rel .mt-anel span { background: var(--bg); }
 
 /* Projeto (linha do tempo em projeto.css) e documentos */
-.cl-painel:has(.cl-projeto) { width: min(100%, 1240px); }
+/* largura: o painel novo ocupa a tela toda (visual novo abaixo) */
 .cl-projeto__corpo { padding: var(--sp-md); display: grid; gap: var(--sp-md); }
 .cl-h3 { margin: var(--sp-xs) 0 0; font-size: var(--t-body); font-weight: var(--w-bold); }
 .cl-docs { list-style: none; margin: 0; padding: 0; }
@@ -245,3 +245,113 @@ body { background: var(--bg-2); color: var(--ink); font-family: var(--font); }
   .cl-guia__arte *, .cl-tour *, .cl-tour[open] { animation: none !important; }
   .tr-assina path { stroke-dashoffset: 0; } .tr-carimbo { opacity: 1; }
 }
+
+/* ============================================================
+   VISUAL NOVO (02/12/2026): mesma moldura do painel do Samuel,
+   copiada da referência. Menu lateral branco, barra de cima fixa,
+   palco cinza de cantos grandes e cartões brancos.
+   ============================================================ */
+:root {
+  --nv-palco: #F3F4F6;      /* fundo cinza do palco */
+  --nv-claro: #F3F4F6;      /* círculos e pílulas claras */
+  --nv-tinta: #141517;      /* pílula preta */
+  --nv-lado: 292px;         /* menu lateral */
+  --nv-topo: 84px;          /* barra de cima */
+  --nv-raio: 26px;          /* cartões */
+  --nv-sombra: 0 10px 22px -10px rgba(20, 21, 23, .55);
+}
+body:has(#painel:not([hidden])) { background: var(--bg); }
+
+.cl-painel { width: auto; max-width: none; margin: 0; padding: 0; display: block; }
+.cl-conteudo { margin-left: var(--nv-lado); padding-right: 16px; min-height: 100svh; }
+.cl-conteudo::before { content: ""; position: fixed; z-index: -1; top: var(--nv-topo); left: var(--nv-lado); right: 16px; bottom: 0; background: var(--nv-palco); border-radius: 32px 32px 0 0; }
+
+/* Menu lateral */
+.cl-lado { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--nv-lado); display: flex; flex-direction: column; padding: 0 var(--sp-md) var(--sp-md); background: var(--bg); overflow-y: auto; }
+.cl-lado__cab { display: flex; align-items: center; gap: .75rem; min-height: var(--nv-topo); }
+.cl-lado__cab img { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+.cl-lado__cab b { display: block; font-size: 1.05rem; font-weight: var(--w-bold); letter-spacing: -.02em; }
+.cl-lado__cab b i { font-weight: var(--w-book); }
+.cl-lado__cab small { display: flex; align-items: center; gap: 4px; font-size: var(--t-small); color: var(--muted); }
+.cl-lado__ola { padding: var(--sp-md) 0; margin-bottom: var(--sp-md); border-bottom: var(--hair) solid var(--line); }
+.cl-trilha { margin: 0; font-size: 13px; color: var(--muted); }
+.cl-trilha span { color: var(--ink); font-weight: var(--w-medium); }
+.cl-boas { margin: var(--sp-xs) 0 0; font-size: 1.85rem; line-height: 1.12; letter-spacing: -.035em; font-weight: var(--w-semi); }
+.cl-lado__titulo { margin: 0 0 var(--sp-xs); font-size: 12px; font-weight: var(--w-semi); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
+.cl-lado__nav { display: grid; gap: 4px; }
+.cl-item { display: flex; align-items: center; gap: .8em; height: 3rem; padding: 0 var(--sp-sm); border-radius: 99px; color: var(--ink-2); font-weight: var(--w-medium); text-decoration: none; transition: background-color var(--d-fast); }
+.cl-item .cl-ico { width: 1.2rem; height: 1.2rem; }
+.cl-item:hover { background: var(--nv-claro); }
+.cl-item[aria-current] { background: var(--nv-tinta); color: #fff; box-shadow: var(--nv-sombra); font-weight: var(--w-semi); }
+.cl-lado__eu { margin-top: auto; padding-top: var(--sp-md); border-top: var(--hair) solid var(--line); display: flex; align-items: center; gap: .75rem; }
+.cl-avatar { display: grid; place-items: center; flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--nv-tinta); color: #fff; font-style: normal; font-weight: var(--w-bold); font-size: 13px; }
+.cl-lado__eu > span { flex: 1; min-width: 0; display: grid; }
+.cl-lado__eu b { font-weight: var(--w-semi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-lado__eu small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-lado__sair { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--nv-claro); color: var(--ink); border: 0; cursor: pointer; }
+.cl-lado__sair:hover { background: #E4E6EA; }
+
+/* Barra de cima */
+.cl-painel .cl-topo { position: sticky; top: 0; z-index: 20; min-height: var(--nv-topo); display: flex; align-items: center; gap: var(--sp-sm); padding: 0 0 0 var(--sp-md); border: 0; background: var(--bg); flex-wrap: nowrap; }
+.cl-topo__titulo { flex: 1; min-width: 0; }
+.cl-painel .cl-titulo { font-size: 1.35rem; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-abrir { display: none; width: 3rem; height: 3rem; border-radius: 50%; border: 0; background: var(--nv-claro); color: var(--ink); place-items: center; cursor: pointer; }
+.cl-circ { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--nv-claro); color: var(--ink); }
+.cl-circ:hover { background: #E4E6EA; }
+.cl-preta { display: inline-flex; align-items: center; gap: .55em; height: 3rem; padding: 0 1.4rem 0 1.1rem; border-radius: 99px; border: 0; background: var(--nv-tinta); color: #fff; font: inherit; font-weight: var(--w-semi); box-shadow: var(--nv-sombra); cursor: pointer; white-space: nowrap; }
+.cl-preta:hover { background: #2A2D31; }
+.cl-preta[hidden] { display: none; }
+
+/* Palco e cartões */
+.cl-palco { display: grid; gap: 18px; padding: 18px 22px 40px; }
+.cl-palco .cl-rel { gap: 18px; }
+.cl-projeto { display: grid; gap: 18px; scroll-margin-top: calc(var(--nv-topo) + 10px); }
+.cl-projeto__nome { margin: 6px 0 0; font-size: 1.2rem; font-weight: var(--w-semi); }
+.cl-cartao, .cl-palco .cl-bloco { background: var(--bg); border: 0; border-radius: var(--nv-raio); padding: 22px; scroll-margin-top: calc(var(--nv-topo) + 10px); }
+.cl-palco .cl-bloco { padding: 0; }
+.cl-palco .cl-bloco .cl-bloco__cab { padding: 18px 22px; }
+.cl-cab { display: flex; align-items: center; gap: .8rem; margin-bottom: var(--sp-md); }
+.cl-cab h2 { margin: 0; font-size: 1.3rem; font-weight: var(--w-medium); letter-spacing: -.025em; }
+.cl-cab h2 span { color: var(--meta); font-weight: var(--w-medium); }
+.cl-cab__ico { display: grid; place-items: center; flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: var(--hair) solid var(--line); }
+.cl-cab__ico .cl-ico { width: 1.2rem; height: 1.2rem; color: var(--ink); }
+.cl-pilula { margin-left: auto; display: inline-flex; align-items: center; height: 2.6rem; padding: 0 1rem; border-radius: 99px; background: var(--nv-claro); font-size: var(--t-small); font-weight: var(--w-medium); white-space: nowrap; }
+.cl-palco .cl-docs a { padding-inline: 4px; border-radius: 14px; }
+.cl-palco .cl-rel .mt-card:not(.mt-card--destaque), .cl-palco .cl-rel .mt-bloco { border: 0; border-radius: var(--nv-raio); }
+
+/* Faixa do passo a passo no visual novo */
+.cl-guia { border: 0; border-radius: var(--nv-raio); padding: 14px 16px; background: radial-gradient(50% 120% at 0% 0%, #FFE9DE, transparent 70%), radial-gradient(45% 120% at 85% 0%, #E3F6EA, transparent 70%), var(--bg); }
+.cl-guia:hover { border-color: transparent; box-shadow: 0 18px 40px -26px rgba(20, 21, 23, .35); }
+.cl-guia__arte { background: rgba(255, 255, 255, .8); border-radius: 18px; }
+.cl-guia__ir { height: 3rem; padding: 0 1.4rem; box-shadow: var(--nv-sombra); }
+
+/* Login do cliente: mesmo visual do login do painel */
+.cl-entrar { background: radial-gradient(55% 60% at 0% 0%, #FBE3DA, transparent 70%), radial-gradient(55% 60% at 100% 0%, #DDF3E5, transparent 70%), #F7F8FA; }
+.cl-form { border-radius: 32px; padding: 34px 32px 28px; border: 0; box-shadow: 0 40px 80px -40px rgba(20, 21, 23, .25); }
+.cl-selo { border-radius: 50%; background: var(--nv-tinta); box-shadow: var(--nv-sombra); }
+.cl-campo input { border-radius: 99px; background: var(--nv-claro); border-color: transparent; height: 3.25rem; }
+.cl-campo input:focus { background: var(--bg); border-color: var(--nv-tinta); box-shadow: none; }
+.cl-btn--grande { height: 3.25rem; background: var(--nv-tinta); border-color: var(--nv-tinta); box-shadow: var(--nv-sombra); }
+.cl-btn--grande:hover { background: #2A2D31; border-color: #2A2D31; }
+
+/* Celular: menu vira gaveta */
+@media (max-width: 900px) {
+  :root { --nv-topo: 68px; }
+  .cl-conteudo { margin-left: 0; padding-right: 0; }
+  .cl-conteudo::before { left: 0; right: 0; border-radius: 24px 24px 0 0; }
+  .cl-lado { translate: -100% 0; transition: translate var(--d-base) var(--ease-out); width: min(88vw, 320px); box-shadow: 0 0 60px rgba(20, 21, 23, .2); }
+  body.cl-menu-aberto .cl-lado { translate: 0 0; }
+  body.cl-menu-aberto::after { content: ""; position: fixed; inset: 0; z-index: 25; background: rgba(20, 21, 23, .4); }
+  .cl-abrir { display: grid; }
+  .cl-painel .cl-topo { padding: 0 var(--sp-sm); }
+  .cl-preta { width: 3rem; padding: 0; justify-content: center; font-size: 0; }
+  .cl-palco { padding: 12px 10px 32px; }
+  .cl-cartao { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-lado { transition: none; } }
+
+/* Ícones finos: traço fixo em qualquer tamanho (pedido do Samuel, 02/12/2026). */
+.cl-ico, .cl-painel svg:not(.pj-medidor svg) { stroke-width: 1.3px; }
+.cl-ico *, .cl-painel svg:not(.pj-medidor svg) * { vector-effect: non-scaling-stroke; }
+.cl-lado__cab img { object-fit: contain; }
+.cl-selo--foto { width: 56px; height: 56px; padding: 0; background: none; box-shadow: none; object-fit: contain; }

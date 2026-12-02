@@ -38,8 +38,8 @@
   --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5'/%3E%3C/svg%3E");
 }
 
-/* ---------- Barra do topo: rola junto com a página (pedido do Samuel) ---------- */
-.topo, body.com-casca .topo { position: static; background: var(--bg); }
+/* Barra do topo: desde 02/12/2026 fica fixa (pedido do Samuel, visual novo no fim do arquivo). */
+.topo { background: var(--bg); }
 .topo h1 { letter-spacing: -.02em; }
 
 /* ---------- Menu lateral ---------- */
@@ -157,3 +157,158 @@ dialog[open] { animation: janela-entra .35s var(--ease-out); }
   dialog[open] { animation: none; }
   a.crm-kpi:hover { transform: none; }
 }
+
+
+/* ============================================================
+   VISUAL NOVO (02/12/2026): layout da referência que o Samuel
+   mandou (dashboard "Teknova"): menu lateral branco com o item ativo
+   em pílula preta, barra de cima fixa com a busca em pílula no meio,
+   o conteúdo num "palco" cinza de cantos bem redondos e cartões
+   brancos grandes. Tudo aqui sobrepõe o que vem antes.
+   ============================================================ */
+
+/* ---------- Central de ajustes ---------- */
+:root {
+  --nv-palco: #F3F4F6;          /* fundo cinza onde ficam os cartões */
+  --nv-claro: #F3F4F6;          /* círculos de ícone e pílulas claras */
+  --nv-tinta: #141517;          /* pílula preta (item ativo, botões fortes) */
+  --nv-verde: #1FA55A;          /* número que subiu, etiqueta "concluída" */
+  --nv-verde-claro: #E6F6EC;
+  --nv-azul: #3B82F6;           /* etiqueta "pendente" */
+  --nv-azul-claro: #EAF2FE;
+  --nv-vermelho-claro: #FFF0EB; /* etiqueta "cancelada"/atrasada (texto no laranja da marca) */
+  --nv-raio-cartao: 26px;       /* cartões */
+  --nv-raio-palco: 32px;        /* palco cinza */
+  --casca-largura: 292px;       /* menu lateral */
+  --topo-altura: 84px;          /* barra de cima */
+  --nv-sombra-preta: 0 10px 22px -10px rgba(20, 21, 23, .55);
+}
+
+/* ---------- Palco ---------- */
+body.com-casca { background: var(--bg); padding-right: 16px; }
+body.com-casca::before {
+  content: ""; position: fixed; z-index: -1; top: var(--topo-altura); left: var(--casca-largura); right: 16px; bottom: 0;
+  background: var(--nv-palco); border-radius: var(--nv-raio-palco) var(--nv-raio-palco) 0 0;
+}
+
+/* ---------- Menu lateral ---------- */
+.casca { gap: 0; padding: 0 var(--sp-md) var(--sp-md); border-right: 0; background: var(--bg); }
+.casca__cab { min-height: var(--topo-altura); gap: var(--sp-2xs); }
+.casca__marca { gap: .75rem; padding: 0; }
+.casca__marca img { width: 3rem; height: 3rem; box-shadow: none; }
+.casca__marca > span { display: grid; gap: 1px; min-width: 0; }
+.casca__marca b { font-size: 1.05rem; font-weight: var(--w-bold); letter-spacing: -.02em; white-space: nowrap; }
+.casca__marca em { font-style: normal; font-size: 11px; font-weight: var(--w-bold); color: var(--nv-verde); background: var(--nv-verde-claro); padding: 2px 8px; border-radius: 99px; margin-left: 4px; vertical-align: 2px; letter-spacing: 0; }
+.casca__marca small { display: flex; align-items: center; gap: 4px; font-size: var(--t-small); color: var(--muted); font-weight: var(--w-medium); }
+.casca__marca small .ico { width: 13px; height: 13px; }
+
+.casca__ola { padding: var(--sp-md) 0 var(--sp-md); border-bottom: var(--hair) solid var(--line); margin-bottom: var(--sp-md); }
+.casca__trilha { margin: 0; font-size: 13px; color: var(--muted); }
+.casca__trilha a { color: inherit; }
+.casca__trilha span { color: var(--ink); font-weight: var(--w-medium); }
+.casca__boas { margin: var(--sp-xs) 0 0; font-size: 1.85rem; line-height: 1.12; letter-spacing: -.035em; font-weight: var(--w-semi); color: var(--ink); }
+
+.casca__nav { gap: var(--sp-md); }
+.casca__grupo { gap: 0; }
+.casca__grupo + .casca__grupo { padding-top: var(--sp-md); border-top: var(--hair) solid var(--line); }
+.casca__titulo {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 0 var(--sp-xs);
+  font-size: 12px; font-weight: var(--w-semi); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); cursor: pointer;
+}
+.casca__titulo .ico { width: 14px; height: 14px; transition: rotate var(--d-base) var(--ease-out); }
+.casca__grupo[data-fechado] .casca__titulo .ico { rotate: 180deg; }
+.casca__grupo[data-fechado] .casca__itens { display: none; }
+.casca__itens { display: grid; gap: 4px; }
+.casca__item { position: relative; height: 3rem; padding: 0 var(--sp-sm); border-radius: var(--radius-pill); font-size: 1rem; font-weight: var(--w-medium); color: var(--ink-2); gap: .8em; }
+.casca__item .ico { width: 1.2rem; height: 1.2rem; color: var(--ink-2); }
+.casca__item:hover { background: var(--nv-claro); }
+.casca__item[aria-current], .casca__item[aria-current]:hover { background: var(--nv-tinta); color: #fff; box-shadow: var(--nv-sombra-preta); font-weight: var(--w-semi); }
+.casca__item[aria-current] .ico { color: #fff; }
+.casca__n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--brand); color: #fff; font-size: 11px; font-weight: var(--w-bold); display: grid; place-items: center; }
+.casca__n[hidden] { display: none; }
+
+.casca__eu { margin-top: auto; padding-top: var(--sp-md); border-top: var(--hair) solid var(--line); display: flex; align-items: center; gap: .75rem; position: relative; }
+.casca__eu > img { width: 2.9rem; height: 2.9rem; border-radius: 50%; object-fit: cover; flex: none; }
+.casca__eu > span { flex: 1; min-width: 0; display: grid; }
+.casca__eu b { font-weight: var(--w-semi); font-size: 1rem; }
+.casca__eu small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.casca__mais { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.casca__mais .ico { width: 1.4rem; height: 1.4rem; stroke-width: 3.2; }
+.casca__mais:hover { background: var(--nv-claro); }
+.casca__menu { position: fixed; inset: auto auto 90px 24px; margin: 0; width: 240px; padding: 8px; border: var(--hair) solid var(--line); border-radius: 20px; background: var(--bg); box-shadow: 0 18px 50px rgba(20, 21, 23, .16); }
+.casca__menu:popover-open { display: grid; gap: 2px; }
+.casca__menu .casca__item { height: 2.6rem; font-size: var(--t-small); }
+
+/* ---------- Barra de cima (fixa) ---------- */
+body.com-casca .topo {
+  position: sticky; top: 0; z-index: 20; min-height: var(--topo-altura); padding: 0 var(--sp-sm) 0 var(--sp-md);
+  border-bottom: 0; background: var(--bg); gap: var(--sp-xs); flex-wrap: nowrap;
+}
+@media all {
+  /* O nome da página vai para a trilha do menu; aqui fica só para leitor de tela. */
+  body.com-casca .topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+}
+body.com-casca .topo .crm-buscar {
+  flex: 0 1 30rem; margin-inline: auto; height: 3rem; display: flex; align-items: center; gap: .7em; padding: 0 .5rem 0 1.1rem;
+  border: 0; border-radius: var(--radius-pill); background: var(--nv-claro); color: var(--muted); font-size: 1rem; font-weight: var(--w-medium); box-shadow: none;
+}
+body.com-casca .topo .crm-buscar .ico { width: 1.25rem; height: 1.25rem; color: var(--ink); }
+body.com-casca .topo .crm-buscar span { flex: 1; text-align: left; }
+body.com-casca .topo .crm-buscar kbd { background: var(--bg); border: 0; border-radius: 10px; padding: .35em .6em; font-size: 12px; color: var(--ink); font-family: inherit; font-weight: var(--w-semi); }
+body.com-casca .topo .crm-buscar:hover { background: #ECEEF1; }
+body.com-casca .topo .mini { height: 2.75rem; padding: 0 1.1rem; border: 0; background: var(--nv-claro); font-size: var(--t-small); }
+body.com-casca .topo .mini:hover { background: #E7E9ED; }
+body.com-casca .topo .mini--ativo { background: var(--nv-tinta); color: #fff; }
+.sino { width: 3rem; height: 3rem; margin-left: 0; border: 0; background: var(--nv-claro); }
+.sino .ico { width: 1.25rem; height: 1.25rem; }
+.topo__criar {
+  display: inline-flex; align-items: center; gap: .6em; height: 3rem; padding: 0 1.4rem 0 1.1rem; flex: none;
+  border-radius: var(--radius-pill); background: var(--nv-tinta); color: #fff; font-weight: var(--w-semi); box-shadow: var(--nv-sombra-preta);
+  transition: transform var(--d-fast), background-color var(--d-fast);
+}
+.topo__criar .ico { width: 1.15rem; height: 1.15rem; }
+.topo__criar:hover { background: #2A2D31; }
+.topo__criar:active { transform: scale(.97); }
+.notif { inset: calc(var(--topo-altura) - 6px) 16px auto auto; }
+
+/* ---------- Cartões no palco ---------- */
+body.com-casca .crm-card-box { border-color: transparent; border-radius: var(--nv-raio-cartao); }
+body.com-casca .crm-kpi { border-radius: 22px; }
+
+/* ---------- Botão de recolher: círculo claro, seta que vira ---------- */
+.casca__recolher { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--nv-claro); color: var(--ink); transition: background-color var(--d-fast); }
+.casca__recolher:hover { background: #E4E6EA; }
+.casca__recolher .ico { width: 1.15rem; height: 1.15rem; }
+
+/* ---------- Menu recolhido: só ícones; o mouse em cima abre por cima do conteúdo ---------- */
+@media (min-width: 901px) {
+  body.casca-recolhida { --casca-largura: 88px; }
+  body.casca-recolhida .casca { width: 88px; transition: width .35s var(--ease-out), box-shadow .35s var(--ease-out); overflow-x: hidden; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) :is(.casca__ola, .casca__titulo, .casca__eu > span, .casca__marca > span, .casca__n, .casca__item > span) { display: none; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__item { width: 3rem; justify-content: center; padding: 0; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__eu { flex-direction: column; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__cab { flex-direction: column; justify-content: center; gap: 8px; }
+  body.casca-recolhida .casca:is(:hover, :has(:focus-visible)) { width: 292px; box-shadow: 24px 0 60px -30px rgba(20, 21, 23, .35); }
+  body.casca-recolhida .casca__recolher .ico { rotate: 180deg; }
+}
+@media (max-width: 900px) {
+  :root { --topo-altura: 68px; }
+  body.com-casca { padding-right: 0; }
+  body.com-casca::before { left: 0; right: 0; border-radius: 24px 24px 0 0; }
+  body.com-casca .topo { padding-inline: var(--sp-sm); flex-wrap: wrap; padding-block: 10px; row-gap: 8px; }
+  body.com-casca .topo .crm-buscar { flex: 1 1 auto; }
+  body.com-casca .topo .crm-buscar span, body.com-casca .topo .crm-buscar kbd, .topo__criar span { display: none; }
+  body.com-casca .topo .crm-buscar { width: 3rem; flex: 0 0 3rem; margin-left: auto; padding: 0; justify-content: center; }
+  .topo__criar { width: 3rem; padding: 0; justify-content: center; }
+  .casca { width: min(88vw, 320px); }
+}
+
+/* ---------- Ícones finos (pedido do Samuel, 02/12/2026) ----------
+   O traço fica com a mesma espessura em qualquer tamanho, fino como na
+   referência, em vez de engrossar quando o ícone cresce. */
+:root { --ico-traco: 1.3px; }   /* espessura de todos os ícones */
+svg.ico { stroke-width: var(--ico-traco); }
+svg.ico * { vector-effect: non-scaling-stroke; }
+.hm-circ[data-ico="pontos"] .ico, .casca__mais .ico { stroke-width: 4px; }
+.hm-prop__ico .ico { width: 1.3rem; height: 1.3rem; }
+.casca__marca img, .casca__eu > img { object-fit: contain; background: var(--bg); }

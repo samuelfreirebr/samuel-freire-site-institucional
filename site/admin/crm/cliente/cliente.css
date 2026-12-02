@@ -159,3 +159,5 @@
 .pa-quem label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .pa-quem input { position: absolute; opacity: 0; pointer-events: none; }
 .pa-jan__acoes { display: flex; justify-content: space-between; gap: var(--sp-sm); }
+.pa-previa .pj-cartao { border: var(--hair) solid var(--line); }
+.pj-cab h3::before { content: none !important; }

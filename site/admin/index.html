@@ -13,14 +13,14 @@
 <link rel="stylesheet" href="/styles/tokens.css?v=20260909h">
 <link rel="stylesheet" href="/styles/base.css?v=20260911a">
 <link rel="stylesheet" href="/admin/painel.css?v=20261029i">
-<link rel="stylesheet" href="/admin/casca.css?v=20261029i">
-<script type="module" src="/admin/casca.js?v=20261029i"></script>
+<link rel="stylesheet" href="/admin/casca.css?v=20261202a">
+<script type="module" src="/admin/casca.js?v=20261202a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
-<link rel="stylesheet" href="/admin/inicio.css?v=20261119a">
+<link rel="stylesheet" href="/admin/inicio.css?v=20261202a">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="modulepreload" href="/admin/crm/graficos.js?v=20261113c">
-<link rel="stylesheet" href="/admin/visual.css?v=20261119c">
+<link rel="stylesheet" href="/admin/visual.css?v=20261202a">
 </head>
 <body>
 
@@ -31,70 +31,105 @@
 
 <p class="aviso" id="aviso" role="status"></p>
 
-<main class="crm-pagina ini">
-
+<main class="crm-pagina ini hm">
   <h2 class="sr">Início</h2>
-  <div id="boas"></div>
 
-  <div class="ini-linha">
-    <form class="ini-cofre" action="/admin/cofre/" method="get">
-      <label for="cofre-link">Cofre</label>
-      <textarea id="cofre-link" name="link" rows="1" autocomplete="off" required placeholder="Cole um link ou texto para guardar"></textarea>
-      <button class="mini mini--ativo" type="submit">Guardar</button>
-    </form>
-  </div>
-
-  <div class="crm-kpis" id="kpis"><p class="vazio">Carregando…</p></div>
-
-  <div class="crm-grade crm-grade--2">
-    <article class="crm-card-box">
-      <header class="crm-box__topo"><h3>Ritmo</h3><span class="crm-box__dica">Tarefas concluídas nos últimos 14 dias</span></header>
-      <div id="ritmo"></div>
+  <!-- Linha 1: ritmo (gráfico) e semana (medidor) -->
+  <div class="hm-linha hm-linha--1">
+    <article class="hm-cartao hm-lavado" id="c-ritmo">
+      <header class="hm-cab">
+        <span class="hm-ico" data-ico="grafico"></span><h3>Ritmo de trabalho</h3>
+        <div class="hm-cab__acoes">
+          <span class="hm-pilula">7 dias</span>
+          <a class="hm-circ" href="/admin/crm/#tarefas" title="Ver tarefas" data-ico="filtro"></a>
+          <a class="hm-circ" href="/admin/crm/" title="Visão geral do CRM" data-ico="pontos"></a>
+        </div>
+      </header>
+      <div class="hm-ritmo__topo">
+        <div><p class="hm-grande" id="r-total">0</p><p class="hm-compara" id="r-compara"></p></div>
+        <ul class="hm-legenda"><li data-c="verde">Dia mais forte</li><li data-c="laranja">Dia mais fraco</li><li data-c="azul">Média</li></ul>
+      </div>
+      <div class="hm-barras" id="r-barras"></div>
     </article>
-    <article class="crm-card-box">
-      <header class="crm-box__topo"><h3>Abertas por prioridade</h3><a class="crm-box__link" href="/admin/crm/#tarefas">Tarefas</a></header>
-      <div id="rosca"></div>
-    </article>
-  </div>
 
-  <article class="crm-card-box">
-    <header class="crm-box__topo"><h3>Próximos 14 dias</h3><a class="crm-box__link" href="/admin/crm/#calendario">Calendário</a></header>
-    <div id="faixa"></div>
-    <p class="g-faixa-legenda"><span><i></i>Tarefa</span><span><i class="forte"></i>Entrega ou urgente</span><span><i class="lead"></i>Follow-up de lead</span></p>
-  </article>
-
-  <article class="crm-card-box">
-    <header class="crm-box__topo"><h3>Hoje</h3><a class="crm-box__link" href="/admin/crm/#tarefas">Todas as tarefas</a></header>
-    <ul class="tf-lista" id="hoje"></ul>
-  </article>
-  <div class="crm-grade crm-grade--3">
-    <article class="crm-card-box">
-      <header class="crm-box__topo"><h3>Leads para falar</h3><a class="crm-box__link" href="/admin/crm/#leads">Leads</a></header>
-      <ul class="crm-lista" id="leads"></ul>
-    </article>
-    <article class="crm-card-box">
-      <header class="crm-box__topo"><h3>Propostas e briefings</h3><a class="crm-box__link" href="/admin/propostas/">Propostas</a></header>
-      <ul class="crm-lista" id="propostas"></ul>
-    </article>
-    <article class="crm-card-box">
-      <header class="crm-box__topo"><h3>Últimas mudanças</h3><a class="crm-box__link" href="/admin/crm/">CRM</a></header>
-      <ul class="crm-lista" id="mudancas"></ul>
+    <article class="hm-cartao" id="c-semana">
+      <header class="hm-cab"><span class="hm-ico" data-ico="pulso"></span><h3>Semana</h3>
+        <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/crm/#tarefas" title="Tarefas" data-ico="pontos"></a></div></header>
+      <div class="hm-medidor" id="s-medidor"></div>
+      <div class="hm-duplas">
+        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Para hoje</span><b id="s-hoje">0</b><em class="hm-chip" id="s-hoje-chip"></em></a>
+        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Atrasadas</span><b id="s-atrasadas">0</b><em class="hm-chip" id="s-atrasadas-chip"></em></a>
+      </div>
+      <p class="hm-aviso" id="s-aviso" hidden><span class="hm-aviso__ico" aria-hidden="true">🔔</span><a id="s-aviso-txt" href="/admin/crm/#leads"></a><button type="button" aria-label="Fechar o aviso" data-fechar-aviso>×</button></p>
     </article>
   </div>
 
+  <!-- Linha 2: tarefas (tabela), leads e propostas -->
+  <div class="hm-linha hm-linha--2">
+    <article class="hm-cartao" id="c-tarefas">
+      <header class="hm-cab"><span class="hm-ico" data-ico="tarefas"></span><h3>Tarefas de hoje</h3>
+        <div class="hm-cab__acoes">
+          <button class="hm-circ" type="button" id="buscar-tarefa" title="Buscar" data-ico="busca"></button>
+          <span class="hm-pilula" id="t-claude">Com o Claude: 0</span>
+          <a class="hm-circ" href="/admin/crm/#tarefas" title="Filtrar" data-ico="filtro"></a>
+          <a class="hm-preta" href="/admin/crm/#tarefas" data-ico="seta">Ver todas</a>
+        </div>
+      </header>
+      <div class="hm-tabela">
+        <div class="hm-tabela__cab" aria-hidden="true"><span></span><span>Tarefa</span><span>Cliente</span><span>Prazo</span><span>Prioridade</span><span>Situação</span></div>
+        <ul class="hm-tabela__linhas" id="hoje"></ul>
+      </div>
+    </article>
+
+    <div class="hm-coluna">
+      <article class="hm-cartao">
+        <header class="hm-cab"><span class="hm-ico" data-ico="globo"></span><h3>Leads para falar</h3>
+          <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/crm/#leads" title="Leads" data-ico="pontos"></a></div></header>
+        <ul class="hm-leads" id="leads"></ul>
+      </article>
+      <article class="hm-cartao hm-lavado hm-lavado--baixo">
+        <header class="hm-cab"><span class="hm-ico" data-ico="caixa"></span><h3>Propostas</h3>
+          <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/propostas/" title="Propostas" data-ico="pontos"></a></div></header>
+        <div class="hm-props" id="propostas"></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Linha 3: prazos, mudanças e cofre -->
+  <div class="hm-linha hm-linha--2">
+    <article class="hm-cartao">
+      <header class="hm-cab"><span class="hm-ico" data-ico="calendario"></span><h3>Próximos 14 dias</h3>
+        <div class="hm-cab__acoes"><a class="hm-pilula" href="/admin/crm/#calendario">Calendário</a></div></header>
+      <div id="faixa"></div>
+      <p class="g-faixa-legenda"><span><i></i>Tarefa</span><span><i class="forte"></i>Entrega ou urgente</span><span><i class="lead"></i>Follow-up de lead</span></p>
+    </article>
+    <div class="hm-coluna">
+      <form class="hm-cartao ini-cofre" action="/admin/cofre/" method="get">
+        <label for="cofre-link" title="Cofre"><span class="hm-ico" data-ico="cofre"></span><span class="sr">Cofre</span></label>
+        <textarea id="cofre-link" name="link" rows="1" autocomplete="off" required placeholder="Cole um link ou texto para guardar"></textarea>
+        <button class="hm-preta" type="submit">Guardar</button>
+      </form>
+      <article class="hm-cartao">
+        <header class="hm-cab"><span class="hm-ico" data-ico="nota"></span><h3>Últimas mudanças</h3>
+          <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/crm/" title="CRM" data-ico="pontos"></a></div></header>
+        <ul class="hm-mudancas" id="mudancas"></ul>
+      </article>
+    </div>
+  </div>
 </main>
 
 <script type="module">
 import { ico } from '/admin/icones.js';
-import { boasVindas, barrasRitmo, ritmo, roscaPrioridade, faixaPrazos } from '/admin/crm/graficos.js?v=20261113c';
+import { ritmo, semana, faixaPrazos } from '/admin/crm/graficos.js?v=20261113c';
 import {
-  $, esc, carregarCrm, normalizar, documentos, visiveis, todasTarefas, grupoPrazo, ordenarTarefas, linhaTarefa, ligarLista,
-  leadPedeAtencao, situacaoLead, prazoTexto, diasSemMovimento, quando, ligarBusca,
+  $, $$, esc, carregarCrm, normalizar, documentos, visiveis, todasTarefas, grupoPrazo, ordenarTarefas, ligarLista,
+  leadPedeAtencao, situacaoLead, prazoTexto, diasSemMovimento, quando, ligarBusca, iniciais, NOMES, somarDias,
 } from '/admin/crm/comum.js?v=20261113c';
 
+$$('main [data-ico]').forEach((el) => el.prepend(ico(el.dataset.ico)));
+
 /* Cofre: colar no campo já guarda. O texto vai pelo sessionStorage, não
-   pelo endereço, porque um prompt longo não cabe numa URL. Sem JS, o
-   formulário manda ?link= e o Cofre guarda do mesmo jeito. */
+   pelo endereço, porque um prompt longo não cabe numa URL. */
 function mandarProCofre(texto) {
   if (!texto.trim()) return;
   try { sessionStorage.setItem('cofre-colar', texto); location.href = '/admin/cofre/'; }
@@ -108,61 +143,123 @@ $('#cofre-link').addEventListener('paste', (e) => {
 });
 $('#cofre-link').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); mandarProCofre($('#cofre-link').value); } });
 
-const h = new Date().getHours();
-const saudacao = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-
 let clientes = [];
 const ficha = (c) => `/admin/crm/cliente/#${c.id}`;
+const diaCurto = (iso) => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+const diaLongo = (iso) => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+const chip = (txt, tom) => `<em class="hm-chip" data-tom="${tom}">${txt}</em>`;
+
+/* Concluídas nos 7 dias antes da janela, para comparar. */
+function feitasEntre(de, ate) {
+  let n = 0;
+  for (const c of clientes) for (const l of c.linha || []) {
+    const d = new Date(l.data).toLocaleDateString('en-CA');
+    if (d >= de && d <= ate && l.texto.startsWith('Concluída:')) n++;
+  }
+  return n;
+}
+
+/* Barras listradas dos últimos 7 dias: a altura é o movimento do dia
+   (tudo que entrou na linha do tempo); a etiqueta, as concluídas. Hoje
+   é a barra preta, com o balão em cima. */
+function desenharRitmo() {
+  const dias = ritmo(clientes).slice(-7);
+  const total = dias.reduce((n, d) => n + d.feitas, 0);
+  const antes = feitasEntre(somarDias(-13), somarDias(-7));
+  const dif = total - antes;
+  $('#r-total').innerHTML = `${total} <span>concluída${total === 1 ? '' : 's'}</span>`;
+  $('#r-compara').innerHTML = `<b data-tom="${dif >= 0 ? 'verde' : 'laranja'}">${dif >= 0 ? '+' : ''}${dif} ${dif >= 0 ? '↗' : '↘'}</b> comparado aos 7 dias anteriores`;
+  const max = Math.max(4, ...dias.map((d) => d.mexidas));
+  const media = dias.reduce((n, d) => n + d.mexidas, 0) / dias.length;
+  const forte = dias.reduce((a, b) => (b.mexidas > a.mexidas ? b : a));
+  const fraco = dias.reduce((a, b) => (b.mexidas < a.mexidas ? b : a));
+  const hoje = dias.at(-1);
+  const passo = Math.ceil(max / 4);
+  $('#r-barras').innerHTML = `<div class="hm-barras__eixo">${[4, 3, 2, 1, 0].map((i) => `<span>${i * passo}</span>`).join('')}</div>
+    <div class="hm-barras__area">${dias.map((d) => {
+      const alt = Math.max(14, (d.mexidas / (passo * 4)) * 100);
+      const ehHoje = d === hoje;
+      const balao = ehHoje ? `<div class="hm-balao"><b>${diaLongo(d.iso)}</b>
+          <p><i data-c="verde"></i>${d.feitas} concluída${d.feitas === 1 ? '' : 's'}</p>
+          <p><i data-c="laranja"></i>${d.mexidas} movimento${d.mexidas === 1 ? '' : 's'}</p>
+          <p><i data-c="azul"></i>média ${media.toFixed(1).replace('.', ',')}</p></div>` : '';
+      return `<div class="hm-barra${ehHoje ? ' hm-barra--hoje' : ''}">
+        <span class="hm-barra__pilar" style="--alt:${alt}%">${balao}
+          ${d.mexidas || d.feitas ? chip(`${d.feitas > 0 ? '+' : ''}${d.feitas}`, d === forte ? 'verde' : d === fraco ? 'laranja' : d.mexidas >= media ? 'verde' : 'laranja') : ''}
+        </span>
+        <span class="hm-barra__dia">${diaCurto(d.iso)}</span>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+/* Medidor em gomos, como o "Sales Goal" da referência. */
+function medidor(pct) {
+  const gomos = 11, cheios = Math.round((pct / 100) * gomos);
+  const pecas = Array.from({ length: gomos }, (_, i) => {
+    const ang = Math.PI * (1 - i / (gomos - 1));            // da esquerda (180°) para a direita (0°)
+    const x = 100 + Math.cos(ang) * 74, y = 100 - Math.sin(ang) * 74;
+    const rot = 90 - (ang * 180) / Math.PI;
+    return `<rect x="${x - 11}" y="${y - 23}" width="22" height="46" rx="9" transform="rotate(${rot} ${x} ${y})" class="${i < cheios ? 'cheio' : 'vazio'}" style="--i:${i}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 200 118" role="img" aria-label="${pct}% da semana feita">
+    <defs><pattern id="hm-listra" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3F4F6"/><rect width="2" height="6" fill="#E4E6EA"/></pattern></defs>
+    ${pecas}</svg><p class="hm-medidor__n"><b>${pct}%</b><span>da semana feita</span></p>`;
+}
 
 function desenhar(docs) {
   const tarefas = todasTarefas(clientes).filter((t) => t.estado !== 'feita');
   const hoje = tarefas.filter((t) => grupoPrazo(t) === 'hoje');
   const atrasadas = tarefas.filter((t) => grupoPrazo(t) === 'atrasada');
   const leads = visiveis(clientes).filter(leadPedeAtencao);
-  const noAr = docs.propostas.filter((p) => p.publicada).length;
-  const semResposta = docs.formularios.filter((f) => !f.respondidoEm).length;
   const fila = tarefas.filter((t) => ['fila', 'trabalhando', 'precisa'].includes(t.claude)).length;
-  const precisa = tarefas.filter((t) => t.claude === 'precisa').length;
+  const s = semana(clientes);
 
-  const partes = [];
-  if (hoje.length) partes.push(`${hoje.length} tarefa${hoje.length > 1 ? 's' : ''} para hoje`);
-  if (atrasadas.length) partes.push(`${atrasadas.length} atrasada${atrasadas.length > 1 ? 's' : ''}`);
-  if (leads.length) partes.push(`${leads.length} lead${leads.length > 1 ? 's' : ''} para falar`);
-  $('#boas').innerHTML = boasVindas({ saudacao, frase: partes.length ? partes.join(', ') + '.' : 'Nada urgente por enquanto.', clientes });
-  $('#ritmo').innerHTML = barrasRitmo(ritmo(clientes));
-  $('#rosca').innerHTML = roscaPrioridade(clientes);
+  desenharRitmo();
+  $('#s-medidor').innerHTML = medidor(s.pct);
+  $('#s-hoje').textContent = hoje.length;
+  $('#s-hoje-chip').outerHTML = chip(hoje.length ? 'hoje' : 'livre', hoje.length ? 'verde' : 'cinza').replace('class="hm-chip"', 'class="hm-chip" id="s-hoje-chip"');
+  $('#s-atrasadas').textContent = atrasadas.length;
+  $('#s-atrasadas-chip').outerHTML = chip(atrasadas.length ? 'atenção' : 'em dia', atrasadas.length ? 'laranja' : 'verde').replace('class="hm-chip"', 'class="hm-chip" id="s-atrasadas-chip"');
+  const fechado = sessionStorage.getItem('hm-aviso') === String(leads.length);
+  $('#s-aviso').hidden = !leads.length || fechado;
+  $('#s-aviso-txt').textContent = `Você tem ${leads.length} lead${leads.length > 1 ? 's' : ''} para falar hoje`;
+  $('#t-claude').textContent = `Com o Claude: ${fila}`;
   $('#faixa').innerHTML = faixaPrazos(clientes);
 
-  const kpi = (rotulo, valor, apoio, link, icone, extra = '') => `<a class="crm-kpi${extra}" href="${link}">
-      <span class="crm-kpi__ico">${ico(icone).outerHTML}</span>
-      <span class="crm-kpi__rotulo">${rotulo}</span><b class="crm-kpi__valor">${valor}</b><span class="crm-kpi__apoio">${apoio}</span></a>`;
-  $('#kpis').innerHTML = [
-    kpi('Para hoje', hoje.length, hoje.length ? 'Tarefas com prazo hoje' : 'Nada com prazo hoje', '/admin/crm/#tarefas', 'tarefas', ' crm-kpi--destaque'),
-    kpi('Atrasadas', atrasadas.length, atrasadas.length ? 'Passaram do prazo' : 'Tudo no prazo', '/admin/crm/#tarefas', 'calendario', atrasadas.length ? ' crm-kpi--alerta' : ''),
-    kpi('Follow-ups', leads.length, leads.length ? 'Leads para falar ou parados' : 'Leads em dia', '/admin/crm/#leads', 'leads', leads.length ? ' crm-kpi--alerta' : ''),
-    kpi('Propostas no ar', noAr, `${docs.propostas.length} no total`, '/admin/propostas/', 'proposta'),
-    kpi('Briefings sem resposta', semResposta, `${docs.formularios.length} formulário(s)`, '/admin/formularios/', 'formulario'),
-    kpi('Com o Claude', fila, precisa ? `${precisa} precisa${precisa > 1 ? 'm' : ''} de você` : fila ? 'Ele pega sozinho a cada 10 min' : 'Nada com o Claude', '/admin/crm/#tarefas', 'ia'),
-  ].join('');
+  // Tarefas: atrasadas, de hoje e urgentes, no formato de tabela da referência.
+  const lista = ordenarTarefas([...atrasadas, ...hoje, ...tarefas.filter((t) => t.prioridade === 'urgente' && !['hoje', 'atrasada'].includes(grupoPrazo(t)))]).slice(0, 7);
+  const situacao = (t) => grupoPrazo(t) === 'atrasada' ? ['Atrasada', 'laranja'] : grupoPrazo(t) === 'hoje' ? ['Para hoje', 'verde'] : t.estado === 'andamento' ? ['Em andamento', 'azul'] : [NOMES.estado[t.estado] || 'A fazer', 'azul'];
+  $('#hoje').innerHTML = lista.map((t) => {
+    const quem = t.cliente.interno ? 'Empresa' : t.cliente.nome, [sit, tom] = situacao(t);
+    return `<li class="tf hm-tf" data-cliente="${t.cliente.id}" data-tarefa="${t.id}">
+      <label class="hm-check"><input type="checkbox" data-acao="feita" aria-label="Feita: ${esc(t.titulo)}"></label>
+      <button class="hm-tf__corpo" type="button" data-acao="abrir"><span class="hm-quadro">${esc(iniciais(quem))}</span><span><b>${esc(t.titulo)}</b><small>${t.tipo === 'entrega' ? 'Entrega' : 'Tarefa'}${t.etiquetas?.length ? ' · ' + esc(t.etiquetas.join(', ')) : ''}</small></span></button>
+      <span class="hm-tf__cli"><i class="hm-avatar">${esc(iniciais(quem))}</i>${esc(quem)}</span>
+      <span class="hm-tf__prazo">${t.prazo ? prazoTexto(t.prazo) : 'Sem prazo'}</span>
+      <span class="hm-tf__prio">${NOMES.prioridade[t.prioridade] || ''}</span>
+      <span>${chip(sit, tom)}</span>
+    </li>`;
+  }).join('') || '<li class="vazio">Nada para hoje nem atrasado. 🎉</li>';
 
-  $('#hoje').innerHTML = ordenarTarefas([...atrasadas, ...hoje, ...tarefas.filter((t) => t.prioridade === 'urgente' && !['hoje', 'atrasada'].includes(grupoPrazo(t)))])
-    .slice(0, 7).map((t) => linhaTarefa(t)).join('') || '<li class="vazio">Nada para hoje nem atrasado.</li>';
+  // Leads: linhas com borda, como os países do "Top Market".
+  $('#leads').innerHTML = leads.slice(0, 4).map((c, i) => {
+    const sl = situacaoLead(c);
+    return `<li><a href="${ficha(c)}" style="--fim:${Math.max(18, 100 - i * 24)}%"><i class="hm-avatar">${esc(iniciais(c.nome))}</i><span>${esc(c.nome)}</span>
+      <b>${c.proximoContato ? prazoTexto(c.proximoContato) : diasSemMovimento(c) + 'd'}</b>${chip({ atrasado: 'atrasado', hoje: 'hoje', parado: 'parado' }[sl?.chave] || 'falar', sl?.chave === 'hoje' ? 'verde' : 'laranja')}</a></li>`;
+  }).join('') || '<li class="vazio">Nenhum lead pedindo follow-up.</li>';
 
-  const item = (href, data, alerta, titulo, apoio, novaAba = false) => `<li><a href="${href}"${novaAba ? ' target="_blank" rel="noopener"' : ''}>
-      <span class="crm-lista__data${alerta ? ' atraso' : ''}">${data}</span>
-      <span class="crm-lista__txt"><b>${esc(titulo)}</b><small>${esc(apoio)}</small></span></a></li>`;
-  $('#leads').innerHTML = leads.slice(0, 6).map((c) => item(ficha(c), c.proximoContato ? prazoTexto(c.proximoContato) : `${diasSemMovimento(c)}d`, true, c.nome, situacaoLead(c).texto, true)).join('')
-    || '<li class="vazio">Nenhum lead pedindo follow-up.</li>';
-
-  const recentes = [...docs.propostas].sort((a, b) => String(b.atualizadaEm || b.criadaEm).localeCompare(String(a.atualizadaEm || a.criadaEm))).slice(0, 6);
-  $('#propostas').innerHTML = recentes.map((p) => `<li><a href="/admin/propostas/#${encodeURIComponent(p.id)}">
-      <span class="crm-lista__txt"><b>${esc(p.titulo || p.cliente)}</b><small>${esc(p.cliente || '')}${p.briefing ? (p.briefing.respondidoEm ? ' · briefing respondido' : ' · briefing sem resposta') : ''}</small></span>
-      <span class="crm-lista__quando">${p.publicada ? 'No ar' : 'Rascunho'}</span></a></li>`).join('') || '<li class="vazio">Nenhuma proposta ainda.</li>';
+  // Propostas: as duas mais recentes, a primeira em destaque escuro.
+  const recentes = [...docs.propostas].sort((a, b) => String(b.atualizadaEm || b.criadaEm).localeCompare(String(a.atualizadaEm || a.criadaEm))).slice(0, 2);
+  $('#propostas').innerHTML = recentes.map((p, i) => `<a class="hm-prop${i ? '' : ' hm-prop--escura'}" href="/admin/propostas/#${encodeURIComponent(p.id)}">
+      <span class="hm-prop__ico">${ico('proposta').outerHTML}</span>
+      <b>${esc(p.cliente || p.titulo)}</b><small>${p.publicada ? 'No ar' : 'Rascunho'} ${chip(p.briefing ? (p.briefing.respondidoEm ? 'briefing ok' : 'sem briefing') : 'proposta', p.briefing?.respondidoEm ? 'verde' : 'laranja')}</small></a>`).join('')
+    || '<p class="vazio">Nenhuma proposta ainda.</p>';
 
   const linhas = clientes.flatMap((c) => (c.linha || []).map((l) => ({ ...l, cliente: c }))).sort((a, b) => b.data.localeCompare(a.data));
-  $('#mudancas').innerHTML = linhas.slice(0, 6).map((l) => `<li><a href="${l.cliente.interno ? '/admin/crm/#tarefas' : ficha(l.cliente)}">
-      <span class="crm-lista__txt"><b>${esc(l.cliente.interno ? 'Empresa' : l.cliente.nome)}</b><small>${esc(l.texto)}</small></span>
-      <span class="crm-lista__quando">${quando(l.data)}${l.origem === 'claude' ? '<i>Claude</i>' : ''}</span></a></li>`).join('') || '<li class="vazio">Nada ainda.</li>';
+  $('#mudancas').innerHTML = linhas.slice(0, 5).map((l) => `<li><a href="${l.cliente.interno ? '/admin/crm/#tarefas' : ficha(l.cliente)}">
+      <i class="hm-avatar">${esc(iniciais(l.cliente.interno ? 'Empresa' : l.cliente.nome))}</i>
+      <span><b>${esc(l.cliente.interno ? 'Empresa' : l.cliente.nome)}</b><small>${esc(l.texto)}</small></span>
+      <em>${quando(l.data)}</em></a></li>`).join('') || '<li class="vazio">Nada ainda.</li>';
 }
 
 let docs = { propostas: [], formularios: [] };
@@ -178,8 +275,14 @@ const guardar = (salvo) => {
   desenhar(docs);
 };
 ligarLista($('#hoje'), { achar: (id) => clientes.find((c) => c.id === id), aoSalvar: guardar, clientes: () => clientes });
-$('#buscar').onclick = ligarBusca(() => clientes);
-carregar().catch((e) => { $('#kpis').innerHTML = `<p class="vazio">${esc(e.message)}</p>`; });
+const abrirBusca = ligarBusca(() => clientes);
+$('#buscar').onclick = abrirBusca;
+$('#buscar-tarefa').onclick = abrirBusca;
+$('[data-fechar-aviso]').onclick = () => {
+  sessionStorage.setItem('hm-aviso', String(visiveis(clientes).filter(leadPedeAtencao).length));
+  $('#s-aviso').hidden = true;
+};
+carregar().catch((e) => { $('#hoje').innerHTML = `<li class="vazio">${esc(e.message)}</li>`; });
 let ultimaCarga = Date.now();   // no máximo uma recarga por minuto
 addEventListener('focus', () => {
   if (document.querySelector('dialog[open]') || Date.now() - ultimaCarga < 60000) return;

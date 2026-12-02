@@ -6,6 +6,15 @@
 
 const DESENHOS = {
   copiar: 'M6 3h7v8H6z M3 6v7h7',
+  filtro: 'M2.5 5h6 M11.5 5h2 M2.5 11h2 M7.5 11h6 M10 3.5v3 M6 9.5v3',
+  grafico: 'M2.5 13.5h11 M4.5 11V8 M8 11V4.5 M11.5 11V6.5',
+  globo: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z M2 8h12 M8 2c2.2 2.2 2.2 9.8 0 12 M8 2c-2.2 2.2-2.2 9.8 0 12',
+  pulso: 'M2 8h3l1.5-3.5L9 12l1.5-4H14',
+  caixa: 'M2.5 5 8 2.5 13.5 5v6L8 13.5 2.5 11z M2.5 5 8 7.5 13.5 5 M8 7.5v6',
+  seta: 'M8 12V3 M4.5 6.5 8 3l3.5 3.5 M3 13.5h10',
+  pontos: 'M5 8h.01 M11 8h.01',
+  cadeado: 'M4.5 7V5.5a3.5 3.5 0 0 1 7 0V7 M3.5 7h9v6.5h-9z',
+  chevron: 'M4 10l4-4 4 4',
   abrir: 'M9 3h4v4 M13 3 7 9 M11 9.5V13H3V5h3.5',
   editar: 'M3 13l.8-3L11 2.8 13.2 5 6 12.2z M9.8 4 12 6.2',
   respostas: 'M2 9.5 4 3h8l2 6.5V13H2z M2 9.5h3.5l1 1.5h3l1-1.5H14',

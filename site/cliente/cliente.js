@@ -8,13 +8,13 @@
    ============================================================ */
 
 import { relatorio } from './relatorio.js?v=20261124b';
-import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261202b';
-import { iniciarTour } from './tour.js?v=20261202b';
+import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261202c';
+import { iniciarTour, abrirTour } from './tour.js?v=20261202c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Ícones de traço fino, 16px, na cor do texto (mesmo desenho do painel do Samuel). */
-const DESENHOS = {"projeto": "M2.5 4h4 M2.5 8h7 M2.5 12h11", "doc": "M4 1.5h5.5L12 4v10.5H4z M9.5 1.5V4H12 M6 8h4 M6 10.5h4", "ligar": "M5.5 2.5 3 3c-.3 4.9 5.1 10.3 10 10l.5-2.5-2.8-1.2-1.3 1.3a7 7 0 0 1-3-3l1.3-1.3z", "sms": "M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z", "whatsapp": "M3 13l.8-2.6A5.5 5.5 0 1 1 5.7 12.3z M6.2 5.5c0 2.2 2 4.3 4.3 4.3l.6-1.1-1.3-.6-.6.6c-.9-.4-1.5-1-1.9-1.9l.6-.6-.6-1.3z", "email": "M2 3.5h12v9H2z M2.5 4l5.5 4.5L13.5 4", "pedidos": "M2 9.5 4 3h8l2 6.5V13H2z M2 9.5h3.5l1 1.5h3l1-1.5H14"};
+const DESENHOS = {"projeto": "M2.5 4h4 M2.5 8h7 M2.5 12h11", "linha": "M2.5 4h5 M5 8h7 M8 12h5.5", "numeros": "M2.5 13.5h11 M4.5 11V8 M8 11V4.5 M11.5 11V6.5", "ajuda": "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z M6.3 6.2a1.8 1.8 0 1 1 2.3 1.7c-.4.2-.6.5-.6.9v.4 M8 11.2h.01", "doc": "M4 1.5h5.5L12 4v10.5H4z M9.5 1.5V4H12 M6 8h4 M6 10.5h4", "ligar": "M5.5 2.5 3 3c-.3 4.9 5.1 10.3 10 10l.5-2.5-2.8-1.2-1.3 1.3a7 7 0 0 1-3-3l1.3-1.3z", "sms": "M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z", "whatsapp": "M3 13l.8-2.6A5.5 5.5 0 1 1 5.7 12.3z M6.2 5.5c0 2.2 2 4.3 4.3 4.3l.6-1.1-1.3-.6-.6.6c-.9-.4-1.5-1-1.9-1.9l.6-.6-.6-1.3z", "email": "M2 3.5h12v9H2z M2.5 4l5.5 4.5L13.5 4", "pedidos": "M2 9.5 4 3h8l2 6.5V13H2z M2 9.5h3.5l1 1.5h3l1-1.5H14"};
 const ico = (n) => `<svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${DESENHOS[n]}"/></svg>`;
 let dias = 30;              // ou 'max': todo o histórico
 const busca = new URLSearchParams(location.search);
@@ -71,18 +71,20 @@ function leadHtml(l) {
 
 const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 
-/* Projeto: onde está, o que depende do cliente e a linha do tempo. */
-const projetoHtml = (p, sozinho) => `<section class="cl-bloco cl-projeto">
-  <div class="cl-bloco__cab"><h2 class="cl-h2">${ico('projeto')}${sozinho ? 'Onde está o projeto' : esc(p.nome)}</h2></div>
-  <div class="cl-projeto__corpo">
-    ${resumoDoProjeto(p)}
-    <h3 class="cl-h3">Linha do tempo</h3>
+/* Projeto: dois cartões no topo (onde está e andamento) e a linha do
+   tempo num cartão grande, como o dashboard da referência. */
+const cab = (icone, titulo, extra = '') => `<header class="cl-cab"><span class="cl-cab__ico">${ico(icone)}</span><h2>${titulo}</h2>${extra}</header>`;
+const projetoHtml = (p, sozinho, i) => `<section class="cl-projeto" id="${i ? 'projeto-' + i : 'projeto'}">
+  ${sozinho ? '' : `<h2 class="cl-projeto__nome">${esc(p.nome)}</h2>`}
+  ${resumoDoProjeto(p)}
+  <article class="cl-cartao" id="${i ? 'linha-' + i : 'linha'}">
+    ${cab('projeto', 'Linha do tempo', `<span class="cl-pilula">${p.prazo ? 'Entrega da 1ª versão: ' + new Date(p.prazo + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') : 'Etapas'}</span>`)}
     ${linhaDoTempo(p)}${listaDeEtapas(p)}
-  </div>
+  </article>
 </section>`;
 
-const documentosHtml = (docs) => `<section class="cl-bloco">
-  <div class="cl-bloco__cab"><h2 class="cl-h2">${ico('doc')}Documentos <span>(${docs.length})</span></h2></div>
+const documentosHtml = (docs) => `<section class="cl-cartao cl-bloco" id="docs">
+  ${cab('doc', `Documentos <span>(${docs.length})</span>`)}
   <ul class="cl-docs">${docs.map((x) => `<li><a href="/cliente/api/documento/${encodeURIComponent(x.id)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">
     ${ico('doc')}<span><b>${esc(x.nome)}</b><small>${new Date(x.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })} · ${tamanho(x.tamanho)}</small></span><em>Abrir</em></a></li>`).join('')}</ul>
 </section>`;
@@ -92,6 +94,23 @@ const documentosHtml = (docs) => `<section class="cl-bloco">
    quando houver, vem antes de tudo. */
 function render(d) {
   const projetos = d.cliente?.projetos || [], temProjeto = projetos.length > 0;
+  // Menu lateral: saudação com o primeiro nome, atalhos para as partes da página e o rodapé com o acesso.
+  const quem = d.cliente?.nome || d.site?.nome || '';
+  $('#ola-nome').textContent = quem.split(/\s+/)[0] || 'tudo bem';
+  $('#eu-nome').textContent = quem;
+  $('#eu-ini').textContent = quem.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+  $('#eu-email').textContent = d.email || (comoSamuel ? 'Visto pelo Samuel' : '');
+  $('#trilha').textContent = temProjeto ? 'Projeto' : 'Site';
+  const itens = [
+    temProjeto && ['#projeto', 'projeto', 'Projeto'],
+    temProjeto && ['#linha', 'linha', 'Linha do tempo'],
+    d.cliente?.documentos?.length && ['#docs', 'doc', 'Documentos'],
+    d.site && ['#numeros', 'numeros', 'Números do site'],
+    d.site && ['#pedidos', 'pedidos', 'Pedidos'],
+    temProjeto && ['#tour', 'ajuda', 'Como funciona'],
+  ].filter(Boolean);
+  $('#menu').innerHTML = itens.map(([href, icone, nome], i) => `<a class="cl-item" href="${href}"${i ? '' : ' aria-current="true"'}>${ico(icone)}<span>${nome}</span></a>`).join('');
+  $('#topo-tour').hidden = !temProjeto;
   // Um projeto só: o nome dele é o título da página.
   const nome = projetos.length === 1 ? projetos[0].nome : d.site?.nome || d.cliente?.nome || '';
   $('#nome-site').textContent = nome;
@@ -101,7 +120,7 @@ function render(d) {
   $('.cl-barra').hidden = !d.site;   // período e avisos são do site
   $('#abrir-tour').hidden = !temProjeto;
   if (temProjeto) iniciarTour({ primeiraVez: !comoSamuel });
-  const antes = projetos.map((p) => projetoHtml(p, projetos.length === 1)).join('') + (d.cliente?.documentos?.length ? documentosHtml(d.cliente.documentos) : '');
+  const antes = projetos.map((p, i) => projetoHtml(p, projetos.length === 1, i)).join('') + (d.cliente?.documentos?.length ? documentosHtml(d.cliente.documentos) : '');
   if (!d.site) {
     $('#relatorio').innerHTML = antes || '<p class="cl-vazio">Seu projeto aparece aqui assim que for liberado.</p>';
     return;
@@ -109,13 +128,13 @@ function render(d) {
   // Pedidos do período escolhido, o mais novo primeiro.
   const desde = dias === 'max' ? 0 : Date.now() - dias * 864e5;
   const leads = d.leads.filter((l) => Date.parse(l.em) >= desde);
-  const pedidos = `<section class="cl-bloco">
+  const pedidos = `<section class="cl-bloco" id="pedidos">
     <div class="cl-bloco__cab"><h2 class="cl-h2">${ico('pedidos')}Pedidos ${leads.length ? `<span>(${leads.length})</span>` : ''}</h2>${verSite && leads.length ? '<button type="button" class="cl-btn cl-btn--leve" id="apagar-leads" hidden>Apagar</button>' : ''}</div>
     <ul class="cl-leads">${leads.length
       ? leads.map(leadHtml).join('')
       : `<li class="cl-vazio">${dias === 'max' ? 'Nenhum pedido ainda.' : `Nenhum pedido nos últimos ${dias} dias.`} Os pedidos de orçamento do seu site aparecem aqui.</li>`}</ul>
   </section>`;
-  $('#relatorio').innerHTML = antes + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos });
+  $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos });
 }
 
 async function carregar() {
@@ -213,3 +232,15 @@ $('#relatorio').addEventListener('click', async (e) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#painel').hidden) carregar(); });
 
 carregar();
+
+/* Menu lateral: "Como funciona" abre o passo a passo; os outros rolam
+   até a parte. No celular o menu é gaveta, aberta pelo botão do topo. */
+$('#menu').addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a) return;
+  document.body.classList.remove('cl-menu-aberto');
+  $('#menu').querySelectorAll('a').forEach((x) => x.toggleAttribute('aria-current', x === a));
+  if (a.getAttribute('href') === '#tour') { e.preventDefault(); abrirTour(); }
+});
+$('#topo-tour').addEventListener('click', abrirTour);
+$('#abrir-menu').addEventListener('click', () => document.body.classList.toggle('cl-menu-aberto'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('cl-menu-aberto'); });

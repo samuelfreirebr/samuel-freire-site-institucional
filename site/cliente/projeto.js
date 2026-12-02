@@ -193,8 +193,28 @@ export function listaDeEtapas(p, { hoje = iso(new Date()) } = {}) {
     </li>`).join('')}</ol></section>`).join('')}</div>`;
 }
 
-/* Topo do projeto: em que fase está, o que está sendo feito agora, o
-   que depende do cliente e quanto já foi. */
+/* Medidor em gomos (como o "Sales Goal" da referência). */
+export function medidor(pct, rotulo = 'concluído') {
+  const gomos = 11, cheios = Math.round((pct / 100) * gomos);
+  const pecas = Array.from({ length: gomos }, (_, i) => {
+    const ang = Math.PI * (1 - i / (gomos - 1));
+    const x = 100 + Math.cos(ang) * 74, y = 100 - Math.sin(ang) * 74;
+    const rot = 90 - (ang * 180) / Math.PI;
+    return `<rect x="${(x - 11).toFixed(1)}" y="${(y - 23).toFixed(1)}" width="22" height="46" rx="9" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" class="${i < cheios ? 'cheio' : 'vazio'}" style="--i:${i}"/>`;
+  }).join('');
+  return `<div class="pj-medidor"><svg viewBox="0 0 200 118" role="img" aria-label="${pct}% ${esc(rotulo)}">
+    <defs><pattern id="pj-listra" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3F4F6"/><rect width="2" height="6" fill="#E4E6EA"/></pattern></defs>
+    ${pecas}</svg><p class="pj-medidor__n"><b>${pct}%</b><span>${esc(rotulo)}</span></p></div>`;
+}
+
+const ICO = {
+  fases: 'M2.5 4h4 M2.5 8h7 M2.5 12h11',
+  pulso: 'M2 8h3l1.5-3.5L9 12l1.5-4H14',
+};
+const icone = (n) => `<span class="pj-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[n]}"/></svg></span>`;
+
+/* Topo do projeto, em dois cartões: onde está (fases, o que está sendo
+   feito, o que está com o cliente) e o andamento (medidor). */
 export function resumoDoProjeto(p, { hoje = iso(new Date()) } = {}) {
   const s = situacao(p, hoje);
   const pct = s.total ? Math.round(s.feitas / s.total * 100) : 0;
@@ -204,24 +224,31 @@ export function resumoDoProjeto(p, { hoje = iso(new Date()) } = {}) {
     const estado = estadoDe(e) === 'Com você' ? '' : estadoDe(e);
     return `<li data-estado="${e.estado}"><b>${esc(e.titulo)}</b><small>${[estado, e.fim && `até ${dataBr(e.fim)}`].filter(Boolean).join(' · ')}</small></li>`;
   };
-  return `<div class="pj-resumo">
-    <ol class="pj-fases" aria-label="Fases do projeto">${s.fases.map((f, i) => `<li${i < iAtual ? ' data-passou' : ''}${i === iAtual ? ' aria-current="step"' : ''} style="--cor:var(--fase-${(i % 6) + 1})"><i aria-hidden="true"></i>${esc(f)}</li>`).join('')}</ol>
-    <div class="pj-cards">
-      <section class="pj-card">
-        <h3 class="pj-card__tit">${s.agora.length ? 'Sendo feito agora' : 'Próxima etapa'}</h3>
-        <ul class="pj-mini">${agora.map(item).join('') || '<li><b>Tudo concluído</b></li>'}</ul>
-      </section>
-      <section class="pj-card${s.comVoce.length ? ' pj-card--voce' : ''}">
-        <h3 class="pj-card__tit">Com você</h3>
-        <ul class="pj-mini">${s.comVoce.map(item).join('') || '<li><b>Nada pendente com você</b><small>Quando algo depender de você, aparece aqui.</small></li>'}</ul>
-      </section>
-      <section class="pj-card">
-        <h3 class="pj-card__tit">Andamento</h3>
-        <p class="pj-num">${pct}<span>%</span></p>
-        <div class="pj-barrinha" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-        <small class="pj-apoio">${s.feitas} de ${s.total} etapas concluídas${p.prazo ? ` · 1ª versão prevista para ${dataBr(p.prazo, true)}` : ''}</small>
-      </section>
-    </div>
-    ${p.aviso ? `<p class="pj-aviso">${esc(p.aviso)}</p>` : ''}
+  const noPrazo = !p.prazo || hoje <= p.prazo;
+  return `<div class="pj-topo">
+    <article class="pj-cartao pj-lavado">
+      <header class="pj-cab">${icone('fases')}<h3>Onde está o projeto</h3>${s.faseAtual ? `<span class="pj-pilula">Fase: ${esc(s.faseAtual)}</span>` : ''}</header>
+      <ol class="pj-fases" aria-label="Fases do projeto">${s.fases.map((f, i) => `<li${i < iAtual ? ' data-passou' : ''}${i === iAtual ? ' aria-current="step"' : ''} style="--cor:var(--fase-${(i % 6) + 1})"><i aria-hidden="true"></i>${esc(f)}</li>`).join('')}</ol>
+      <div class="pj-duas">
+        <section class="pj-mini">
+          <h4>${s.agora.length ? 'Sendo feito agora' : 'Próxima etapa'}</h4>
+          <ul>${agora.map(item).join('') || '<li><b>Tudo concluído</b></li>'}</ul>
+        </section>
+        <section class="pj-mini${s.comVoce.length ? ' pj-mini--voce' : ''}">
+          <h4>Com você</h4>
+          <ul>${s.comVoce.map(item).join('') || '<li><b>Nada pendente com você</b><small>Quando algo depender de você, aparece aqui.</small></li>'}</ul>
+        </section>
+      </div>
+      ${p.aviso ? `<p class="pj-aviso">${esc(p.aviso)}</p>` : ''}
+    </article>
+    <article class="pj-cartao">
+      <header class="pj-cab">${icone('pulso')}<h3>Andamento</h3></header>
+      ${medidor(pct)}
+      <div class="pj-duplas">
+        <div class="pj-tile"><span>Etapas</span><b>${s.feitas}<small>/${s.total}</small></b><em class="pj-chip">concluídas</em></div>
+        <div class="pj-tile"><span>1ª versão</span><b>${p.prazo ? dataBr(p.prazo) : 'A definir'}</b><em class="pj-chip${noPrazo ? '' : ' pj-chip--laranja'}">${noPrazo ? 'no prazo' : 'atenção'}</em></div>
+      </div>
+      <p class="pj-faixa"><span aria-hidden="true">🔔</span>${s.comVoce.length ? `${s.comVoce.length} etapa${s.comVoce.length > 1 ? 's' : ''} com você agora` : 'Tudo certo do seu lado por enquanto'}</p>
+    </article>
   </div>`;
 }

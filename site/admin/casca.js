@@ -11,21 +11,21 @@
 import { ico } from './icones.js';
 
 const MENU = [
-  { itens: [{ nome: 'Início', href: '/admin/', ico: 'inicio' }] },
-  { titulo: 'CRM', itens: [
+  { titulo: 'Menu', itens: [
+    { nome: 'Início', href: '/admin/', ico: 'inicio' },
     { nome: 'Visão geral', href: '/admin/crm/', ico: 'painel' },
-    { nome: 'Tarefas', href: '/admin/crm/#tarefas', ico: 'tarefas' },
+    { nome: 'Tarefas', href: '/admin/crm/#tarefas', ico: 'tarefas', n: 'tarefas' },
     { nome: 'Calendário', href: '/admin/crm/#calendario', ico: 'calendario' },
-    { nome: 'Leads', href: '/admin/crm/#leads', ico: 'leads' },
+    { nome: 'Leads', href: '/admin/crm/#leads', ico: 'leads', n: 'leads' },
     { nome: 'Clientes', href: '/admin/crm/#clientes', ico: 'clientes', tambem: '/admin/crm/cliente/' },
   ] },
   { titulo: 'Trabalho', itens: [
     { nome: 'Propostas', href: '/admin/propostas/', ico: 'proposta' },
-    { nome: 'Formulários', href: '/admin/formularios/', ico: 'formulario', tambem: '/admin/perguntas/' },
+    { nome: 'Formulários', href: '/admin/formularios/', ico: 'formulario', tambem: '/admin/perguntas/', n: 'formularios' },
     { nome: 'Contratos', href: '/admin/contratos/', ico: 'contrato' },
     { nome: 'Faturas', href: '/admin/faturas/', ico: 'fatura' },
   ] },
-  { titulo: 'Site e vendas', itens: [
+  { titulo: 'Outros', itens: [
     { nome: 'Editar site', href: '/admin/site/', ico: 'site' },
     { nome: 'Prospecção', href: '/prospeccao/', ico: 'prospeccao' },
     { nome: 'Métricas dos clientes', href: '/admin/metricas/', ico: 'situacao' },
@@ -41,69 +41,132 @@ function ativo(item) {
   return caminho !== '/admin/crm/' || location.hash.slice(1) === aba;
 }
 
+const lerLocal = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const gravarLocal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+
 function montar() {
   const nav = document.createElement('aside');
   nav.className = 'casca';
   nav.setAttribute('aria-label', 'Menu do painel');
+  const fechados = new Set((lerLocal('casca-fechados') || '').split(',').filter(Boolean));
   nav.innerHTML = `
     <div class="casca__cab">
-      <a class="casca__marca" href="/admin/"><img src="/img/samuel-retrato.jpg" alt=""><span>Samuel <i>Freire</i></span></a>
+      <a class="casca__marca" href="/admin/"><img src="/img/favicon.png" alt=""><span><b>Samuel <i>Freire</i> <em>Admin</em></b><small data-ico="cadeado">Painel interno</small></span></a>
       <button class="casca__recolher" type="button" data-recolher aria-label="Recolher o menu" title="Recolher o menu"></button>
     </div>
-    <a class="casca__criar" href="/admin/crm/?nova=tarefa" title="Nova tarefa"><span>Nova tarefa</span></a>
+    <div class="casca__ola">
+      <p class="casca__trilha"><a href="/admin/">Painel</a><span data-trilha></span></p>
+      <p class="casca__boas">${saudacao()},<br>Samuel <span aria-hidden="true">👋</span></p>
+    </div>
     <nav class="casca__nav">${MENU.map((g) => `
-      <div class="casca__grupo">
-        ${g.titulo ? `<p class="casca__titulo">${g.titulo}</p>` : ''}
-        ${g.itens.map((i) => `<a class="casca__item" href="${i.href}" data-ico="${i.ico}" title="${i.nome}"><span>${i.nome}</span></a>`).join('')}
+      <div class="casca__grupo"${fechados.has(g.titulo) ? ' data-fechado' : ''}>
+        <button class="casca__titulo" type="button" data-grupo="${g.titulo}" aria-expanded="${!fechados.has(g.titulo)}">${g.titulo}</button>
+        <div class="casca__itens">${g.itens.map((i) => `<a class="casca__item" href="${i.href}" data-ico="${i.ico}" title="${i.nome}"><span>${i.nome}</span>${i.n ? `<b class="casca__n" data-n="${i.n}" hidden></b>` : ''}</a>`).join('')}</div>
       </div>`).join('')}
     </nav>
-    <div class="casca__pe">
-      <button class="casca__item" type="button" data-avisos hidden title="Avisos no celular"><span>Avisos no celular</span></button>
-      <a class="casca__item" href="/" target="_blank" rel="noopener" data-ico="externo" title="Ver o site"><span>Ver o site</span></a>
-      <button class="casca__item" type="button" data-sair data-ico="sair" title="Sair"><span>Sair</span></button>
+    <div class="casca__eu">
+      <img src="/img/favicon.png" alt="">
+      <span><b>Samuel Freire</b><small>samuelfreire.com.br</small></span>
+      <button class="casca__mais" type="button" popovertarget="casca-menu" aria-label="Mais opções" title="Mais opções"></button>
+      <div class="casca__menu" id="casca-menu" popover>
+        <button class="casca__item" type="button" data-avisos hidden title="Avisos no celular"><span>Avisos no celular</span></button>
+        <a class="casca__item" href="/" target="_blank" rel="noopener" data-ico="externo"><span>Ver o site</span></a>
+        <button class="casca__item" type="button" data-sair data-ico="sair"><span>Sair</span></button>
+      </div>
     </div>`;
   nav.querySelectorAll('[data-ico]').forEach((el) => el.prepend(ico(el.dataset.ico)));
   nav.querySelector('[data-recolher]').append(ico('recolher'));
+  nav.querySelector('.casca__mais').append(ico('pontos'));
+  nav.querySelectorAll('.casca__titulo').forEach((b) => b.append(ico('chevron')));
   document.body.prepend(nav);
   document.body.classList.add('com-casca');
 
+  // Grupos abrem e fecham pelo título (MENU, TRABALHO, OUTROS). Fica guardado.
+  nav.querySelectorAll('[data-grupo]').forEach((b) => b.addEventListener('click', () => {
+    const g = b.closest('.casca__grupo'), fechar = !g.hasAttribute('data-fechado');
+    g.toggleAttribute('data-fechado', fechar);
+    b.setAttribute('aria-expanded', String(!fechar));
+    if (fechar) fechados.add(b.dataset.grupo); else fechados.delete(b.dataset.grupo);
+    gravarLocal('casca-fechados', [...fechados].join(','));
+  }));
+
   // Recolher: o menu fica só com os ícones. A escolha fica guardada neste navegador.
-  const recolhida = () => { try { return localStorage.getItem('casca-recolhida') === '1'; } catch (e) { return false; } };
-  document.body.classList.toggle('casca-recolhida', recolhida());
+  document.body.classList.toggle('casca-recolhida', lerLocal('casca-recolhida') === '1');
   nav.querySelector('[data-recolher]').onclick = () => {
     const agora = !document.body.classList.contains('casca-recolhida');
     document.body.classList.toggle('casca-recolhida', agora);
-    try { localStorage.setItem('casca-recolhida', agora ? '1' : '0'); } catch (e) {}
+    gravarLocal('casca-recolhida', agora ? '1' : '0');
+    document.activeElement?.blur();   // sem foco preso, o menu recolhe assim que o mouse sai
   };
 
-  const marcar = () => nav.querySelectorAll('.casca__nav .casca__item').forEach((a) => {
-    const item = MENU.flatMap((g) => g.itens).find((i) => i.href === a.getAttribute('href'));
-    a.toggleAttribute('aria-current', ativo(item));
-  });
+  const marcar = () => {
+    let atual = null;
+    nav.querySelectorAll('.casca__nav .casca__item').forEach((a) => {
+      const item = MENU.flatMap((g) => g.itens).find((i) => i.href === a.getAttribute('href'));
+      const sim = ativo(item);
+      a.toggleAttribute('aria-current', sim);
+      if (sim) atual = item;
+    });
+    // Trilha: Painel › página. A ficha do cliente leva o nome dele, que a página põe no #topo-nome.
+    const nome = document.querySelector('#topo-nome')?.textContent;
+    nav.querySelector('[data-trilha]').textContent = atual ? ` › ${atual.nome}${nome && atual.tambem ? ' › ' + nome : ''}` : '';
+  };
   marcar();
   addEventListener('hashchange', marcar);
+  const tn = document.querySelector('#topo-nome');
+  if (tn) new MutationObserver(marcar).observe(tn, { childList: true, characterData: true, subtree: true });
 
   nav.querySelector('[data-sair]').onclick = async () => {
     await fetch('/api/sair', { method: 'POST' });
     location.replace('/admin/entrar');
   };
 
+  montarTopo();
   ligarNotificacoes();
   avisosNoCelular(nav.querySelector('[data-avisos]'));
-
-  // Celular: o menu sai da frente e abre pelo botão na barra do topo.
-  const topo = document.querySelector('.topo');
-  if (topo) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'casca__abrir';
-    b.setAttribute('aria-label', 'Abrir o menu');
-    b.append(ico('menu'));
-    b.onclick = () => document.body.classList.toggle('casca-aberta');
-    topo.prepend(b);
-  }
+  contadores(nav);
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('casca-aberta'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('casca-aberta'); });
+}
+
+/* Barra de cima, fixa: botão do menu (celular), a busca no meio em
+   formato de pílula e, na ponta, o sino e "Nova tarefa". */
+function montarTopo() {
+  const topo = document.querySelector('.topo');
+  if (!topo) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'casca__abrir';
+  b.setAttribute('aria-label', 'Abrir o menu');
+  b.append(ico('menu'));
+  b.onclick = () => document.body.classList.toggle('casca-aberta');
+  topo.prepend(b);
+  const busca = topo.querySelector('.crm-buscar');
+  if (busca) {
+    busca.innerHTML = '';
+    busca.append(ico('busca'));
+    busca.insertAdjacentHTML('beforeend', '<span>Buscar em todo o painel…</span><kbd>Ctrl K</kbd>');
+    topo.querySelector('h1')?.after(busca);   // a busca vem logo depois do título, no meio
+  }
+}
+
+/* Bolinhas laranja do menu: tarefas atrasadas ou de hoje, leads para
+   falar e formulários sem resposta. */
+async function contadores(nav) {
+  const hoje = new Date().toLocaleDateString('en-CA');
+  const [crm, forms] = await Promise.all([buscar('/api/crm'), buscar('/api/formularios')]);
+  const clientes = (crm?.clientes || []).filter((c) => c.etapa !== 'encerrado');
+  const n = {
+    tarefas: clientes.flatMap((c) => c.atividades || []).filter((t) => t.estado !== 'feita' && t.prazo && t.prazo <= hoje).length,
+    leads: clientes.filter((c) => !c.interno && ['lead', 'proposta', 'followup', 'assinatura'].includes(c.etapa) && c.proximoContato && c.proximoContato <= hoje).length,
+    formularios: (forms?.formularios || []).filter((f) => !f.respondidoEm).length,
+  };
+  nav.querySelectorAll('[data-n]').forEach((b) => {
+    const v = n[b.dataset.n] || 0;
+    b.hidden = !v;
+    b.textContent = v > 9 ? '9+' : v;
+  });
 }
 
 /* ---------- Notificações ----------
@@ -147,6 +210,13 @@ function ligarNotificacoes() {
   sino.append(ico('sino'));
   sino.insertAdjacentHTML('beforeend', '<b class="sino__n" hidden></b>');
   topo.append(sino);
+  // "Nova tarefa" na ponta da barra, em pílula preta (como o "Invite" da referência).
+  const nova = document.createElement('a');
+  nova.className = 'topo__criar';
+  nova.href = '/admin/crm/?nova=tarefa';
+  nova.innerHTML = '<span>Nova tarefa</span>';
+  nova.prepend(ico('tarefas'));
+  topo.append(nova);
   const n = sino.querySelector('.sino__n');
 
   const caixa = document.createElement('div');
