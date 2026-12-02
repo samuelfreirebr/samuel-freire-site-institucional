@@ -125,3 +125,18 @@ body { background: var(--bg-2); color: var(--ink); font-family: var(--font); }
 .cl-rel .mt-card:not(.mt-card--destaque), .cl-rel .mt-bloco { background: var(--bg); border: var(--hair) solid var(--line); }
 .cl-rel .mt-barras__trilho { background: var(--bg-2); }
 .cl-rel .mt-anel span { background: var(--bg); }
+
+/* Projeto (linha do tempo em projeto.css) e documentos */
+.cl-painel:has(.cl-projeto) { width: min(100%, 1240px); }
+.cl-projeto__corpo { padding: var(--sp-md); display: grid; gap: var(--sp-md); }
+.cl-h3 { margin: var(--sp-xs) 0 0; font-size: var(--t-body); font-weight: var(--w-bold); }
+.cl-docs { list-style: none; margin: 0; padding: 0; }
+.cl-docs li + li { border-top: var(--hair) solid var(--line); }
+.cl-docs a { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); color: inherit; text-decoration: none; transition: background var(--d-fast) var(--ease-out); }
+.cl-docs a:hover { background: var(--bg-2); }
+.cl-docs .cl-ico { color: var(--brand); }
+.cl-docs span { flex: 1; min-width: 0; }
+.cl-docs b { display: block; font-weight: var(--w-semi); overflow-wrap: anywhere; }
+.cl-docs small { color: var(--meta); font-size: var(--t-small); }
+.cl-docs em { font-style: normal; font-size: var(--t-small); font-weight: var(--w-semi); color: var(--muted); }
+@media (max-width: 620px) { .cl-projeto__corpo { padding: var(--sp-sm); } .cl-docs a { padding-inline: var(--sp-sm); } }

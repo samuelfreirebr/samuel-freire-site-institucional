@@ -1,0 +1,246 @@
+/* Aba Projeto da ficha: cria o projeto a partir de um modelo, edita
+   as etapas, libera para o cliente e cria o acesso dele ao /cliente.
+   A prévia usa o mesmo desenho do painel do cliente (/cliente/projeto.js).
+   Também cuida dos arquivos guardados do cliente (aba Documentos). */
+
+import { MODELOS, distribuir, maisUteis, iso, resumoDoProjeto, linhaDoTempo, QUEM, ESTADOS } from '/cliente/projeto.js?v=20261202a';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const opcoes = (mapa, atual) => Object.entries(mapa).map(([k, v]) => `<option value="${k}"${k === atual ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+let ctx, escolhido = '', criando = false, acesso;
+
+/* ctx: { cliente: () => c, salvar(dado), guardar(salvo), avisar(texto, tipo) } */
+export function iniciarProjeto(contexto) {
+  ctx = contexto;
+  ligar();
+  buscarAcesso();
+}
+
+const projetos = () => ctx.cliente().projetos || [];
+const atual = () => projetos().find((p) => p.id === escolhido) || projetos().find((p) => p.etapas?.length) || projetos()[0];
+
+async function salvarProjeto(p) {
+  const lista = projetos().map((x) => (x.id === p.id ? p : x));
+  await ctx.salvar({ projetos: lista });
+}
+
+/* ---------- desenho ---------- */
+
+export function desenharProjeto() {
+  const c = ctx.cliente(), p = atual();
+  const n = projetos().filter((x) => x.etapas?.length).length;
+  $('#n-projeto').textContent = n || '';
+  desenharDocs();
+  if (!p || criando) { $('#projeto').innerHTML = formNovo(c); return previsaoDoPrazo($('#pa-novo')); }
+  escolhido = p.id;
+  const hoje = iso(new Date());
+  const fases = [...new Set(p.etapas.map((e) => e.fase).filter(Boolean))];
+  $('#projeto').innerHTML = `
+    <article class="crm-card-box">
+      <div class="crm-box__topo">
+        <h3>${projetos().length > 1 ? `<select id="pa-escolher" aria-label="Projeto">${projetos().map((x) => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>` : esc(p.nome)}</h3>
+        <div class="crm-cab__acoes">
+          <a class="mini" href="/cliente/?crm=${c.id}" target="_blank" rel="noopener">Ver como o cliente</a>
+          <button class="mini" type="button" data-pa="novo">Novo projeto</button>
+        </div>
+      </div>
+      <form class="pa-dados" id="pa-dados">
+        <label><span>Nome do projeto</span><input type="text" name="nome" value="${esc(p.nome)}" maxlength="200" required></label>
+        <label><span>Início</span><input type="date" name="inicio" value="${p.inicio}"></label>
+        <label><span>Entrega da 1ª versão</span><input type="date" name="prazo" value="${p.prazo}"></label>
+        <label class="pa-dados__largo"><span>Aviso no topo para o cliente</span><textarea name="aviso" rows="2" maxlength="1000" placeholder="Ex.: o prazo de 40 dias úteis conta a partir do pagamento e dos materiais completos.">${esc(p.aviso)}</textarea></label>
+        <label class="crm-check pa-dados__largo"><input type="checkbox" name="visivel"${p.visivel ? ' checked' : ''}> O cliente vê este projeto no painel dele</label>
+      </form>
+    </article>
+
+    <article class="crm-card-box">
+      <div class="crm-box__topo"><h3>Acesso do cliente</h3><span class="fc-dica">${acesso ? `Criado em ${new Date(acesso.criadoEm).toLocaleDateString('pt-BR')}${acesso.ativo ? '' : ' · desligado'}` : 'Ainda sem acesso'}</span></div>
+      <form class="pa-acesso" id="pa-acesso">
+        <label><span>E-mail</span><input type="email" name="email" value="${esc(acesso?.email || emailDo(c))}" required></label>
+        <label><span>${acesso ? 'Nova senha (vazio mantém)' : 'Senha'}</span><input type="text" name="senha" minlength="6" autocomplete="off" placeholder="Mínimo 6 caracteres"${acesso ? '' : ' required'}></label>
+        ${acesso ? `<label class="crm-check"><input type="checkbox" name="ativo"${acesso.ativo ? ' checked' : ''}> Ativo</label>` : ''}
+        <button class="mini mini--ativo" type="submit">${acesso ? 'Salvar acesso' : 'Criar acesso'}</button>
+      </form>
+      <p class="fc-dica">O cliente entra em <b>${location.origin}/cliente/</b>. Ao salvar com senha, uma mensagem com o acesso fica copiada para mandar no WhatsApp.</p>
+    </article>
+
+    <article class="crm-card-box pa-previa">
+      <div class="crm-box__topo"><h3>Como o cliente vê</h3>${p.visivel ? '' : '<span class="fc-estado">Ainda escondido do cliente</span>'}</div>
+      ${resumoDoProjeto(p, { hoje })}
+      ${linhaDoTempo(p, { hoje })}
+    </article>
+
+    <article class="crm-card-box">
+      <div class="crm-box__topo"><h3>Etapas <span>${p.etapas.length}</span></h3><button class="mini mini--ativo" type="button" data-pa="etapa">Adicionar etapa</button></div>
+      <p class="fc-dica">Tudo salva ao sair do campo. "Nota" é o texto que o cliente lê naquela etapa.</p>
+      <datalist id="pa-fases">${fases.map((f) => `<option value="${esc(f)}">`).join('')}</datalist>
+      <ol class="pa-etapas" id="pa-etapas">${p.etapas.map((e, i) => `<li data-i="${i}" data-estado="${e.estado}">
+        <input type="text" name="fase" value="${esc(e.fase)}" list="pa-fases" placeholder="Fase" aria-label="Fase">
+        <input type="text" name="titulo" value="${esc(e.titulo)}" placeholder="Etapa" aria-label="Etapa" required>
+        <select name="quem" aria-label="De quem é">${opcoes(QUEM, e.quem)}</select>
+        <label class="crm-check" title="Termina com a aprovação do cliente"><input type="checkbox" name="aprova"${e.aprova ? ' checked' : ''}> Aprova</label>
+        <input type="date" name="inicio" value="${e.inicio}" aria-label="Início">
+        <input type="date" name="fim" value="${e.fim}" aria-label="Fim">
+        <select name="estado" aria-label="Estado">${opcoes(ESTADOS, e.estado)}</select>
+        <span class="pa-etapas__mover"><button type="button" data-mover="-1" title="Subir" aria-label="Subir">↑</button><button type="button" data-mover="1" title="Descer" aria-label="Descer">↓</button><button type="button" data-tirar title="Tirar etapa" aria-label="Tirar etapa">×</button></span>
+        <input type="text" class="pa-etapas__nota" name="nota" value="${esc(e.nota)}" placeholder="Nota para o cliente (opcional)" aria-label="Nota para o cliente">
+      </li>`).join('')}</ol>
+    </article>`;
+}
+
+const emailDo = (c) => (String(c.contato || '').match(/[^\s·,;]+@[^\s·,;]+\.[a-z]{2,}/i) || [''])[0];
+
+function formNovo(c) {
+  const hoje = iso(new Date());
+  return `<article class="crm-card-box fc-largura">
+    <h3>Novo projeto</h3>
+    <p class="fc-dica">O modelo cria as etapas e distribui as datas entre o início e a entrega, em dias úteis. Depois é só ajustar.</p>
+    <form class="pa-dados" id="pa-novo">
+      <label><span>Nome do projeto</span><input type="text" name="nome" value="${esc(c.servico || 'Projeto')}" maxlength="200" required></label>
+      <label><span>Modelo</span><select name="modelo">${Object.entries(MODELOS).map(([k, m]) => `<option value="${k}">${esc(m.nome)}</option>`).join('')}<option value="">Em branco</option></select></label>
+      <label><span>Início</span><input type="date" name="inicio" value="${hoje}" required></label>
+      <label><span>Dias úteis do contrato</span><input type="number" name="uteis" min="1" max="400" value="30"></label>
+      <label><span>Entrega da 1ª versão</span><input type="date" name="prazo" required></label>
+      <div class="pa-dados__largo crm-cab__acoes">
+        <button class="mini mini--ativo" type="submit">Criar projeto</button>
+        ${projetos().length ? '<button class="mini" type="button" data-pa="cancelar">Cancelar</button>' : ''}
+      </div>
+    </form>
+  </article>`;
+}
+
+/* ---------- documentos ---------- */
+
+function desenharDocs() {
+  const c = ctx.cliente(), docs = c.documentos || [];
+  $('#n-arquivos').textContent = docs.length ? `(${docs.length})` : '';
+  $('#docs').innerHTML = docs.map((d) => `<li data-doc="${d.id}">
+      <a href="/api/crm/${c.id}/documento/${d.id}" target="_blank" rel="noopener"><b>${esc(d.nome)}</b><small>${new Date(d.em).toLocaleDateString('pt-BR')} · ${tamanho(d.tamanho)}</small></a>
+      <label class="crm-check"><input type="checkbox" data-visivel${d.visivel ? ' checked' : ''}> Cliente vê</label>
+      <button class="mini mini--perigo" type="button" data-apagar-doc>Apagar</button>
+    </li>`).join('') || '<li class="vazio">Nenhum arquivo guardado ainda.</li>';
+}
+
+/* ---------- ações ---------- */
+
+async function buscarAcesso() {
+  const r = await fetch(`/api/crm/${ctx.cliente().id}/acesso`).then((x) => x.json()).catch(() => ({}));
+  acesso = r.acesso || null;
+  desenharProjeto();
+}
+
+const erro = (e) => ctx.avisar(e.message, 'erro');
+
+function ligar() {
+  const raiz = $('#projeto');
+  raiz.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-pa], [data-mover], [data-tirar]');
+    if (!b) return;
+    if (b.dataset.pa === 'novo') { criando = true; return desenharProjeto(); }
+    if (b.dataset.pa === 'cancelar') { criando = false; return desenharProjeto(); }
+    const p = structuredClone(atual());
+    if (b.dataset.pa === 'etapa') {
+      const ult = p.etapas.at(-1);
+      p.etapas.push({ fase: ult?.fase || '', titulo: 'Nova etapa', quem: 'nos', inicio: ult?.fim || p.inicio, fim: ult?.fim || p.inicio, estado: 'afazer' });
+    }
+    const i = Number(b.closest('li[data-i]')?.dataset.i);
+    if (b.dataset.mover) {
+      const j = i + Number(b.dataset.mover);
+      if (j < 0 || j >= p.etapas.length) return;
+      [p.etapas[i], p.etapas[j]] = [p.etapas[j], p.etapas[i]];
+    }
+    if (b.hasAttribute('data-tirar')) {
+      if (!confirm(`Tirar a etapa "${p.etapas[i].titulo}"?`)) return;
+      p.etapas.splice(i, 1);
+    }
+    salvarProjeto(p).catch(erro);
+  });
+
+  raiz.addEventListener('change', (e) => {
+    if (e.target.id === 'pa-escolher') { escolhido = e.target.value; return desenharProjeto(); }
+    if (e.target.form?.id === 'pa-novo') return previsaoDoPrazo(e.target.form);
+    const p = structuredClone(atual());
+    if (e.target.form?.id === 'pa-dados') {
+      const f = e.target.form.elements;
+      Object.assign(p, { nome: f.nome.value.trim() || p.nome, inicio: f.inicio.value, prazo: f.prazo.value, aviso: f.aviso.value.trim(), visivel: f.visivel.checked });
+      return salvarProjeto(p).then(() => e.target.name === 'visivel' && ctx.avisar(p.visivel ? 'O cliente já vê o projeto.' : 'Projeto escondido do cliente.')).catch(erro);
+    }
+    const li = e.target.closest('#pa-etapas li[data-i]');
+    if (!li) return;
+    const et = p.etapas[li.dataset.i], campo = e.target.name;
+    et[campo] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (campo === 'inicio' && (!et.fim || et.fim < et.inicio)) et.fim = et.inicio;
+    if (et.quem === 'marco') et.fim = et.inicio;
+    salvarProjeto(p).catch(erro);
+  });
+
+  raiz.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    if (e.target.id === 'pa-novo') {
+      const modelo = MODELOS[f.modelo.value];
+      const novo = { nome: f.nome.value.trim(), estado: 'andamento', inicio: f.inicio.value, prazo: f.prazo.value, visivel: false, aviso: '',
+        etapas: modelo ? distribuir(modelo.etapas, f.inicio.value, f.prazo.value) : [] };
+      try {
+        await ctx.salvar({ projetos: [...projetos(), novo] });
+        criando = false;
+        escolhido = projetos().at(-1)?.id || '';
+        desenharProjeto();
+        ctx.avisar('Projeto criado. Ajuste as etapas e libere para o cliente.');
+      } catch (err) { erro(err); }
+    }
+    if (e.target.id === 'pa-acesso') {
+      const dado = { email: f.email.value.trim(), senha: f.senha.value, ativo: f.ativo ? f.ativo.checked : true };
+      const r = await fetch(`/api/crm/${ctx.cliente().id}/acesso`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dado) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return ctx.avisar(j.erro || 'Não deu para salvar o acesso.', 'erro');
+      acesso = j.acesso;
+      desenharProjeto();
+      if (dado.senha) {
+        const msg = `Seu painel do projeto já está no ar. Lá você acompanha cada etapa, os prazos e faz as aprovações.\n\n${location.origin}/cliente/\nE-mail: ${dado.email}\nSenha: ${dado.senha}`;
+        await navigator.clipboard.writeText(msg).catch(() => {});
+        ctx.avisar('Acesso salvo. Mensagem com o acesso copiada.');
+      } else ctx.avisar('Acesso salvo.');
+    }
+  });
+
+  // Arquivos: sobem um por vez; cada resposta já traz a ficha atualizada.
+  $('#subir-docs').addEventListener('change', async (e) => {
+    for (const arq of e.target.files) {
+      const fd = new FormData();
+      fd.append('arquivo', arq, arq.name);
+      ctx.avisar(`Guardando ${arq.name}…`);
+      const r = await fetch(`/api/crm/${ctx.cliente().id}/documentos`, { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { ctx.avisar(`${arq.name}: ${j.erro || 'não deu para guardar.'}`, 'erro'); continue; }
+      ctx.guardar(j);
+    }
+    e.target.value = '';
+    ctx.avisar('Arquivos guardados.');
+  });
+  $('#docs').addEventListener('change', (e) => {
+    const li = e.target.closest('[data-doc]');
+    if (!li || !e.target.matches('[data-visivel]')) return;
+    const documentos = ctx.cliente().documentos.map((d) => (d.id === li.dataset.doc ? { ...d, visivel: e.target.checked } : d));
+    ctx.salvar({ documentos }).catch(erro);
+  });
+  $('#docs').addEventListener('click', async (e) => {
+    const li = e.target.closest('[data-doc]');
+    if (!li || !e.target.matches('[data-apagar-doc]')) return;
+    const d = ctx.cliente().documentos.find((x) => x.id === li.dataset.doc);
+    if (!confirm(`Apagar "${d.nome}" de vez? O arquivo sai do servidor.`)) return;
+    const r = await fetch(`/api/crm/${ctx.cliente().id}/documento/${d.id}`, { method: 'DELETE' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return ctx.avisar(j.erro || 'Não deu para apagar.', 'erro');
+    ctx.guardar(j);
+  });
+}
+
+/* Dias úteis do contrato -> data de entrega (o dia do início conta). */
+function previsaoDoPrazo(form) {
+  const f = form.elements;
+  if (f.inicio.value && Number(f.uteis.value) > 0) f.prazo.value = maisUteis(f.inicio.value, Number(f.uteis.value) - 1);
+}

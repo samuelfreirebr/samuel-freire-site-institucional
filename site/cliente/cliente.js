@@ -2,18 +2,24 @@
    Painel do cliente: entra com e-mail e senha (criados pelo
    Samuel no /admin/metricas) e vê os leads e os números do site.
    Tudo em português (pedido do Matheus, 24/11/2026).
-   Com ?site=<id>, o Samuel logado vê o painel daquele cliente.
+   Com ?site=<id> ou ?crm=<id>, o Samuel logado vê o painel daquele
+   cliente. Acesso ligado ao CRM mostra o projeto e os documentos;
+   ligado a um site, os números e os pedidos.
    ============================================================ */
 
 import { relatorio } from './relatorio.js?v=20261124b';
+import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261202a';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Ícones de traço fino, 16px, na cor do texto (mesmo desenho do painel do Samuel). */
-const DESENHOS = {"ligar": "M5.5 2.5 3 3c-.3 4.9 5.1 10.3 10 10l.5-2.5-2.8-1.2-1.3 1.3a7 7 0 0 1-3-3l1.3-1.3z", "sms": "M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z", "whatsapp": "M3 13l.8-2.6A5.5 5.5 0 1 1 5.7 12.3z M6.2 5.5c0 2.2 2 4.3 4.3 4.3l.6-1.1-1.3-.6-.6.6c-.9-.4-1.5-1-1.9-1.9l.6-.6-.6-1.3z", "email": "M2 3.5h12v9H2z M2.5 4l5.5 4.5L13.5 4", "pedidos": "M2 9.5 4 3h8l2 6.5V13H2z M2 9.5h3.5l1 1.5h3l1-1.5H14"};
+const DESENHOS = {"projeto": "M2.5 4h4 M2.5 8h7 M2.5 12h11", "doc": "M4 1.5h5.5L12 4v10.5H4z M9.5 1.5V4H12 M6 8h4 M6 10.5h4", "ligar": "M5.5 2.5 3 3c-.3 4.9 5.1 10.3 10 10l.5-2.5-2.8-1.2-1.3 1.3a7 7 0 0 1-3-3l1.3-1.3z", "sms": "M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z", "whatsapp": "M3 13l.8-2.6A5.5 5.5 0 1 1 5.7 12.3z M6.2 5.5c0 2.2 2 4.3 4.3 4.3l.6-1.1-1.3-.6-.6.6c-.9-.4-1.5-1-1.9-1.9l.6-.6-.6-1.3z", "email": "M2 3.5h12v9H2z M2.5 4l5.5 4.5L13.5 4", "pedidos": "M2 9.5 4 3h8l2 6.5V13H2z M2 9.5h3.5l1 1.5h3l1-1.5H14"};
 const ico = (n) => `<svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${DESENHOS[n]}"/></svg>`;
 let dias = 30;              // ou 'max': todo o histórico
-const verSite = new URLSearchParams(location.search).get('site');
+const busca = new URLSearchParams(location.search);
+const verSite = busca.get('site'), verCrm = busca.get('crm');
+const comoSamuel = verSite || verCrm;
+const daUrl = () => (verSite ? '&site=' + encodeURIComponent(verSite) : '') + (verCrm ? '&crm=' + encodeURIComponent(verCrm) : '');
 
 async function api(rota, opcoes) {
   const r = await fetch('/cliente/api/' + rota, opcoes);
@@ -62,12 +68,41 @@ function leadHtml(l) {
   </li>`;
 }
 
+const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+/* Projeto: onde está, o que depende do cliente e a linha do tempo. */
+const projetoHtml = (p, sozinho) => `<section class="cl-bloco cl-projeto">
+  <div class="cl-bloco__cab"><h2 class="cl-h2">${ico('projeto')}${sozinho ? 'Onde está o projeto' : esc(p.nome)}</h2></div>
+  <div class="cl-projeto__corpo">
+    ${resumoDoProjeto(p)}
+    <h3 class="cl-h3">Linha do tempo</h3>
+    ${linhaDoTempo(p)}${listaDeEtapas(p)}
+  </div>
+</section>`;
+
+const documentosHtml = (docs) => `<section class="cl-bloco">
+  <div class="cl-bloco__cab"><h2 class="cl-h2">${ico('doc')}Documentos <span>(${docs.length})</span></h2></div>
+  <ul class="cl-docs">${docs.map((x) => `<li><a href="/cliente/api/documento/${encodeURIComponent(x.id)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">
+    ${ico('doc')}<span><b>${esc(x.nome)}</b><small>${new Date(x.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })} · ${tamanho(x.tamanho)}</small></span><em>Abrir</em></a></li>`).join('')}</ul>
+</section>`;
+
 /* Mesmo relatório do painel do Samuel (relatorio.js), com os pedidos
-   logo depois dos números: é o que o cliente mais quer ver. */
+   logo depois dos números: é o que o cliente mais quer ver. O projeto,
+   quando houver, vem antes de tudo. */
 function render(d) {
-  $('#nome-site').textContent = d.site.nome;
+  const projetos = d.cliente?.projetos || [], temProjeto = projetos.length > 0;
+  // Um projeto só: o nome dele é o título da página.
+  const nome = projetos.length === 1 ? projetos[0].nome : d.site?.nome || d.cliente?.nome || '';
+  $('#nome-site').textContent = nome;
+  $('#marca').textContent = temProjeto ? 'Seu projeto' : 'Painel do site';
   $('#email').textContent = d.email ? ' · ' + d.email : '';
-  document.title = d.site.nome + ' | Painel do site';
+  document.title = nome + (temProjeto ? ' | Seu projeto' : ' | Painel do site');
+  $('#periodo').hidden = !d.site;
+  const antes = projetos.map((p) => projetoHtml(p, projetos.length === 1)).join('') + (d.cliente?.documentos?.length ? documentosHtml(d.cliente.documentos) : '');
+  if (!d.site) {
+    $('#relatorio').innerHTML = antes || '<p class="cl-vazio">Seu projeto aparece aqui assim que for liberado.</p>';
+    return;
+  }
   // Pedidos do período escolhido, o mais novo primeiro.
   const desde = dias === 'max' ? 0 : Date.now() - dias * 864e5;
   const leads = d.leads.filter((l) => Date.parse(l.em) >= desde);
@@ -77,17 +112,18 @@ function render(d) {
       ? leads.map(leadHtml).join('')
       : `<li class="cl-vazio">${dias === 'max' ? 'Nenhum pedido ainda.' : `Nenhum pedido nos últimos ${dias} dias.`} Os pedidos de orçamento do seu site aparecem aqui.</li>`}</ul>
   </section>`;
-  $('#relatorio').innerHTML = relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos });
+  $('#relatorio').innerHTML = antes + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos });
 }
 
 async function carregar() {
   try {
-    render(await api('painel?dias=' + dias + (verSite ? '&site=' + encodeURIComponent(verSite) : '')));
+    const d = await api('painel?dias=' + dias + daUrl());
+    render(d);
     mostrar('painel');
-    if (verSite) { $('#aviso-samuel').hidden = false; $('#sair').hidden = true; return; }
-    avisos();
+    if (comoSamuel) { $('#aviso-samuel').hidden = false; $('#sair').hidden = true; return; }
+    if (d.site) avisos();
   } catch (e) {
-    if (e.status === 401 && verSite) return location.assign('/admin/entrar?voltar=' + encodeURIComponent(location.pathname + location.search));
+    if (e.status === 401 && comoSamuel) return location.assign('/admin/entrar?voltar=' + encodeURIComponent(location.pathname + location.search));
     if (e.status === 401) return mostrar('entrar');
     $('#relatorio').innerHTML = `<p class="cl-vazio">${esc(e.message)}</p>`;
   }

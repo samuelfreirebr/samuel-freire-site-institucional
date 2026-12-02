@@ -20,6 +20,7 @@ import { RAIZ_DADOS } from './dados.js';
 import { iguais, enderecoDe } from './seguranca.js';
 import * as metricas from './metricas.js';
 import * as push from './push.js';
+import * as crm from './crm.js';
 
 const PASTA_LEADS = path.join(RAIZ_DADOS, 'leads');
 const ARQ_ACESSOS = path.join(RAIZ_DADOS, 'metricas', 'acessos.json');
@@ -102,29 +103,34 @@ const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 export const listarAcessos = () => lerJson(ARQ_ACESSOS, []);
 
+/* O acesso é de um site (métricas e leads) ou de um cliente do CRM
+   (projeto e documentos): campo "site" ou "crm" com o id. */
+
 /* O que o painel do Samuel mostra: nunca o hash. */
-export async function acessoDoSite(id) {
-  const a = (await listarAcessos()).find((x) => x.site === id);
+export async function acessoDoSite(id, campo = 'site') {
+  const a = (await listarAcessos()).find((x) => x[campo] === id);
   return a ? { email: a.email, ativo: a.ativo, criadoEm: a.criadoEm, senhaEm: a.senhaEm } : null;
 }
 
-/* Cria ou atualiza o acesso de um site. Senha vazia mantém a atual. */
-export async function salvarAcesso(id, d) {
-  const site = (await metricas.listarSites()).find((s) => s.id === id);
-  if (!site) throw new Error('Site não encontrado.');
+/* Cria ou atualiza o acesso. Senha vazia mantém a atual. */
+export async function salvarAcesso(id, d, campo = 'site') {
+  const existe = campo === 'crm'
+    ? (await crm.listar()).some((c) => c.id === id)
+    : (await metricas.listarSites()).some((s) => s.id === id);
+  if (!existe) throw new Error(campo === 'crm' ? 'Cliente não encontrado.' : 'Site não encontrado.');
   const email = corte(d.email, 160).toLowerCase();
   if (!emailOk(email)) throw new Error('E-mail inválido.');
   const lista = await listarAcessos();
-  if (lista.some((x) => x.email === email && x.site !== id)) throw new Error('Esse e-mail já entra em outro site.');
-  const antes = lista.find((x) => x.site === id);
+  if (lista.some((x) => x.email === email && x[campo] !== id)) throw new Error('Esse e-mail já entra em outro painel.');
+  const antes = lista.find((x) => x[campo] === id);
   const senha = String(d.senha || '');
   if (!antes && !senha) throw new Error('Crie uma senha para o cliente.');
   if (senha && senha.length < 6) throw new Error('A senha precisa de pelo menos 6 caracteres.');
   const agora = new Date().toISOString();
-  const a = { site: id, email, ativo: d.ativo !== false, criadoEm: antes?.criadoEm || agora, sal: antes?.sal, hash: antes?.hash, senhaEm: antes?.senhaEm };
+  const a = { [campo]: id, email, ativo: d.ativo !== false, criadoEm: antes?.criadoEm || agora, sal: antes?.sal, hash: antes?.hash, senhaEm: antes?.senhaEm };
   if (senha) { a.sal = randomBytes(16).toString('base64url'); a.hash = hashDe(senha, a.sal); a.senhaEm = agora; }
-  await gravarJson(ARQ_ACESSOS, [...lista.filter((x) => x.site !== id), a]);
-  return acessoDoSite(id);
+  await gravarJson(ARQ_ACESSOS, [...lista.filter((x) => x[campo] !== id), a]);
+  return acessoDoSite(id, campo);
 }
 
 /* Confere e-mail e senha. Devolve o acesso ou null. */
@@ -161,9 +167,17 @@ export async function sessao(req) {
   return a && iguais(a.hash.slice(0, 12), p[2]) ? a : null;
 }
 
-/* Tudo o que o painel do cliente mostra, só do site dele. */
+/* Tudo o que o painel do cliente mostra: o projeto (acesso de CRM) e
+   os números e pedidos do site (acesso de site). */
 export async function painel(a, dias) {
-  const r = await metricas.resumo(a.site, dias);
-  if (!r) return null;
-  return { site: { nome: r.site.nome }, dias: r.dias, atual: r.atual, anterior: r.anterior, leads: await listarLeads(a.site), email: a.email };
+  const d = { email: a.email };
+  if (a.crm) {
+    const c = (await crm.listar()).find((x) => x.id === a.crm);
+    if (c) d.cliente = crm.visaoDoCliente(c);
+  }
+  if (a.site) {
+    const r = await metricas.resumo(a.site, dias);
+    if (r) Object.assign(d, { site: { nome: r.site.nome }, dias: r.dias, atual: r.atual, anterior: r.anterior, leads: await listarLeads(a.site) });
+  }
+  return d.cliente || d.site ? d : null;
 }

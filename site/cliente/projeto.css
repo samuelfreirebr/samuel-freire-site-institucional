@@ -1,0 +1,116 @@
+/* Linha do tempo e resumo do projeto (projeto.js). Usado no /cliente
+   e na aba Projeto da ficha do CRM. Medidas e fontes de tokens.css. */
+
+/* ---------- Central de ajustes ---------- */
+:root {
+  --fase-1: #7C83F7;      /* cor da 1ª fase (Antes) */
+  --fase-2: #38AEE6;      /* 2ª fase (Fundar) */
+  --fase-3: #2FBF8F;      /* 3ª fase (Construir) */
+  --fase-4: #F2A33A;      /* 4ª fase (Lançar) */
+  --fase-5: #E96BA8;      /* 5ª fase (Depois) */
+  --fase-6: #94A3B8;      /* 6ª fase em diante, repete */
+  --pj-col: 190px;        /* largura da coluna com o nome das fases */
+  --pj-linha: 38px;       /* altura de cada etapa na linha do tempo */
+  --pj-barra: 22px;       /* altura da barra */
+  --pj-raio: 16px;        /* cantos dos blocos */
+}
+
+.pj-vazio { color: var(--muted); margin: 0; }
+
+/* ---------- resumo ---------- */
+.pj-resumo { display: grid; gap: var(--sp-md); }
+.pj-fases { display: flex; flex-wrap: wrap; gap: var(--sp-2xs); list-style: none; margin: 0; padding: 0; }
+.pj-fases li {
+  display: inline-flex; align-items: center; gap: var(--sp-2xs); padding: 6px 14px 6px 10px; border-radius: var(--radius-pill);
+  border: var(--hair) solid var(--line); background: var(--bg); color: var(--meta); font-size: var(--t-small); font-weight: var(--w-semi);
+}
+.pj-fases i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.pj-fases li[data-passou] { color: var(--muted); }
+.pj-fases li[data-passou] i { background: var(--cor); }
+.pj-fases li[aria-current] { color: var(--ink); border-color: var(--cor); background: color-mix(in srgb, var(--cor) 8%, var(--bg)); }
+.pj-fases li[aria-current] i { background: var(--cor); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 22%, transparent); }
+
+.pj-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-sm); }
+.pj-card { border: var(--hair) solid var(--line); border-radius: var(--pj-raio); padding: var(--sp-sm) var(--sp-md); background: var(--bg); display: grid; align-content: start; gap: var(--sp-2xs); }
+.pj-card--voce { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 4%, var(--bg)); }
+.pj-card__tit { margin: 0; font-size: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--muted); font-weight: var(--w-semi); }
+.pj-card--voce .pj-card__tit { color: var(--brand); }
+.pj-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2xs); }
+.pj-mini b { display: block; font-weight: var(--w-bold); line-height: 1.3; }
+.pj-mini small, .pj-apoio { color: var(--muted); font-size: var(--t-small); }
+.pj-num { margin: 0; font-size: 2.25rem; font-weight: var(--w-bold); letter-spacing: var(--ls-h3); line-height: 1; }
+.pj-num span { font-size: 1.1rem; color: var(--meta); margin-left: 2px; }
+.pj-barrinha { height: 6px; border-radius: 6px; background: var(--bg-2); overflow: hidden; }
+.pj-barrinha i { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
+.pj-aviso { margin: 0; padding: var(--sp-xs) var(--sp-sm); border-left: var(--hair-2) solid var(--line-2); color: var(--muted); font-size: var(--t-small); line-height: 1.5; }
+
+/* ---------- linha do tempo ---------- */
+.pj-grade { position: relative; padding-top: 44px; }
+.pj-semanas, .pj-hoje { position: absolute; }
+.pj-semanas { left: var(--pj-col); right: 0; top: 0; bottom: 0; pointer-events: none; }
+.pj-semanas span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-left: var(--hair) dashed var(--line); color: var(--meta); font-size: 11px; line-height: 1.25; white-space: nowrap; }
+.pj-semanas span b { display: block; color: var(--muted); font-weight: var(--w-bold); }
+.pj-hoje { top: 34px; bottom: 0; width: 0; border-left: var(--hair-2) solid var(--brand); z-index: 2; }
+.pj-hoje b { position: absolute; top: -2px; left: 0; translate: -50% -100%; background: var(--brand); color: var(--brand-ink); font-size: 11px; padding: 1px 7px; border-radius: 6px; font-weight: var(--w-bold); }
+
+.pj-fase { display: grid; grid-template-columns: var(--pj-col) 1fr; padding: var(--sp-2xs) 0; border-top: var(--hair) solid var(--line); }
+.pj-fase:first-of-type { border-top: 0; }
+.pj-fase__nome { display: flex; align-items: center; gap: var(--sp-2xs); margin: 0; font-weight: var(--w-bold); font-size: var(--t-body); height: var(--pj-linha); }
+.pj-fase__nome i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor); flex: none; }
+.pj-fase__etapas { list-style: none; margin: 0; padding: 0; position: relative; }
+
+.pj-etapa { position: relative; height: var(--pj-linha); }
+.pj-barra, .pj-marco { position: absolute; top: 50%; translate: 0 -50%; }
+.pj-barra { height: var(--pj-barra); border-radius: 7px; background: var(--cor); display: grid; place-items: center start; padding-left: 6px; }
+.pj-barra svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pj-marco { width: 16px; height: 16px; margin-left: -8px; rotate: 45deg; border: var(--hair-2) solid var(--cor); background: var(--bg); border-radius: 3px; translate: 0 -50%; }
+.pj-etapa[data-estado="feita"] .pj-marco { background: var(--cor); }
+
+.pj-rotulo { position: absolute; top: 50%; translate: 0 -50%; left: calc(var(--b) + 10px); white-space: nowrap; font-size: var(--t-small); font-weight: var(--w-semi); color: var(--ink); line-height: 1.2; }
+.pj-etapa--esq .pj-rotulo { left: auto; right: calc(100% - var(--a) + 10px); text-align: right; }
+.pj-etapa[data-quem="marco"] .pj-rotulo { left: calc(var(--a) + 16px); }
+.pj-etapa--esq[data-quem="marco"] .pj-rotulo { left: auto; right: calc(100% - var(--a) + 16px); }
+.pj-rotulo small { display: block; font-size: 11px; font-weight: var(--w-medium); color: var(--meta); }
+.pj-aprova { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: var(--hair) solid var(--line-2); border-radius: 5px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+
+/* estados: o que já foi fica leve; o que vem, mais claro; o que é do cliente, tracejado */
+.pj-etapa[data-estado="afazer"] .pj-barra { background: color-mix(in srgb, var(--cor) 45%, var(--bg)); }
+.pj-etapa[data-estado="feita"] .pj-barra { opacity: .55; }
+.pj-etapa[data-estado="feita"] .pj-rotulo { color: var(--muted); }
+.pj-etapa[data-quem="cliente"] .pj-barra { background: color-mix(in srgb, var(--cor) 10%, var(--bg)); border: var(--hair-2) dashed var(--cor); }
+.pj-etapa[data-quem="cliente"] .pj-barra svg { stroke: var(--cor); }
+.pj-etapa[data-estado="andamento"] .pj-barra, .pj-etapa[data-estado="ajustes"] .pj-barra {
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); background-size: 220% 100%; animation: pj-brilho 2.6s var(--ease-in-out) infinite; }
+.pj-etapa[data-estado="aprovacao"] .pj-barra { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--brand); }
+.pj-etapa[data-estado="aprovacao"] .pj-rotulo small { color: var(--brand); font-weight: var(--w-bold); }
+@keyframes pj-brilho { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .pj-etapa .pj-barra { animation: none !important; } }
+
+.pj-legenda { display: flex; flex-wrap: wrap; gap: var(--sp-sm) var(--sp-md); list-style: none; margin: var(--sp-md) 0 0; padding: var(--sp-sm) 0 0; border-top: var(--hair) solid var(--line); font-size: var(--t-small); color: var(--muted); }
+.pj-legenda li { display: inline-flex; align-items: center; gap: var(--sp-2xs); }
+.pj-legenda li::before { content: ""; width: 22px; height: 12px; border-radius: 4px; background: var(--fase-2); }
+.pj-legenda [data-quem="cliente"]::before { background: color-mix(in srgb, var(--fase-2) 10%, var(--bg)); border: var(--hair-2) dashed var(--fase-2); }
+.pj-legenda [data-quem="marco"]::before { width: 10px; height: 10px; rotate: 45deg; border-radius: 2px; background: var(--bg); border: var(--hair-2) solid var(--fase-1); margin: 0 4px; }
+.pj-legenda [data-estado="aprovacao"]::before { background: var(--fase-3); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--brand); }
+
+/* ---------- lista (celular) ---------- */
+.pj-lista { display: none; gap: var(--sp-md); }
+.pj-lista ol { list-style: none; margin: var(--sp-2xs) 0 0; padding: 0 0 0 4px; display: grid; }
+.pj-lista li { display: grid; grid-template-columns: 18px 1fr; gap: var(--sp-xs); padding: var(--sp-2xs) 0; position: relative; }
+.pj-lista li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 26px; bottom: -6px; border-left: var(--hair) solid var(--line); }
+.pj-ponto { width: 13px; height: 13px; border-radius: 50%; margin-top: 4px; border: var(--hair-2) solid var(--cor); background: var(--bg); }
+.pj-lista [data-estado="feita"] .pj-ponto { background: var(--cor); }
+.pj-lista [data-estado="andamento"] .pj-ponto, .pj-lista [data-estado="ajustes"] .pj-ponto { background: var(--cor); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 25%, transparent); }
+.pj-lista [data-estado="aprovacao"] .pj-ponto { border-color: var(--brand); background: var(--brand); }
+.pj-lista [data-quem="marco"] .pj-ponto { border-radius: 3px; rotate: 45deg; width: 11px; height: 11px; margin-left: 1px; }
+.pj-lista b { display: block; font-weight: var(--w-semi); line-height: 1.3; }
+.pj-lista [data-estado="feita"] b { color: var(--muted); }
+.pj-lista small { display: block; color: var(--meta); font-size: var(--t-small); }
+.pj-lista [data-estado="aprovacao"] small { color: var(--brand); font-weight: var(--w-semi); }
+.pj-nota { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--muted); }
+
+@media (max-width: 860px) {
+  .pj-cards { grid-template-columns: 1fr; }
+  .pj-tempo { display: none; }
+  .pj-lista { display: grid; }
+}

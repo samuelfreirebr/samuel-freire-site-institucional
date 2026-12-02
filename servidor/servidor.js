@@ -270,6 +270,25 @@ function chaveDoClaude(req, res) {
   return true;
 }
 
+/* Devolve um documento do cliente. PDF e imagem abrem na tela; o
+   resto baixa, para nenhum arquivo virar página servida no domínio. */
+async function servirDoc(res, clienteId, doc) {
+  const alvo = crm.caminhoDoc(clienteId, doc.guardado);
+  const st = alvo && await fs.stat(alvo).catch(() => null);
+  if (!st?.isFile()) return texto(res, 'Arquivo não encontrado.', 404);
+  const ext = path.extname(alvo).toLowerCase();
+  const naTela = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext);
+  res.writeHead(200, {
+    'content-type': naTela ? (ext === '.pdf' ? 'application/pdf' : MIME[ext]) : 'application/octet-stream',
+    'content-length': st.size,
+    'content-disposition': (naTela ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(doc.nome),
+    'cache-control': 'private, max-age=600',
+    'x-content-type-options': 'nosniff',
+    'x-robots-tag': 'noindex, nofollow',
+  });
+  createReadStream(alvo).pipe(res);
+}
+
 /* CRM: GET lista, POST cria ou atualiza (só os campos enviados),
    POST crm/<id>/linha anota na linha do tempo, POST crm/<id>/tarefa
    grava uma tarefa só (só os campos enviados), DELETE crm/<id> apaga
@@ -313,6 +332,37 @@ async function apiCrm(req, res, rota, origem) {
     const dado = await lerJson(req, res, 65536);
     if (dado === undefined) return;
     try { return json(res, await crm.salvarTarefa(t[1], dado, origem)); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
+  }
+  /* Documentos do cliente: sobem um por vez (multipart "arquivo",
+     campo "visivel" = "1" se o cliente pode ver no /cliente). */
+  const up = rota.match(/^crm\/([a-f0-9]{12})\/documentos$/);
+  if (up && req.method === 'POST') {
+    let corpo;
+    try { corpo = await lerCorpo(req, crm.LIMITE_DOC + 65536); }
+    catch (e) { return json(res, { erro: 'Arquivo acima do limite de 25 MB.' }, 413); }
+    const form = lerMultipart(corpo, req.headers['content-type']);
+    const arq = form?.arquivos?.arquivo;
+    if (!arq) return json(res, { erro: 'Nenhum arquivo recebido.' }, 400);
+    try { return json(res, await crm.guardarDoc(up[1], arq.nome, arq.bytes, form.campos.visivel === '1')); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
+  }
+  const dc = rota.match(/^crm\/([a-f0-9]{12})\/documento\/([a-z0-9]{1,20})$/);
+  if (dc && req.method === 'GET') {
+    const doc = (await crm.listar()).find((x) => x.id === dc[1])?.documentos?.find((d) => d.id === dc[2]);
+    return doc ? servirDoc(res, dc[1], doc) : json(res, { erro: 'Documento não encontrado.' }, 404);
+  }
+  if (dc && req.method === 'DELETE') {
+    try { return json(res, await crm.apagarDoc(dc[1], dc[2])); }
+    catch (e) { return json(res, { erro: e.message }, 404); }
+  }
+  /* Acesso do cliente ao /cliente para acompanhar o projeto. */
+  const ac = rota.match(/^crm\/([a-f0-9]{12})\/acesso$/);
+  if (ac && req.method === 'GET') return json(res, { acesso: await clientes.acessoDoSite(ac[1], 'crm') });
+  if (ac && req.method === 'POST') {
+    const dado = await lerJson(req, res, 4096);
+    if (dado === undefined) return;
+    try { return json(res, { acesso: await clientes.salvarAcesso(ac[1], dado, 'crm') }); }
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
   const m = rota.match(/^crm\/([a-f0-9]{12})\/linha$/);
@@ -872,17 +922,29 @@ const servidor = http.createServer(async (req, res) => {
         res.setHeader('set-cookie', clientes.cookieDeSaida());
         return json(res, { ok: true });
       }
-      /* Samuel logado no painel vê o painel de qualquer cliente (?site=),
-         só leitura: sem sessão de cliente, os avisos não funcionam. */
-      const verSite = rota === 'painel' && req.method === 'GET' && url.searchParams.get('site');
-      if (verSite) {
+      /* Samuel logado no painel vê o painel de qualquer cliente (?site=
+         ou ?crm=), só leitura: sem sessão de cliente, os avisos não funcionam. */
+      const verSite = url.searchParams.get('site'), verCrm = url.searchParams.get('crm');
+      let a;
+      if (verSite || verCrm) {
         if (!liberado(req)) return json(res, { erro: 'Entre no painel para ver o painel do cliente.' }, 401);
-        const d = await clientes.painel({ site: verSite, email: '' }, url.searchParams.get('dias'));
-        return d ? json(res, d) : json(res, { erro: 'Site não encontrado.' }, 404);
+        a = { site: verSite || '', crm: verCrm || '', email: '' };
+      } else {
+        a = await clientes.sessao(req);
+        if (!a) return json(res, { erro: 'Entre com seu e-mail e senha.' }, 401);
       }
-      const a = await clientes.sessao(req);
-      if (!a) return json(res, { erro: 'Entre com seu e-mail e senha.' }, 401);
-      if (rota === 'painel' && req.method === 'GET') return json(res, await clientes.painel(a, url.searchParams.get('dias')));
+      if (rota === 'painel' && req.method === 'GET') {
+        const d = await clientes.painel(a, url.searchParams.get('dias'));
+        return d ? json(res, d) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
+      }
+      // Documento que o Samuel liberou para o cliente ver.
+      const doc = rota.match(/^documento\/([a-z0-9]{1,20})$/);
+      if (doc && req.method === 'GET' && a.crm) {
+        const d = (await crm.listar()).find((x) => x.id === a.crm)?.documentos?.find((x) => x.id === doc[1] && x.visivel);
+        return d ? servirDoc(res, a.crm, d) : texto(res, 'Documento não encontrado.', 404);
+      }
+      if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
+      if (rota.startsWith('push/') && !a.site) return json(res, { erro: 'Os avisos são dos pedidos do site, que ainda não está ligado a este painel.' }, 400);
       /* Notificações no celular do cliente (Web Push, só do site dele). */
       if (rota === 'push/chave' && req.method === 'GET') return json(res, { chave: await push.chavePublica() });
       if ((rota === 'push/inscrever' || rota === 'push/sair') && req.method === 'POST') {

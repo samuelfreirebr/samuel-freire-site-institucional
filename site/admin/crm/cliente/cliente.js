@@ -7,6 +7,7 @@ import {
   dataCurta, quando, prazoTexto, iniciais, selo, whatsapp, abertas, atrasadas, proximaTarefa,
   diasNaEtapa, situacaoLead, ordenarTarefas, linhaTarefa, tarefasClickup, ligarLista, abrirTarefa, ligarBusca, copiar, salvarTarefa,
 } from '../comum.js?v=20261113c';
+import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261202a';
 
 const [id, abaInicial] = decodeURIComponent(location.hash.slice(1)).split('&');
 let c = null, todos = [], etapas = [], origens = [], docs = { propostas: [], formularios: [] };
@@ -190,7 +191,7 @@ function desenharNotas() {
   $('#linha').innerHTML = [...(c.linha || [])].reverse().map(itemLinha).join('');
 }
 
-function desenhar() { desenharCabecalho(); desenharResumo(); desenharTarefas(); desenharMateriais(); desenharBriefing(); desenharNotas(); desenharClickup(); }
+function desenhar() { desenharProjeto(); desenharCabecalho(); desenharResumo(); desenharTarefas(); desenharMateriais(); desenharBriefing(); desenharNotas(); desenharClickup(); }
 
 /* ---------- ações ---------- */
 
@@ -325,6 +326,7 @@ async function carregar() {
     $('#ficha').replaceChildren($('#modelo').content.cloneNode(true));
     $('#etapa').innerHTML = etapas.map((e) => `<option value="${e.id}">${esc(e.nome)}</option>`).join('');
     $('#f-origem').innerHTML = '<option value="">Não informada</option>' + origens.map((o) => `<option value="${o}">${NOMES.origem[o] || o}</option>`).join('');
+    iniciarProjeto({ cliente: () => c, salvar, guardar, avisar });
     ligar();
     irPara(abaInicial || 'resumo');
   }

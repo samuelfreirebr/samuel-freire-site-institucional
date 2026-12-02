@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Painel do cliente | Samuel Freire</title>
-<meta name="description" content="Os pedidos e os números do seu site num lugar só.">
+<meta name="description" content="Seu projeto, seus documentos e os pedidos do seu site num lugar só.">
 <link rel="icon" href="/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/painel-180.png">
 <link rel="manifest" href="/cliente/manifest.json">
@@ -15,8 +15,9 @@
 <link rel="stylesheet" href="/styles/tokens.css?v=20260909h">
 <link rel="stylesheet" href="/styles/base.css?v=20260911a">
 <link rel="stylesheet" href="./relatorio.css?v=20261124b">
-<link rel="stylesheet" href="./cliente.css?v=20261126a">
-<script type="module" src="./cliente.js?v=20261126a"></script>
+<link rel="stylesheet" href="./projeto.css?v=20261202a">
+<link rel="stylesheet" href="./cliente.css?v=20261202a">
+<script type="module" src="./cliente.js?v=20261202a"></script>
 </head>
 <body>
 
@@ -25,8 +26,8 @@
   <form class="cl-cartao cl-form" id="form-entrar">
     <span class="cl-selo"><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11 M4.5 11V8 M8 11V4.5 M11.5 11V6.5"/></svg></span>
     <p class="cl-marca">Samuel Freire</p>
-    <h1 class="cl-titulo">O painel do seu site</h1>
-    <p class="cl-sub">Os pedidos e os números do seu site num lugar só.</p>
+    <h1 class="cl-titulo">Seu painel</h1>
+    <p class="cl-sub">Acompanhe seu projeto, seus documentos e os pedidos do seu site.</p>
     <label class="cl-campo">E-mail <span class="cl-campo__caixa"><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h12v9H2z M2.5 4l5.5 4.5L13.5 4"/></svg><input name="email" type="email" autocomplete="username" placeholder="seu@email.com" required></span></label>
     <label class="cl-campo">Senha <span class="cl-campo__caixa"><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2 M3 7h10v7H3z M8 10v1.5"/></svg><input name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required></span></label>
     <p class="cl-erro" id="erro-entrar" role="alert"></p>
@@ -40,7 +41,7 @@
   <p class="cl-dica" id="aviso-samuel" hidden>Você está vendo o painel como o cliente vê.</p>
   <header class="cl-topo">
     <div>
-      <p class="cl-marca">Painel do site</p>
+      <p class="cl-marca" id="marca">Painel do site</p>
       <h1 class="cl-titulo" id="nome-site"></h1>
     </div>
     <a class="cl-assina" href="https://www.instagram.com/samuelfreirebr" target="_blank" rel="noopener" aria-label="Samuel Freire no Instagram">

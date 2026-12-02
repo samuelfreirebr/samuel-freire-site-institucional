@@ -89,6 +89,84 @@ function limparAtividades(lista) {
   }).filter((a) => a.titulo);
 }
 
+/* Etapas do projeto, na ordem da linha do tempo. quem: nós, o cliente
+   ou marco (um dia só). aprova: a etapa termina com a aprovação do
+   cliente. nota: texto que o cliente lê naquela etapa. */
+export const QUEM_ETAPA = ['nos', 'cliente', 'marco'];
+export const ESTADOS_ETAPA = ['afazer', 'andamento', 'aprovacao', 'ajustes', 'feita'];
+function limparEtapas(lista) {
+  return (Array.isArray(lista) ? lista : []).slice(0, 80).map((e) => {
+    const inicio = data(e.inicio);
+    const fim = data(e.fim) && (!inicio || data(e.fim) >= inicio) ? data(e.fim) : inicio;
+    return {
+      id: idDe(e.id), titulo: corte(e.titulo, 200), fase: corte(e.fase, 60),
+      quem: umDe(QUEM_ETAPA, e.quem, 'nos'), aprova: Boolean(e.aprova),
+      inicio, fim, estado: umDe(ESTADOS_ETAPA, e.estado, 'afazer'), nota: corte(e.nota, 2000),
+    };
+  }).filter((e) => e.titulo);
+}
+
+/* ---------- documentos do cliente ----------
+   Uma pasta por cliente (/dados/clientes/<id>). O nome guardado leva
+   um carimbo na frente, então dois "contrato.pdf" não se atropelam. */
+const PASTA_DOCS = path.join(RAIZ_DADOS, 'clientes');
+const GUARDADO = /^[a-z0-9][a-z0-9.-]{0,120}$/;
+const DOCS_OK = /\.(pdf|jpe?g|png|webp|gif|docx?|xlsx?|pptx?|txt|md|csv|zip|mp3|m4a|ogg|opus|mp4|mov)$/i;
+export const LIMITE_DOC = 25 * 1024 * 1024;
+
+export function caminhoDoc(clienteId, guardado) {
+  if (!/^[a-f0-9]{12}$/.test(clienteId) || !GUARDADO.test(guardado || '') || guardado.includes('..')) return null;
+  return path.join(PASTA_DOCS, clienteId, guardado);
+}
+
+export function guardarDoc(clienteId, nomeOriginal, bytes, visivel = false) {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    if (!c) throw new Error('Cliente não encontrado.');
+    const nome = corte(String(nomeOriginal || 'arquivo').split(/[\\/]/).pop(), 200) || 'arquivo';
+    if (!DOCS_OK.test(nome)) throw new Error('Tipo de arquivo não aceito. Mande PDF, imagem, documento, áudio, vídeo ou ZIP.');
+    if (bytes.length > LIMITE_DOC) throw new Error('Arquivo de ' + (bytes.length / 1048576).toFixed(1) + ' MB. O limite é 25 MB.');
+    const limpo = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^[-.]+|-+$/g, '').slice(0, 90) || 'arquivo';
+    const guardado = Date.now().toString(36) + '-' + limpo;
+    await fs.mkdir(path.join(PASTA_DOCS, clienteId), { recursive: true });
+    await fs.writeFile(caminhoDoc(clienteId, guardado), bytes);
+    const doc = { id: novoId(), nome, guardado, tamanho: bytes.length, em: new Date().toISOString(), visivel: Boolean(visivel) };
+    c.documentos = [...(c.documentos || []), doc];
+    c.linha = [...(c.linha || []), { id: novoId(), data: doc.em, texto: `Documento guardado: ${nome}.`, origem: 'painel', tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = doc.em;
+    await gravar(lista);
+    return c;
+  });
+}
+
+export function apagarDoc(clienteId, docId) {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const doc = c?.documentos?.find((d) => d.id === docId);
+    if (!doc) throw new Error('Documento não encontrado.');
+    c.documentos = c.documentos.filter((d) => d.id !== docId);
+    await gravar(lista);
+    await fs.rm(caminhoDoc(clienteId, doc.guardado), { force: true });
+    return c;
+  });
+}
+
+/* O que o cliente vê no /cliente: só os projetos marcados como
+   visíveis e os documentos liberados. Nada de notas, valor, tarefas
+   ou linha do tempo interna. */
+export function visaoDoCliente(c) {
+  return {
+    nome: c.nome,
+    projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
+      id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
+      etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
+    })),
+    documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
+  };
+}
+
 function limpar(d) {
   const nome = corte(d.nome, 160);
   if (!nome) throw new Error('Dê um nome ao cliente.');
@@ -114,7 +192,17 @@ function limpar(d) {
     projetos: (Array.isArray(d.projetos) ? d.projetos : []).slice(0, 50).map((p) => ({
       id: idDe(p.id), nome: corte(p.nome, 200), estado: umDe(ESTADOS_PROJETO, p.estado, 'proximo'),
       inicio: data(p.inicio), prazo: data(p.prazo), descricao: corte(p.descricao, 2000),
+      // Projeto com etapas é o que o cliente acompanha no /cliente, se visivel.
+      visivel: Boolean(p.visivel),
+      aviso: corte(p.aviso, 1000),   // texto do topo para o cliente (ex.: como o prazo conta)
+      etapas: limparEtapas(p.etapas),
     })).filter((p) => p.nome),
+    // Arquivos guardados no servidor (contrato assinado, briefing). O
+    // arquivo sobe por /api/crm/<id>/documentos; aqui fica só a lista.
+    documentos: (Array.isArray(d.documentos) ? d.documentos : []).slice(0, 200).map((x) => ({
+      id: idDe(x.id), nome: corte(x.nome, 200), guardado: GUARDADO.test(x.guardado || '') ? x.guardado : '',
+      tamanho: Math.max(0, Number(x.tamanho) || 0), em: x.em || new Date().toISOString(), visivel: Boolean(x.visivel),
+    })).filter((x) => x.nome && x.guardado),
     // Propostas do painel ligadas a este cliente (id da proposta = id do briefing e do contrato).
     propostas: [...new Set((Array.isArray(d.propostas) ? d.propostas : []).map((x) => corte(x, 61)).filter((x) => /^[a-z0-9][a-z0-9-]{1,60}$/.test(x)))].slice(0, 30),
     drive: link(d.drive),   // pasta do Drive com os materiais do cliente
