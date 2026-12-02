@@ -186,6 +186,9 @@ dialog[open] { animation: janela-entra .35s var(--ease-out); }
 
 /* ---------- Palco ---------- */
 body.com-casca { background: var(--bg); padding-right: 16px; }
+/* O body é quem rola (painel.css); a página em si nunca rola, senão a
+   barra de cima sai do lugar e o conteúdo passa por cima do palco. */
+html:has(body.com-casca) { overflow: hidden; }
 body.com-casca::before {
   content: ""; position: fixed; z-index: -1; top: var(--topo-altura); left: var(--casca-largura); right: 16px; bottom: 0;
   background: var(--nv-palco); border-radius: var(--nv-raio-palco) var(--nv-raio-palco) 0 0;
@@ -197,7 +200,10 @@ body.com-casca::before {
 .casca__marca { gap: .75rem; padding: 0; }
 .casca__marca img { width: 3rem; height: 3rem; box-shadow: none; }
 .casca__marca > span { display: grid; gap: 1px; min-width: 0; }
-.casca__marca b { font-size: 1.05rem; font-weight: var(--w-bold); letter-spacing: -.02em; white-space: nowrap; }
+.casca__cab { justify-content: space-between; }
+.casca__marca { flex: 1; min-width: 0; }
+.casca__marca > span { overflow: hidden; }
+.casca__marca b { font-size: 1.05rem; font-weight: var(--w-bold); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .casca__marca em { font-style: normal; font-size: 11px; font-weight: var(--w-bold); color: var(--nv-verde); background: var(--nv-verde-claro); padding: 2px 8px; border-radius: 99px; margin-left: 4px; vertical-align: 2px; letter-spacing: 0; }
 .casca__marca small { display: flex; align-items: center; gap: 4px; font-size: var(--t-small); color: var(--muted); font-weight: var(--w-medium); }
 .casca__marca small .ico { width: 13px; height: 13px; }
@@ -287,7 +293,11 @@ body.com-casca .crm-kpi { border-radius: 22px; }
   body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) :is(.casca__ola, .casca__titulo, .casca__eu > span, .casca__marca > span, .casca__n, .casca__item > span) { display: none; }
   body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__item { width: 3rem; justify-content: center; padding: 0; }
   body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__eu { flex-direction: column; }
-  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__cab { flex-direction: column; justify-content: center; gap: 8px; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) { padding-inline: 0; align-items: center; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__cab { flex-direction: column; justify-content: center; gap: 12px; padding: 18px 0 20px; min-height: 0; flex: none; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__marca { flex: none; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__grupo + .casca__grupo { padding-top: 12px; }
+  body.casca-recolhida .casca:not(:hover):not(:has(:focus-visible)) .casca__nav { gap: 12px; }
   body.casca-recolhida .casca:is(:hover, :has(:focus-visible)) { width: 292px; box-shadow: 24px 0 60px -30px rgba(20, 21, 23, .35); }
   body.casca-recolhida .casca__recolher .ico { rotate: 180deg; }
 }
@@ -312,3 +322,5 @@ svg.ico * { vector-effect: non-scaling-stroke; }
 .hm-circ[data-ico="pontos"] .ico, .casca__mais .ico { stroke-width: 4px; }
 .hm-prop__ico .ico { width: 1.3rem; height: 1.3rem; }
 .casca__marca img, .casca__eu > img { object-fit: contain; background: var(--bg); }
+.topo__criar[hidden] { display: none; }
+.casca__marca small em { vertical-align: 0; font-size: 10px; padding: 1px 7px; margin-left: 2px; }

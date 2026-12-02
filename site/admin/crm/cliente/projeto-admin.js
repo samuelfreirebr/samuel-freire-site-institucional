@@ -3,7 +3,7 @@
    A prévia usa o mesmo desenho do painel do cliente (/cliente/projeto.js).
    Também cuida dos arquivos guardados do cliente (aba Documentos). */
 
-import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS } from '/cliente/projeto.js?v=20261202b';
+import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS } from '/cliente/projeto.js?v=20261202d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

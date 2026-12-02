@@ -52,7 +52,7 @@ function montar() {
   const fechados = new Set((lerLocal('casca-fechados') || '').split(',').filter(Boolean));
   nav.innerHTML = `
     <div class="casca__cab">
-      <a class="casca__marca" href="/admin/"><img src="/img/favicon.png" alt=""><span><b>Samuel <i>Freire</i> <em>Admin</em></b><small data-ico="cadeado">Painel interno</small></span></a>
+      <a class="casca__marca" href="/admin/"><img src="/img/favicon.png" alt=""><span><b>Samuel <i>Freire</i></b><small data-ico="cadeado">Painel interno <em>Admin</em></small></span></a>
       <button class="casca__recolher" type="button" data-recolher aria-label="Recolher o menu" title="Recolher o menu"></button>
     </div>
     <div class="casca__ola">
@@ -211,7 +211,10 @@ function ligarNotificacoes() {
   sino.insertAdjacentHTML('beforeend', '<b class="sino__n" hidden></b>');
   topo.append(sino);
   // "Nova tarefa" na ponta da barra, em pílula preta (como o "Invite" da referência).
+  // A página que já tem o próprio "Nova tarefa" (CRM) não ganha outro.
+  const jaTem = [...topo.querySelectorAll('a, button')].some((b) => /nova tarefa/i.test(b.textContent));
   const nova = document.createElement('a');
+  nova.hidden = jaTem;
   nova.className = 'topo__criar';
   nova.href = '/admin/crm/?nova=tarefa';
   nova.innerHTML = '<span>Nova tarefa</span>';

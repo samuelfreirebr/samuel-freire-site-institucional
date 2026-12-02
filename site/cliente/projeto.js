@@ -198,11 +198,12 @@ export function medidor(pct, rotulo = 'concluído') {
   const gomos = 11, cheios = Math.round((pct / 100) * gomos);
   const pecas = Array.from({ length: gomos }, (_, i) => {
     const ang = Math.PI * (1 - i / (gomos - 1));
-    const x = 100 + Math.cos(ang) * 74, y = 100 - Math.sin(ang) * 74;
+    // Raio de 80 e gomo de 17: cabem lado a lado sem encostar.
+    const x = 100 + Math.cos(ang) * 80, y = 100 - Math.sin(ang) * 80;
     const rot = 90 - (ang * 180) / Math.PI;
-    return `<rect x="${(x - 11).toFixed(1)}" y="${(y - 23).toFixed(1)}" width="22" height="46" rx="9" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" class="${i < cheios ? 'cheio' : 'vazio'}" style="--i:${i}"/>`;
+    return `<rect x="${(x - 8.5).toFixed(1)}" y="${(y - 18).toFixed(1)}" width="17" height="36" rx="7" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" class="${i < cheios ? 'cheio' : 'vazio'}" style="--i:${i}"/>`;
   }).join('');
-  return `<div class="pj-medidor"><svg viewBox="0 0 200 118" role="img" aria-label="${pct}% ${esc(rotulo)}">
+  return `<div class="pj-medidor"><svg viewBox="0 0 200 122" role="img" aria-label="${pct}% ${esc(rotulo)}">
     <defs><pattern id="pj-listra" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3F4F6"/><rect width="2" height="6" fill="#E4E6EA"/></pattern></defs>
     ${pecas}</svg><p class="pj-medidor__n"><b>${pct}%</b><span>${esc(rotulo)}</span></p></div>`;
 }

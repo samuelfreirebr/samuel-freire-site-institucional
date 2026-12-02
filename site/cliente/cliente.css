@@ -153,16 +153,17 @@ body { background: var(--bg-2); color: var(--ink); font-family: var(--font); }
 .cl-guia:hover { border-color: var(--ink); }
 .cl-guia:focus-visible { outline: var(--hair-2) solid var(--brand); outline-offset: 2px; }
 .cl-guia__arte { position: relative; height: 72px; border-radius: 12px; background: var(--bg-2); overflow: hidden; }
-.cl-guia__arte i { position: absolute; left: var(--x); width: var(--w); height: 9px; border-radius: 5px; background: var(--c); animation: cl-entra 3.6s var(--ease-out) infinite; transform-origin: left; }
+.cl-guia__arte i { position: absolute; left: var(--x); width: var(--w); height: 9px; border-radius: 5px; background: var(--c); animation: cl-entra 3.6s var(--ease-out) 2; animation-fill-mode: forwards; transform-origin: left; }
 .cl-guia__arte i:nth-child(1) { top: 12px; } .cl-guia__arte i:nth-child(2) { top: 27px; animation-delay: .15s; } .cl-guia__arte i:nth-child(3) { top: 42px; animation-delay: .3s; } .cl-guia__arte i:nth-child(4) { top: 57px; animation-delay: .45s; }
-.cl-guia__arte b { position: absolute; top: 6px; bottom: 6px; left: 30%; width: 2px; background: var(--brand); border-radius: 2px; animation: cl-hoje 3.6s var(--ease-in-out) infinite; }
+.cl-guia__arte b { position: absolute; top: 6px; bottom: 6px; left: 30%; width: 2px; background: var(--brand); border-radius: 2px; animation: cl-hoje 3.6s var(--ease-in-out) 2 alternate forwards; }
 .cl-guia__txt { display: grid; gap: 2px; min-width: 0; }
 .cl-guia__selo { font-size: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--brand); font-weight: var(--w-bold); }
 .cl-guia__txt strong { font-size: 1.15rem; font-weight: var(--w-bold); letter-spacing: var(--ls-body); }
 .cl-guia__txt small { color: var(--muted); font-size: var(--t-small); line-height: 1.45; }
 .cl-guia__ir { display: inline-flex; align-items: center; gap: var(--sp-2xs); padding: .7em 1.1em; border-radius: var(--radius-pill); background: var(--ink); color: var(--bg); font-weight: var(--w-semi); font-size: var(--t-small); white-space: nowrap; }
 .cl-guia:hover .cl-guia__ir { background: var(--brand); }
-@keyframes cl-entra { 0% { scale: 0 1; opacity: 0; } 18%, 82% { scale: 1 1; opacity: 1; } 100% { scale: 1 1; opacity: 0; } }
+/* Faixa: as barras entram, o "Hoje" anda e tudo para no lugar (duas voltas, sem ficar se mexendo). */
+@keyframes cl-entra { 0% { scale: 0 1; opacity: 0; } 30%, 100% { scale: 1 1; opacity: 1; } }
 @keyframes cl-hoje { from { left: 12%; } to { left: 78%; } }
 @media (max-width: 720px) {
   .cl-guia { grid-template-columns: 1fr; padding: var(--sp-sm); }
@@ -344,7 +345,8 @@ body:has(#painel:not([hidden])) { background: var(--bg); }
   body.cl-menu-aberto::after { content: ""; position: fixed; inset: 0; z-index: 25; background: rgba(20, 21, 23, .4); }
   .cl-abrir { display: grid; }
   .cl-painel .cl-topo { padding: 0 var(--sp-sm); }
-  .cl-preta { width: 3rem; padding: 0; justify-content: center; font-size: 0; }
+  .cl-preta { width: 3rem; padding: 0; justify-content: center; font-size: 0; background: var(--nv-claro); color: var(--ink); box-shadow: none; }
+  .cl-preta svg { width: 22px; height: 22px; }
   .cl-palco { padding: 12px 10px 32px; }
   .cl-cartao { padding: 16px; }
 }
@@ -355,3 +357,11 @@ body:has(#painel:not([hidden])) { background: var(--bg); }
 .cl-ico *, .cl-painel svg:not(.pj-medidor svg) * { vector-effect: non-scaling-stroke; }
 .cl-lado__cab img { object-fit: contain; }
 .cl-selo--foto { width: 56px; height: 56px; padding: 0; background: none; box-shadow: none; object-fit: contain; }
+
+/* Celular: nada passa da borda direita; pílulas dos cabeçalhos saem para o título caber numa linha. */
+.cl-palco, .cl-palco > *, .cl-rel, .cl-rel > *, .cl-projeto, .cl-projeto > * { min-width: 0; }
+@media (max-width: 620px) {
+  .cl-conteudo { overflow-x: clip; }
+  .cl-cab .cl-pilula, .pj-cab .pj-pilula { display: none; }
+  .cl-cab h2, .pj-cab h3 { font-size: 1.15rem; }
+}
