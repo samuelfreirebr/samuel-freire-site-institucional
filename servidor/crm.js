@@ -93,7 +93,8 @@ function limparAtividades(lista) {
    ou marco (um dia só). aprova: a etapa termina com a aprovação do
    cliente. nota: texto que o cliente lê naquela etapa. */
 export const QUEM_ETAPA = ['nos', 'cliente', 'marco'];
-export const ESTADOS_ETAPA = ['afazer', 'andamento', 'aprovacao', 'ajustes', 'feita'];
+// "auto": o estado sai da data (site/cliente/projeto.js, estadoNaData).
+export const ESTADOS_ETAPA = ['auto', 'afazer', 'andamento', 'aprovacao', 'ajustes', 'feita'];
 function limparEtapas(lista) {
   return (Array.isArray(lista) ? lista : []).slice(0, 80).map((e) => {
     const inicio = data(e.inicio);
@@ -101,7 +102,7 @@ function limparEtapas(lista) {
     return {
       id: idDe(e.id), titulo: corte(e.titulo, 200), fase: corte(e.fase, 60),
       quem: umDe(QUEM_ETAPA, e.quem, 'nos'), aprova: Boolean(e.aprova),
-      inicio, fim, estado: umDe(ESTADOS_ETAPA, e.estado, 'afazer'), nota: corte(e.nota, 2000),
+      inicio, fim, estado: umDe(ESTADOS_ETAPA, e.estado, 'auto'), nota: corte(e.nota, 2000),
     };
   }).filter((e) => e.titulo);
 }

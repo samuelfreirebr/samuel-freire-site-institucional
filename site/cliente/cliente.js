@@ -8,7 +8,8 @@
    ============================================================ */
 
 import { relatorio } from './relatorio.js?v=20261124b';
-import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261202a';
+import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261202b';
+import { iniciarTour } from './tour.js?v=20261202b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,7 +98,9 @@ function render(d) {
   $('#marca').textContent = temProjeto ? 'Seu projeto' : 'Painel do site';
   $('#email').textContent = d.email ? ' · ' + d.email : '';
   document.title = nome + (temProjeto ? ' | Seu projeto' : ' | Painel do site');
-  $('#periodo').hidden = !d.site;
+  $('.cl-barra').hidden = !d.site;   // período e avisos são do site
+  $('#abrir-tour').hidden = !temProjeto;
+  if (temProjeto) iniciarTour({ primeiraVez: !comoSamuel });
   const antes = projetos.map((p) => projetoHtml(p, projetos.length === 1)).join('') + (d.cliente?.documentos?.length ? documentosHtml(d.cliente.documentos) : '');
   if (!d.site) {
     $('#relatorio').innerHTML = antes || '<p class="cl-vazio">Seu projeto aparece aqui assim que for liberado.</p>';

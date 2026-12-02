@@ -15,9 +15,9 @@
 <link rel="stylesheet" href="/styles/tokens.css?v=20260909h">
 <link rel="stylesheet" href="/styles/base.css?v=20260911a">
 <link rel="stylesheet" href="./relatorio.css?v=20261124b">
-<link rel="stylesheet" href="./projeto.css?v=20261202a">
-<link rel="stylesheet" href="./cliente.css?v=20261202a">
-<script type="module" src="./cliente.js?v=20261202a"></script>
+<link rel="stylesheet" href="./projeto.css?v=20261202b">
+<link rel="stylesheet" href="./cliente.css?v=20261202b">
+<script type="module" src="./cliente.js?v=20261202b"></script>
 </head>
 <body>
 
@@ -44,10 +44,23 @@
       <p class="cl-marca" id="marca">Painel do site</p>
       <h1 class="cl-titulo" id="nome-site"></h1>
     </div>
-    <a class="cl-assina" href="https://www.instagram.com/samuelfreirebr" target="_blank" rel="noopener" aria-label="Samuel Freire no Instagram">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>@samuelfreirebr
-    </a>
+    <div class="cl-topo__lado">
+      <a class="cl-assina" href="https://www.instagram.com/samuelfreirebr" target="_blank" rel="noopener" aria-label="Samuel Freire no Instagram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>@samuelfreirebr
+      </a>
+      <button class="cl-btn cl-btn--leve" type="button" id="sair"><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H3v11h3 M10.5 5l3 3-3 3 M13.5 8H6.5"/></svg>Sair</button>
+    </div>
   </header>
+
+  <!-- Faixa do passo a passo: abre o tour do painel -->
+  <button class="cl-guia" type="button" id="abrir-tour" hidden>
+    <span class="cl-guia__arte" aria-hidden="true">
+      <i style="--x:4%;--w:34%;--c:var(--fase-1)"></i><i style="--x:22%;--w:40%;--c:var(--fase-2)"></i><i style="--x:48%;--w:30%;--c:var(--fase-3)"></i><i style="--x:70%;--w:24%;--c:var(--fase-4)"></i>
+      <b></b>
+    </span>
+    <span class="cl-guia__txt"><span class="cl-guia__selo">Comece por aqui</span><strong>Entenda como funciona o seu painel</strong><small>Um passo a passo de 1 minuto: fases, prazos, o que depende de você e como funcionam as aprovações.</small></span>
+    <span class="cl-guia__ir">Ver o passo a passo <svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10 M9 4l4 4-4 4"/></svg></span>
+  </button>
 
   <div class="cl-barra">
     <nav class="cl-periodo" id="periodo" aria-label="Período">
@@ -58,13 +71,25 @@
     </nav>
     <div class="cl-barra__acoes">
       <button class="cl-btn cl-btn--leve cl-notif" type="button" id="avisos" role="switch" aria-checked="false" hidden><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8z M6.5 14h3"/></svg>Notificações<span class="cl-chave" aria-hidden="true"></span></button>
-      <button class="cl-btn cl-btn--leve" type="button" id="sair"><svg class="cl-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H3v11h3 M10.5 5l3 3-3 3 M13.5 8H6.5"/></svg>Sair</button>
     </div>
   </div>
 
   <p class="cl-dica" id="dica-iphone" hidden>Para receber avisos no iPhone: toque em Compartilhar, depois em <b>Adicionar à Tela de Início</b>, e abra o painel por esse ícone.</p>
 
   <div class="cl-rel" id="relatorio"></div>
+
+  <!-- Tour: um passo por vez, com a parte do painel animada -->
+  <dialog class="cl-tour" id="tour" aria-labelledby="tour-titulo">
+    <div class="cl-tour__arte" id="tour-arte" aria-hidden="true"></div>
+    <div class="cl-tour__corpo">
+      <p class="cl-tour__passo" id="tour-passo"></p>
+      <h2 class="cl-tour__tit" id="tour-titulo"></h2>
+      <p class="cl-tour__txt" id="tour-txt"></p>
+      <ol class="cl-tour__pontos" id="tour-pontos" aria-hidden="true"></ol>
+      <div class="cl-tour__acoes" id="tour-acoes"></div>
+    </div>
+    <button class="cl-tour__x" type="button" data-tour="fechar" aria-label="Fechar o passo a passo">×</button>
+  </dialog>
 
   <p class="cl-rodape">Preparado por Samuel Freire<span id="email"></span></p>
 </div>

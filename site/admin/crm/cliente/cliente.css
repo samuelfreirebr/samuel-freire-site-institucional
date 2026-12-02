@@ -92,7 +92,7 @@
 /* ---------- Proposta e contrato: a trilha de cada proposta ligada ---------- */
 .fc-docs { display: grid; gap: var(--crm-espaco); grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
 .fc-docs > .vazio { grid-column: 1 / -1; }
-.fc-prop { display: grid; gap: var(--sp-sm); border-top: var(--hair-2) solid var(--brand); }
+.fc-prop { display: grid; gap: var(--sp-sm); }
 .fc-trilha { display: grid; counter-reset: passo; }
 .fc-trilha li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-xs); padding: var(--sp-2xs) 0; counter-increment: passo; }
 .fc-trilha li + li { border-top: var(--hair) solid var(--line); }
@@ -125,19 +125,6 @@
 .pa-acesso label { margin: 0; flex: 1 1 14rem; }
 .pa-acesso .crm-check { flex: 0 0 auto; margin-bottom: .6em; }
 .pa-previa { display: grid; gap: var(--sp-md); }
-.pa-etapas { list-style: none; margin: 0; padding: 0; }
-.pa-etapas li { display: grid; grid-template-columns: 9rem 9.5rem 1fr 10.5rem auto 11rem auto; grid-template-areas: "fase titulo titulo quem aprova estado mover" "inicio fim nota nota nota nota nota";
-  gap: var(--sp-2xs); align-items: center; padding: var(--sp-xs) 0; border-top: var(--hair) solid var(--line); }
-.pa-etapas [name="fase"] { grid-area: fase; } .pa-etapas [name="titulo"] { grid-area: titulo; font-weight: var(--w-semi); }
-.pa-etapas [name="quem"] { grid-area: quem; } .pa-etapas li > .crm-check { grid-area: aprova; } .pa-etapas [name="estado"] { grid-area: estado; }
-.pa-etapas [name="inicio"] { grid-area: inicio; } .pa-etapas [name="fim"] { grid-area: fim; } .pa-etapas__mover { grid-area: mover; }
-.pa-etapas li[data-estado="feita"] input[name="titulo"] { color: var(--muted); text-decoration: line-through; }
-.pa-etapas input, .pa-etapas select { min-width: 0; margin: 0; }
-.pa-etapas .crm-check { margin: 0; }
-.pa-etapas__nota { grid-area: nota; font-size: var(--t-small); }
-.pa-etapas__mover { display: inline-flex; gap: 2px; }
-.pa-etapas__mover button { width: 28px; height: 28px; border: var(--hair) solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); cursor: pointer; font: inherit; }
-.pa-etapas__mover button:hover { border-color: var(--ink); color: var(--ink); }
 .pa-subir { cursor: pointer; }
 .pa-docs { margin-bottom: var(--crm-respiro); }
 .pa-docs__lista { list-style: none; margin: var(--sp-sm) 0 0; padding: 0; }
@@ -149,5 +136,26 @@
 .pa-docs__lista .crm-check { margin: 0; }
 @media (max-width: 1100px) {
   .pa-dados { grid-template-columns: 1fr 1fr; }
-  .pa-etapas li { grid-template-columns: 1fr 1fr auto; grid-template-areas: "titulo titulo titulo" "fase quem aprova" "inicio fim estado" "nota nota mover"; }
 }
+
+/* Linha do tempo editável: arrastar a barra, puxar as pontas, clicar para editar */
+.pj-grade--editavel .pj-barra, .pj-grade--editavel .pj-marco { cursor: grab; touch-action: none; transition: box-shadow var(--d-fast) var(--ease-out); }
+.pj-grade--editavel .pj-barra:hover, .pj-grade--editavel .pj-marco:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }
+.pj-grade--editavel .pj-rotulo { cursor: pointer; }
+.pj-grade--editavel .pj-rotulo:hover { text-decoration: underline; }
+.pj-puxar { position: absolute; top: 0; bottom: 0; width: 9px; cursor: ew-resize; }
+.pj-puxar[data-lado="ini"] { left: -2px; } .pj-puxar[data-lado="fim"] { right: -2px; }
+.pj-puxar::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 3px; width: 3px; border-radius: 2px; background: rgba(255,255,255,.9); opacity: 0; transition: opacity var(--d-fast); }
+.pj-barra:hover .pj-puxar::after { opacity: 1; }
+.pj-arrastando { z-index: 3; }
+.pj-arrastando .pj-barra, .pj-arrastando .pj-marco { cursor: grabbing; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }
+.pj-arrastando .pj-rotulo small { color: var(--ink); font-weight: var(--w-bold); }
+.pa-jan { width: min(560px, 94vw); }
+.pa-jan__corpo { display: grid; gap: var(--sp-sm); }
+.pa-jan__corpo label { margin: 0; }
+.pa-quem { display: flex; flex-wrap: wrap; gap: var(--sp-2xs); border: 0; padding: 0; margin: 0; }
+.pa-quem legend { font-size: var(--t-eyebrow); font-weight: var(--w-semi); color: var(--muted); margin-bottom: var(--sp-3xs); }
+.pa-quem label { display: inline-flex; align-items: center; gap: .4em; padding: .45em .9em; border: var(--hair) solid var(--line-2); border-radius: var(--radius-pill); cursor: pointer; font-size: var(--t-small); }
+.pa-quem label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.pa-quem input { position: absolute; opacity: 0; pointer-events: none; }
+.pa-jan__acoes { display: flex; justify-content: space-between; gap: var(--sp-sm); }

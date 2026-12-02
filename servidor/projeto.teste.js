@@ -1,7 +1,7 @@
 /* node servidor/projeto.teste.js: confere a conta de dias úteis e a
    distribuição do modelo pelo prazo (site/cliente/projeto.js). */
 import assert from 'node:assert/strict';
-import { maisUteis, uteisEntre, distribuir, MODELOS, situacao, linhaDoTempo } from '../site/cliente/projeto.js';
+import { maisUteis, uteisEntre, distribuir, MODELOS, situacao, linhaDoTempo, estadoNaData } from '../site/cliente/projeto.js';
 
 assert.equal(maisUteis('2026-12-03', 0), '2026-12-03');
 assert.equal(maisUteis('2026-12-05', 0), '2026-12-07');           // sábado vira segunda
@@ -19,8 +19,13 @@ assert.equal(dir.inicio, copy.inicio);                             // "junto" co
 assert.ok(e.find((x) => x.titulo === 'Layout da Home').inicio > copy.inicio);
 assert.equal(e.at(-1).fim, '2027-03-30');                          // suporte: 60 dias corridos
 
-const s = situacao({ etapas: e.map((x, i) => ({ ...x, estado: i < 2 ? 'feita' : x.estado })) });
+// Estado pela data: em 04/12 os marcos do começo já passaram e o briefing e os materiais estão com o cliente.
+const s = situacao({ etapas: e }, '2026-12-04');
 assert.equal(s.feitas, 2);
-assert.equal(s.comVoce.length, 2);                                 // briefing e materiais
+assert.equal(s.comVoce.length, 2);
+assert.equal(estadoNaData(dir, '2026-12-09'), 'afazer');
+assert.equal(estadoNaData(dir, '2026-12-10'), 'andamento');
+assert.equal(estadoNaData(dir, '2026-12-18'), 'feita');
+assert.equal(estadoNaData({ ...dir, estado: 'ajustes' }, '2026-12-30'), 'ajustes');   // escolha manual vence a data
 assert.ok(linhaDoTempo({ prazo: '2027-01-29', etapas: e }, { hoje: '2026-12-10' }).includes('pj-hoje'));
 console.log('projeto: tudo certo');

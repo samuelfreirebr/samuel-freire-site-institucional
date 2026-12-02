@@ -10,6 +10,20 @@
 
 export const QUEM = { nos: 'Nosso trabalho', cliente: 'Sua parte', marco: 'Marco' };
 export const ESTADOS = { afazer: 'A fazer', andamento: 'Em produção', aprovacao: 'Esperando sua aprovação', ajustes: 'Em ajustes', feita: 'Concluída' };
+// O que o Samuel escolhe na etapa. "auto" segue o calendário; o resto é exceção.
+export const ESCOLHAS = { auto: 'Automático pela data', ...ESTADOS, afazer: 'A fazer (segurar)' };
+
+/* Estado de verdade no dia: sem escolha manual, a data decide. Antes do
+   início, a fazer; entre início e fim, em produção; depois, concluída. */
+export function estadoNaData(e, hoje) {
+  if (e.estado && e.estado !== 'auto') return e.estado;
+  if (!e.inicio || hoje < e.inicio) return 'afazer';
+  if (e.quem === 'marco' || hoje > e.fim) return 'feita';
+  return 'andamento';
+}
+const noDia = (p, hoje) => ({ ...p, etapas: (p.etapas || []).map((e) => ({ ...e, estado: estadoNaData(e, hoje) })) });
+// Dentro de cada fase, na ordem em que começam.
+const daFase = (etapas, f) => etapas.filter((e) => (e.fase || 'Etapas') === f).sort((a, b) => (a.inicio || '9').localeCompare(b.inicio || '9'));
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -18,7 +32,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const DIA = 864e5;
 const dt = (iso) => new Date(iso + 'T12:00:00Z');
 export const iso = (d) => d.toISOString().slice(0, 10);
-const somar = (s, n) => iso(new Date(dt(s).getTime() + n * DIA));
+export const somar = (s, n) => iso(new Date(dt(s).getTime() + n * DIA));
 const diasEntre = (a, b) => Math.round((dt(b) - dt(a)) / DIA);
 // ponytail: só feriados nacionais de data fixa; Carnaval e Sexta-feira Santa ficam de fora.
 const FERIADOS = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'];
@@ -83,14 +97,14 @@ export function distribuir(etapas, inicio, prazo) {
     for (const e of g) {
       const { peso, junto, corridos, ...resto } = e;
       if (corridos) {
-        saida.push({ ...resto, quem: e.quem || 'nos', inicio: prazo, fim: somar(prazo, corridos), estado: 'afazer' });
+        saida.push({ ...resto, quem: e.quem || 'nos', inicio: prazo, fim: somar(prazo, corridos), estado: 'auto' });
       } else if (!peso) {
         // Marco: no começo (antes de qualquer etapa) ou no prazo (depois da última).
         const dia = cursor === 0 ? inicio : prazo;
-        saida.push({ ...resto, quem: e.quem || 'marco', inicio: dia, fim: dia, estado: 'afazer' });
+        saida.push({ ...resto, quem: e.quem || 'marco', inicio: dia, fim: dia, estado: 'auto' });
       } else {
         const a = Math.round(cursor * escala), b = Math.max(a + 1, Math.round((cursor + peso) * escala));
-        saida.push({ ...resto, quem: e.quem || 'nos', aprova: Boolean(e.aprova), inicio: maisUteis(inicio, a), fim: maisUteis(inicio, b - 1), estado: 'afazer' });
+        saida.push({ ...resto, quem: e.quem || 'nos', aprova: Boolean(e.aprova), inicio: maisUteis(inicio, a), fim: maisUteis(inicio, b - 1), estado: 'auto' });
       }
     }
     cursor += dur;
@@ -101,9 +115,9 @@ export function distribuir(etapas, inicio, prazo) {
 /* ---------- onde o projeto está ---------- */
 
 export function situacao(p, hoje = iso(new Date())) {
-  const etapas = p.etapas || [];
+  const etapas = noDia(p, hoje).etapas;
   const feitas = etapas.filter((e) => e.estado === 'feita').length;
-  const comVoce = etapas.filter((e) => e.estado === 'aprovacao' || (e.quem === 'cliente' && e.estado !== 'feita'));
+  const comVoce = etapas.filter((e) => e.estado === 'aprovacao' || (e.quem === 'cliente' && ['andamento', 'ajustes'].includes(e.estado)));
   const agora = etapas.filter((e) => ['andamento', 'aprovacao', 'ajustes'].includes(e.estado) && e.quem !== 'marco');
   const proxima = etapas.find((e) => e.estado === 'afazer' && e.quem !== 'marco' && e.quem !== 'cliente');
   const fases = [...new Set(etapas.map((e) => e.fase || 'Etapas'))];
@@ -111,14 +125,14 @@ export function situacao(p, hoje = iso(new Date())) {
   return { feitas, total: etapas.length, comVoce, agora, proxima, fases, faseAtual, hoje };
 }
 
-const estadoDe = (e) => e.quem === 'cliente' && e.estado !== 'feita' ? 'Com você' : e.estado === 'feita' && e.aprova ? 'Aprovada' : ESTADOS[e.estado] || '';
+const estadoDe = (e) => e.quem === 'cliente' && e.estado === 'andamento' ? 'Com você' : e.estado === 'feita' && e.aprova ? 'Aprovada' : ESTADOS[e.estado] || '';
 
 /* ---------- linha do tempo ----------
    Barras posicionadas em % entre o primeiro e o último dia. O que
    passa de 3 semanas depois do prazo (suporte, blog) é cortado na
    borda com "até <data>", para não espremer o resto. */
-export function linhaDoTempo(p, { hoje = iso(new Date()) } = {}) {
-  const etapas = (p.etapas || []).filter((e) => e.inicio);
+export function linhaDoTempo(p, { hoje = iso(new Date()), editavel = false } = {}) {
+  const etapas = noDia(p, hoje).etapas.filter((e) => e.inicio);
   if (!etapas.length) return '<p class="pj-vazio">As etapas aparecem aqui assim que as datas forem definidas.</p>';
   // A régua começa no início do projeto; o que veio antes (contrato) fica encostado na borda.
   const primeiro = etapas.reduce((m, e) => (e.inicio < m ? e.inicio : m), etapas[0].inicio);
@@ -140,10 +154,9 @@ export function linhaDoTempo(p, { hoje = iso(new Date()) } = {}) {
   const fases = [...new Set(etapas.map((e) => e.fase || 'Etapas'))];
   const cor = (f) => `var(--fase-${(fases.indexOf(f) % 6) + 1})`;
   const linhas = fases.map((f) => {
-    const daFase = etapas.filter((e) => (e.fase || 'Etapas') === f);
     return `<div class="pj-fase" style="--cor:${cor(f)}">
       <p class="pj-fase__nome"><i aria-hidden="true"></i>${esc(f)}</p>
-      <ol class="pj-fase__etapas">${daFase.map((e) => {
+      <ol class="pj-fase__etapas">${daFase(etapas, f).map((e) => {
         const a = pos(e.inicio), cortada = e.fim > fimJanela;
         const b = cortada ? 100 : pos(somar(e.fim, 1));
         const largura = Math.max(b - a, 1.2);
@@ -152,15 +165,15 @@ export function linhaDoTempo(p, { hoje = iso(new Date()) } = {}) {
         const rotulo = `<span class="pj-rotulo">${esc(e.titulo)}${e.aprova ? ' <em class="pj-aprova" title="Termina com a sua aprovação">aprovação</em>' : ''}<small>${datas} · ${esc(estadoDe(e))}</small></span>`;
         const marca = e.quem === 'marco'
           ? `<span class="pj-marco" style="left:${a}%"></span>`
-          : `<span class="pj-barra" style="left:${a}%;width:${largura}%">${e.estado === 'feita' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>' : ''}</span>`;
-        return `<li class="pj-etapa${aDireita ? '' : ' pj-etapa--esq'}" data-quem="${e.quem}" data-estado="${e.estado}" style="--a:${a}%;--b:${a + largura}%">${marca}${rotulo}</li>`;
+          : `<span class="pj-barra" style="left:${a}%;width:${largura}%">${e.estado === 'feita' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>' : ''}${editavel ? '<i class="pj-puxar" data-lado="ini"></i><i class="pj-puxar" data-lado="fim"></i>' : ''}</span>`;
+        return `<li class="pj-etapa${aDireita ? '' : ' pj-etapa--esq'}" data-id="${esc(e.id || '')}" data-quem="${e.quem}" data-estado="${e.estado}" style="--a:${a}%;--b:${a + largura}%">${marca}${rotulo}</li>`;
       }).join('')}</ol>
     </div>`;
   }).join('');
 
   const marcaHoje = hoje >= ini && hoje <= fimJanela ? `<span class="pj-hoje" style="left:${pos(hoje)}%"><b>Hoje</b></span>` : '';
   return `<div class="pj-tempo">
-    <div class="pj-grade"><div class="pj-semanas">${semanas.join('')}${marcaHoje}</div>${linhas}</div>
+    <div class="pj-grade${editavel ? ' pj-grade--editavel' : ''}" data-dias="${total}"><div class="pj-semanas">${semanas.join('')}${marcaHoje}</div>${linhas}</div>
     <ul class="pj-legenda">
       <li data-quem="nos">${QUEM.nos}</li><li data-quem="cliente">${QUEM.cliente}</li>
       <li data-quem="marco">${QUEM.marco}</li><li data-estado="aprovacao">Esperando aprovação</li>
@@ -169,12 +182,12 @@ export function linhaDoTempo(p, { hoje = iso(new Date()) } = {}) {
 }
 
 /* Lista por fase: no celular, no lugar da linha do tempo. */
-export function listaDeEtapas(p) {
-  const etapas = p.etapas || [];
+export function listaDeEtapas(p, { hoje = iso(new Date()) } = {}) {
+  const etapas = noDia(p, hoje).etapas;
   const fases = [...new Set(etapas.map((e) => e.fase || 'Etapas'))];
   return `<div class="pj-lista">${fases.map((f, i) => `<section style="--cor:var(--fase-${(i % 6) + 1})">
     <h3 class="pj-fase__nome"><i aria-hidden="true"></i>${esc(f)}</h3>
-    <ol>${etapas.filter((e) => (e.fase || 'Etapas') === f).map((e) => `<li data-quem="${e.quem}" data-estado="${e.estado}">
+    <ol>${daFase(etapas, f).map((e) => `<li data-quem="${e.quem}" data-estado="${e.estado}">
       <span class="pj-ponto" aria-hidden="true"></span>
       <span><b>${esc(e.titulo)}</b><small>${e.inicio ? (e.inicio === e.fim ? dataBr(e.inicio) : `${dataBr(e.inicio)} a ${dataBr(e.fim)}`) : 'Sem data'} · ${esc(estadoDe(e))}</small>${e.nota ? `<span class="pj-nota">${esc(e.nota)}</span>` : ''}</span>
     </li>`).join('')}</ol></section>`).join('')}</div>`;

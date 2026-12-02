@@ -3,19 +3,21 @@
    A prévia usa o mesmo desenho do painel do cliente (/cliente/projeto.js).
    Também cuida dos arquivos guardados do cliente (aba Documentos). */
 
-import { MODELOS, distribuir, maisUteis, iso, resumoDoProjeto, linhaDoTempo, QUEM, ESTADOS } from '/cliente/projeto.js?v=20261202a';
+import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS } from '/cliente/projeto.js?v=20261202b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const opcoes = (mapa, atual) => Object.entries(mapa).map(([k, v]) => `<option value="${k}"${k === atual ? ' selected' : ''}>${esc(v)}</option>`).join('');
 const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 
-let ctx, escolhido = '', criando = false, acesso;
+let ctx, escolhido = '', criando = false, acesso, editando = null;   // editando: id da etapa aberta na janela
 
 /* ctx: { cliente: () => c, salvar(dado), guardar(salvo), avisar(texto, tipo) } */
 export function iniciarProjeto(contexto) {
   ctx = contexto;
+  document.body.insertAdjacentHTML('beforeend', JANELA);
   ligar();
+  ligarJanela();
   buscarAcesso();
 }
 
@@ -37,8 +39,17 @@ export function desenharProjeto() {
   if (!p || criando) { $('#projeto').innerHTML = formNovo(c); return previsaoDoPrazo($('#pa-novo')); }
   escolhido = p.id;
   const hoje = iso(new Date());
-  const fases = [...new Set(p.etapas.map((e) => e.fase).filter(Boolean))];
   $('#projeto').innerHTML = `
+    <article class="crm-card-box pa-previa">
+      <div class="crm-box__topo">
+        <h3>Linha do tempo</h3>
+        <div class="crm-cab__acoes">${p.visivel ? '' : '<span class="fc-estado">Escondido do cliente</span>'}<button class="mini mini--ativo" type="button" data-pa="etapa">Adicionar etapa</button></div>
+      </div>
+      <p class="fc-dica">Arraste a barra para mudar as datas; puxe as pontas para encompridar ou encurtar; clique para editar. O andamento segue a data sozinho: só mexa no estado quando atrasar, for para aprovação ou ajuste.</p>
+      ${resumoDoProjeto(p, { hoje })}
+      ${linhaDoTempo(p, { hoje, editavel: true })}
+    </article>
+
     <article class="crm-card-box">
       <div class="crm-box__topo">
         <h3>${projetos().length > 1 ? `<select id="pa-escolher" aria-label="Projeto">${projetos().map((x) => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>` : esc(p.nome)}</h3>
@@ -67,27 +78,6 @@ export function desenharProjeto() {
       <p class="fc-dica">O cliente entra em <b>${location.origin}/cliente/</b>. Ao salvar com senha, uma mensagem com o acesso fica copiada para mandar no WhatsApp.</p>
     </article>
 
-    <article class="crm-card-box pa-previa">
-      <div class="crm-box__topo"><h3>Como o cliente vê</h3>${p.visivel ? '' : '<span class="fc-estado">Ainda escondido do cliente</span>'}</div>
-      ${resumoDoProjeto(p, { hoje })}
-      ${linhaDoTempo(p, { hoje })}
-    </article>
-
-    <article class="crm-card-box">
-      <div class="crm-box__topo"><h3>Etapas <span>${p.etapas.length}</span></h3><button class="mini mini--ativo" type="button" data-pa="etapa">Adicionar etapa</button></div>
-      <p class="fc-dica">Tudo salva ao sair do campo. "Nota" é o texto que o cliente lê naquela etapa.</p>
-      <datalist id="pa-fases">${fases.map((f) => `<option value="${esc(f)}">`).join('')}</datalist>
-      <ol class="pa-etapas" id="pa-etapas">${p.etapas.map((e, i) => `<li data-i="${i}" data-estado="${e.estado}">
-        <input type="text" name="fase" value="${esc(e.fase)}" list="pa-fases" placeholder="Fase" aria-label="Fase">
-        <input type="text" name="titulo" value="${esc(e.titulo)}" placeholder="Etapa" aria-label="Etapa" required>
-        <select name="quem" aria-label="De quem é">${opcoes(QUEM, e.quem)}</select>
-        <label class="crm-check" title="Termina com a aprovação do cliente"><input type="checkbox" name="aprova"${e.aprova ? ' checked' : ''}> Aprova</label>
-        <input type="date" name="inicio" value="${e.inicio}" aria-label="Início">
-        <input type="date" name="fim" value="${e.fim}" aria-label="Fim">
-        <select name="estado" aria-label="Estado">${opcoes(ESTADOS, e.estado)}</select>
-        <span class="pa-etapas__mover"><button type="button" data-mover="-1" title="Subir" aria-label="Subir">↑</button><button type="button" data-mover="1" title="Descer" aria-label="Descer">↓</button><button type="button" data-tirar title="Tirar etapa" aria-label="Tirar etapa">×</button></span>
-        <input type="text" class="pa-etapas__nota" name="nota" value="${esc(e.nota)}" placeholder="Nota para o cliente (opcional)" aria-label="Nota para o cliente">
-      </li>`).join('')}</ol>
     </article>`;
 }
 
@@ -110,6 +100,112 @@ function formNovo(c) {
       </div>
     </form>
   </article>`;
+}
+
+/* ---------- janela de edição da etapa ---------- */
+
+const JANELA = `<dialog id="pa-jan" class="pa-jan" aria-labelledby="pa-jan-tit">
+  <form method="dialog" id="pa-jan-form">
+    <header class="modal__topo"><b id="pa-jan-tit">Etapa</b><button class="mini" type="button" data-fechar>Fechar</button></header>
+    <div class="modal__corpo pa-jan__corpo">
+      <label><span>Etapa</span><input type="text" name="titulo" maxlength="200" required></label>
+      <div class="linha linha--2">
+        <label><span>Fase</span><input type="text" name="fase" list="pa-fases" maxlength="60"></label>
+        <label><span>Estado</span><select name="estado">${opcoes(ESCOLHAS, 'auto')}</select></label>
+      </div>
+      <fieldset class="pa-quem"><legend>De quem é</legend>${Object.entries(QUEM).map(([k, v]) => `<label><input type="radio" name="quem" value="${k}"> ${esc(v === 'Sua parte' ? 'Do cliente' : v)}</label>`).join('')}</fieldset>
+      <div class="linha linha--2">
+        <label><span>Início</span><input type="date" name="inicio" required></label>
+        <label><span>Fim</span><input type="date" name="fim"></label>
+      </div>
+      <label class="crm-check"><input type="checkbox" name="aprova"> Termina com a aprovação do cliente</label>
+      <label><span>Nota para o cliente</span><textarea name="nota" rows="3" maxlength="2000" placeholder="O que o cliente precisa saber nesta etapa (opcional)"></textarea></label>
+      <datalist id="pa-fases"></datalist>
+      <div class="pa-jan__acoes">
+        <button class="mini mini--perigo" type="button" data-tirar>Tirar etapa</button>
+        <button class="mini mini--ativo" type="submit">Salvar</button>
+      </div>
+    </div>
+  </form>
+</dialog>`;
+
+function abrirEtapa(id) {
+  const p = atual(), e = p.etapas.find((x) => x.id === id);
+  if (!e) return;
+  editando = id;
+  const f = $('#pa-jan-form').elements;
+  for (const k of ['titulo', 'fase', 'inicio', 'fim', 'nota']) f[k].value = e[k] || '';
+  f.estado.value = e.estado || 'auto';
+  f.quem.value = e.quem;
+  f.aprova.checked = Boolean(e.aprova);
+  $('#pa-fases').innerHTML = [...new Set(p.etapas.map((x) => x.fase).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
+  $('#pa-jan').showModal();
+}
+
+function ligarJanela() {
+  const jan = $('#pa-jan');
+  jan.querySelector('[data-fechar]').onclick = () => jan.close();
+  $('#pa-jan-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = ev.target.elements, p = structuredClone(atual()), e = p.etapas.find((x) => x.id === editando);
+    Object.assign(e, { titulo: f.titulo.value.trim(), fase: f.fase.value.trim(), estado: f.estado.value, quem: f.quem.value, aprova: f.aprova.checked, nota: f.nota.value.trim(), inicio: f.inicio.value, fim: f.fim.value < f.inicio.value ? f.inicio.value : f.fim.value });
+    if (e.quem === 'marco') e.fim = e.inicio;
+    salvarProjeto(p).then(() => jan.close()).catch(erro);
+  });
+  jan.querySelector('[data-tirar]').onclick = () => {
+    const p = structuredClone(atual()), e = p.etapas.find((x) => x.id === editando);
+    if (!confirm(`Tirar a etapa "${e.titulo}"?`)) return;
+    p.etapas = p.etapas.filter((x) => x.id !== editando);
+    salvarProjeto(p).then(() => jan.close()).catch(erro);
+  };
+}
+
+/* ---------- arrastar na linha do tempo ----------
+   Barra: arrasta inteira (muda início e fim juntos). Pontas: muda só um
+   lado. Marco: arrasta o dia. Soltar sem mexer abre a janela. */
+function ligarArrastar(raiz) {
+  raiz.addEventListener('pointerdown', (ev) => {
+    const alvo = ev.target.closest('.pj-grade--editavel .pj-barra, .pj-grade--editavel .pj-marco');
+    if (!alvo || ev.button !== 0) return;
+    const li = alvo.closest('[data-id]'), trilho = li.parentElement;
+    const pxDia = trilho.getBoundingClientRect().width / Number(li.closest('.pj-grade').dataset.dias);
+    const lado = ev.target.dataset.lado || 'tudo';
+    const e = atual().etapas.find((x) => x.id === li.dataset.id);
+    const x0 = ev.clientX, larg0 = alvo.getBoundingClientRect().width, small = li.querySelector('.pj-rotulo small');
+    let d = 0, mexeu = false;
+    alvo.setPointerCapture(ev.pointerId);
+    li.classList.add('pj-arrastando');
+    const novas = () => {
+      if (lado === 'ini') return { inicio: somar(e.inicio, Math.min(d, Math.max(0, (Date.parse(e.fim) - Date.parse(e.inicio)) / 864e5))), fim: e.fim };
+      if (lado === 'fim') return { inicio: e.inicio, fim: somar(e.fim, Math.max(d, -((Date.parse(e.fim) - Date.parse(e.inicio)) / 864e5))) };
+      return { inicio: somar(e.inicio, d), fim: somar(e.fim, d) };
+    };
+    const mover = (m) => {
+      d = Math.round((m.clientX - x0) / pxDia);
+      if (Math.abs(m.clientX - x0) > 3) mexeu = true;
+      const n = novas(), dIni = (Date.parse(n.inicio) - Date.parse(e.inicio)) / 864e5, dFim = (Date.parse(n.fim) - Date.parse(e.fim)) / 864e5;
+      alvo.style.translate = `${dIni * pxDia}px -50%`;
+      if (alvo.classList.contains('pj-barra')) alvo.style.width = `${larg0 + (dFim - dIni) * pxDia}px`;
+      small.textContent = n.inicio === n.fim ? dataBr(n.inicio) : `${dataBr(n.inicio)} a ${dataBr(n.fim)}`;
+    };
+    const soltar = () => {
+      alvo.removeEventListener('pointermove', mover);
+      li.classList.remove('pj-arrastando');
+      if (!mexeu) return abrirEtapa(e.id);
+      if (!d) return desenharProjeto();
+      const p = structuredClone(atual());
+      Object.assign(p.etapas.find((x) => x.id === e.id), novas());
+      salvarProjeto(p).catch(erro);
+    };
+    alvo.addEventListener('pointermove', mover);
+    alvo.addEventListener('pointerup', soltar, { once: true });
+    alvo.addEventListener('pointercancel', () => desenharProjeto(), { once: true });
+  });
+  // O nome da etapa também abre a janela.
+  raiz.addEventListener('click', (ev) => {
+    const r = ev.target.closest('.pj-grade--editavel .pj-rotulo');
+    if (r) abrirEtapa(r.closest('[data-id]').dataset.id);
+  });
 }
 
 /* ---------- documentos ---------- */
@@ -137,27 +233,19 @@ const erro = (e) => ctx.avisar(e.message, 'erro');
 function ligar() {
   const raiz = $('#projeto');
   raiz.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-pa], [data-mover], [data-tirar]');
+    const b = e.target.closest('[data-pa]');
     if (!b) return;
     if (b.dataset.pa === 'novo') { criando = true; return desenharProjeto(); }
     if (b.dataset.pa === 'cancelar') { criando = false; return desenharProjeto(); }
     const p = structuredClone(atual());
     if (b.dataset.pa === 'etapa') {
-      const ult = p.etapas.at(-1);
-      p.etapas.push({ fase: ult?.fase || '', titulo: 'Nova etapa', quem: 'nos', inicio: ult?.fim || p.inicio, fim: ult?.fim || p.inicio, estado: 'afazer' });
+      const ult = p.etapas.filter((x) => x.quem !== 'marco').at(-1), ini = iso(new Date()) > p.inicio ? iso(new Date()) : p.inicio;
+      p.etapas.push({ fase: ult?.fase || 'Etapas', titulo: 'Nova etapa', quem: 'nos', inicio: ini, fim: somar(ini, 4), estado: 'auto' });
+      await salvarProjeto(p).catch(erro);
+      return abrirEtapa(atual().etapas.at(-1).id);
     }
-    const i = Number(b.closest('li[data-i]')?.dataset.i);
-    if (b.dataset.mover) {
-      const j = i + Number(b.dataset.mover);
-      if (j < 0 || j >= p.etapas.length) return;
-      [p.etapas[i], p.etapas[j]] = [p.etapas[j], p.etapas[i]];
-    }
-    if (b.hasAttribute('data-tirar')) {
-      if (!confirm(`Tirar a etapa "${p.etapas[i].titulo}"?`)) return;
-      p.etapas.splice(i, 1);
-    }
-    salvarProjeto(p).catch(erro);
   });
+  ligarArrastar(raiz);
 
   raiz.addEventListener('change', (e) => {
     if (e.target.id === 'pa-escolher') { escolhido = e.target.value; return desenharProjeto(); }
@@ -168,13 +256,6 @@ function ligar() {
       Object.assign(p, { nome: f.nome.value.trim() || p.nome, inicio: f.inicio.value, prazo: f.prazo.value, aviso: f.aviso.value.trim(), visivel: f.visivel.checked });
       return salvarProjeto(p).then(() => e.target.name === 'visivel' && ctx.avisar(p.visivel ? 'O cliente já vê o projeto.' : 'Projeto escondido do cliente.')).catch(erro);
     }
-    const li = e.target.closest('#pa-etapas li[data-i]');
-    if (!li) return;
-    const et = p.etapas[li.dataset.i], campo = e.target.name;
-    et[campo] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    if (campo === 'inicio' && (!et.fim || et.fim < et.inicio)) et.fim = et.inicio;
-    if (et.quem === 'marco') et.fim = et.inicio;
-    salvarProjeto(p).catch(erro);
   });
 
   raiz.addEventListener('submit', async (e) => {
