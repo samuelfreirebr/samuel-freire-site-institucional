@@ -188,7 +188,7 @@ dialog[open] { animation: janela-entra .35s var(--ease-out); }
 body.com-casca { background: var(--bg); padding-right: 16px; }
 /* O body é quem rola (painel.css); a página em si nunca rola, senão a
    barra de cima sai do lugar e o conteúdo passa por cima do palco. */
-html:has(body.com-casca) { overflow: hidden; }
+html:has(body.com-casca:not(.br):not(.fm)) { overflow: hidden; } /* briefing, formulários, cofre e contratos rolam a página inteira */
 body.com-casca::before {
   content: ""; position: fixed; z-index: -1; top: var(--topo-altura); left: var(--casca-largura); right: 16px; bottom: 0;
   background: var(--nv-palco); border-radius: var(--nv-raio-palco) var(--nv-raio-palco) 0 0;
