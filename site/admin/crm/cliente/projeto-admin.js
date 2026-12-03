@@ -3,7 +3,7 @@
    A prévia usa o mesmo desenho do painel do cliente (/cliente/projeto.js).
    Também cuida dos arquivos guardados do cliente (aba Documentos). */
 
-import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS } from '/cliente/projeto.js?v=20261202d';
+import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS, concluir } from '/cliente/projeto.js?v=20261203a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,6 +51,12 @@ export function desenharProjeto() {
     </article>
 
     <article class="crm-card-box">
+      <div class="crm-box__topo"><h3>Etapas</h3></div>
+      <p class="fc-dica">Terminou uma etapa? Escolha o dia e aperte Finalizar. Se terminou antes ou depois do previsto, as próximas etapas e o prazo andam junto.</p>
+      <ol class="pa-checar">${checklist(p, hoje)}</ol>
+    </article>
+
+    <article class="crm-card-box">
       <div class="crm-box__topo">
         <h3>${projetos().length > 1 ? `<select id="pa-escolher" aria-label="Projeto">${projetos().map((x) => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>` : esc(p.nome)}</h3>
         <div class="crm-cab__acoes">
@@ -79,6 +85,18 @@ export function desenharProjeto() {
     </article>
 
     </article>`;
+}
+
+function checklist(p, hoje) {
+  return [...p.etapas].filter((e) => e.inicio).sort((a, b) => a.inicio.localeCompare(b.inicio)).map((e) => {
+    const feita = e.estado === 'feita';
+    const datas = feita ? `Concluída em ${dataBr(e.fim)}` : e.inicio === e.fim ? dataBr(e.inicio) : `${dataBr(e.inicio)} a ${dataBr(e.fim)}`;
+    return `<li data-check="${esc(e.id)}"${feita ? ' class="pa-feita"' : ''}>
+      <span class="pa-checar__tit"><b>${esc(e.titulo)}</b><small>${datas}</small></span>
+      ${feita ? '<button class="mini" type="button" data-reabrir>Reabrir</button>'
+        : `<input type="date" value="${hoje}" aria-label="Dia em que terminou" data-dia><button class="mini mini--ativo" type="button" data-finalizar>Finalizar</button>`}
+    </li>`;
+  }).join('');
 }
 
 const emailDo = (c) => (String(c.contato || '').match(/[^\s·,;]+@[^\s·,;]+\.[a-z]{2,}/i) || [''])[0];
@@ -246,6 +264,21 @@ function ligar() {
     }
   });
   ligarArrastar(raiz);
+
+  // Finalizar com o dia real (as próximas etapas andam junto) ou reabrir.
+  raiz.addEventListener('click', (ev) => {
+    const li = ev.target.closest('[data-check]');
+    if (!li || !ev.target.matches('[data-finalizar], [data-reabrir]')) return;
+    const p = structuredClone(atual()), id = li.dataset.check;
+    if (ev.target.matches('[data-reabrir]')) {
+      p.etapas.find((x) => x.id === id).estado = 'andamento';
+      return salvarProjeto(p).catch(erro);
+    }
+    const dia = li.querySelector('[data-dia]').value;
+    if (!dia) return ctx.avisar('Escolha o dia em que a etapa terminou.', 'erro');
+    const d = concluir(p, id, dia), n = Math.abs(d);
+    salvarProjeto(p).then(() => ctx.avisar(d ? `Etapa concluída. As próximas etapas e o prazo andaram ${n} dia${n > 1 ? 's' : ''} para ${d < 0 ? 'trás' : 'frente'}.` : 'Etapa concluída.')).catch(erro);
+  });
 
   raiz.addEventListener('change', (e) => {
     if (e.target.id === 'pa-escolher') { escolhido = e.target.value; return desenharProjeto(); }

@@ -125,6 +125,26 @@ export function situacao(p, hoje = iso(new Date())) {
   return { feitas, total: etapas.length, comVoce, agora, proxima, fases, faseAtual, hoje };
 }
 
+/* Concluir no dia em que terminou de verdade. A diferença para o fim
+   previsto (adiantou ou atrasou) leva junto as etapas ainda abertas que
+   começam depois dela, e o prazo. Mexe no p recebido. */
+// ponytail: empurra tudo o que começa depois, sem ligar etapa a etapa; se uma etapa paralela não puder andar, ajuste na mão.
+export function concluir(p, id, dia) {
+  const e = p.etapas.find((x) => x.id === id);
+  if (!e || !dia) return 0;
+  const antes = e.fim || e.inicio, delta = diasEntre(antes, dia);
+  if (delta) {
+    for (const x of p.etapas) {
+      if (x === e || x.estado === 'feita' || !x.inicio || x.inicio <= e.inicio) continue;
+      x.inicio = somar(x.inicio, delta);
+      x.fim = somar(x.fim || x.inicio, delta);
+    }
+    if (p.prazo && p.prazo >= antes) p.prazo = somar(p.prazo, delta);
+  }
+  Object.assign(e, { estado: 'feita', inicio: e.inicio && e.inicio < dia ? e.inicio : dia, fim: dia });
+  return delta;
+}
+
 const estadoDe = (e) => e.quem === 'cliente' && e.estado === 'andamento' ? 'Com você' : e.estado === 'feita' && e.aprova ? 'Aprovada' : ESTADOS[e.estado] || '';
 
 /* ---------- linha do tempo ----------

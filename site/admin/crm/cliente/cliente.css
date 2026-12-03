@@ -134,8 +134,17 @@
 .pa-docs__lista a:hover b { text-decoration: underline; }
 .pa-docs__lista small { color: var(--meta); font-size: var(--t-eyebrow); }
 .pa-docs__lista .crm-check { margin: 0; }
+.pa-checar { list-style: none; margin: 0; padding: 0; }
+.pa-checar li { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-xs) 0; border-top: var(--hair) solid var(--line); }
+.pa-checar__tit { flex: 1; min-width: 0; }
+.pa-checar__tit b { display: block; overflow-wrap: anywhere; }
+.pa-checar small { color: var(--meta); font-size: var(--t-eyebrow); }
+.pa-feita .pa-checar__tit b { color: var(--meta); text-decoration: line-through; }
 @media (max-width: 1100px) {
   .pa-dados { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .pa-checar li { flex-wrap: wrap; }
 }
 
 /* Linha do tempo editável: arrastar a barra, puxar as pontas, clicar para editar */

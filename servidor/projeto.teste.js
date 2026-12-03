@@ -1,7 +1,7 @@
 /* node servidor/projeto.teste.js: confere a conta de dias úteis e a
    distribuição do modelo pelo prazo (site/cliente/projeto.js). */
 import assert from 'node:assert/strict';
-import { maisUteis, uteisEntre, distribuir, MODELOS, situacao, linhaDoTempo, estadoNaData } from '../site/cliente/projeto.js';
+import { maisUteis, uteisEntre, distribuir, MODELOS, situacao, linhaDoTempo, estadoNaData, concluir } from '../site/cliente/projeto.js';
 
 assert.equal(maisUteis('2026-12-03', 0), '2026-12-03');
 assert.equal(maisUteis('2026-12-05', 0), '2026-12-07');           // sábado vira segunda
@@ -28,4 +28,18 @@ assert.equal(estadoNaData(dir, '2026-12-10'), 'andamento');
 assert.equal(estadoNaData(dir, '2026-12-18'), 'feita');
 assert.equal(estadoNaData({ ...dir, estado: 'ajustes' }, '2026-12-30'), 'ajustes');   // escolha manual vence a data
 assert.ok(linhaDoTempo({ prazo: '2027-01-29', etapas: e }, { hoje: '2026-12-10' }).includes('pj-hoje'));
+// Concluir: briefing feito 1 dia antes puxa para trás o que vem depois e o prazo; o que já foi feito fica.
+const pc = { prazo: '2027-01-20', etapas: [
+  { id: 'a', inicio: '2026-12-01', fim: '2026-12-01', estado: 'feita' },
+  { id: 'b', inicio: '2026-12-03', fim: '2026-12-05', estado: 'auto' },
+  { id: 'c', inicio: '2026-12-03', fim: '2026-12-06', estado: 'auto' },
+  { id: 'd', inicio: '2026-12-06', fim: '2026-12-10', estado: 'auto' },
+] };
+assert.equal(concluir(pc, 'b', '2026-12-04'), -1);
+assert.deepEqual(pc.etapas.map((x) => [x.inicio, x.fim, x.estado]), [
+  ['2026-12-01', '2026-12-01', 'feita'], ['2026-12-03', '2026-12-04', 'feita'],
+  ['2026-12-03', '2026-12-06', 'auto'], ['2026-12-05', '2026-12-09', 'auto']]);
+assert.equal(pc.prazo, '2027-01-19');
+assert.equal(concluir(pc, 'c', '2026-12-08'), 2);                  // atrasou: empurra para frente
+assert.deepEqual([pc.etapas[3].inicio, pc.prazo], ['2026-12-07', '2027-01-21']);
 console.log('projeto: tudo certo');
