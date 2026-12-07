@@ -367,14 +367,12 @@ function agruparAcoes() {
   faixa.append(...soltos);
   // Ações demais para a largura: a busca vira só a lupa (topo--cheio) e,
   // se ainda faltar espaço, a faixa rola de lado.
-  // Se nem assim couber, a barra vira duas linhas (topo--duas), como no celular.
+  // A barra é sempre uma linha só (pedido do Samuel): se nem assim couber,
+  // a faixa rola de lado e some aos poucos na ponta (data-rola).
   const sobra = () => faixa.scrollWidth > faixa.clientWidth + 1;
   const medir = () => {
-    topo.classList.remove('topo--cheio', 'topo--duas');
-    if (innerWidth > 900 && sobra()) {
-      topo.classList.add('topo--cheio');
-      if (sobra()) topo.classList.replace('topo--cheio', 'topo--duas');
-    }
+    topo.classList.remove('topo--cheio');
+    if (sobra()) topo.classList.add('topo--cheio');
     faixa.toggleAttribute('data-rola', sobra());
   };
   new ResizeObserver(medir).observe(topo);

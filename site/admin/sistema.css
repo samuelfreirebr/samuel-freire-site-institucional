@@ -515,7 +515,7 @@ body.com-casca .mt-card--destaque .mt-var--desce { color: var(--ds-laranja-texto
 
 /* Barra cheia (muitas ações na tela, como o editor de proposta):
    a busca vira só a lupa e o "Nova tarefa" só o ícone */
-@media (min-width: 901px) {
+@media all {
   body.com-casca .topo--cheio > .crm-buscar { flex: 0 0 var(--ds-botao); min-width: 0; margin-inline: 0; padding: 0; justify-content: center; }
   body.com-casca .topo--cheio .crm-buscar :is(span, kbd) { display: none; }
   .topo--cheio .topo__criar span { display: none; }
@@ -525,12 +525,43 @@ body.com-casca .ed-previa__barra b { text-transform: none; letter-spacing: 0; fo
 
 /* Barra em duas linhas no computador, quando as ações não cabem nem com a
    busca recolhida: as ações descem inteiras para a linha de baixo */
-@media (min-width: 901px) {
-  body.com-casca .topo--duas { flex-wrap: wrap; row-gap: 8px; padding-block: 12px; }
-  body.com-casca .topo--duas > .topo__acoes { order: 5; flex: 1 1 100%; }
-}
+
 /* Faixa que ainda rola: some aos poucos na ponta, para mostrar que tem mais */
 .topo__acoes[data-rola] { -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); }
 /* O que tem dentro da faixa nunca quebra linha (senão some cortado por baixo) */
 .topo__acoes :is(.ed-topo__acoes, .grupo, .abas, .modos) { flex-wrap: nowrap; }
 .topo__acoes :is(.ed-topo__acoes, .grupo, .abas, .modos) > * { flex: none; }
+
+/* A faixa de ações rola de lado, e quem rola corta o que passa da borda:
+   a sombra dos botões pretos saía cortada embaixo. Folga por dentro
+   (padding) e a mesma medida para fora (margem negativa): o layout não
+   muda e a sombra cabe inteira. */
+body.com-casca .topo > .topo__acoes { padding: 16px 10px; margin: -16px -10px; }
+@media (max-width: 900px) { body.com-casca .topo > .topo__acoes { padding: 16px 14px; margin: -16px -14px; } }
+@media (max-width: 420px) { body.com-casca .topo > .topo__acoes { padding: 16px 10px; margin: -16px -10px; } }
+/* A folga é transparente e não pode roubar o clique do que está ao lado */
+.topo__acoes { pointer-events: none; }
+.topo__acoes > * { pointer-events: auto; }
+
+/* ============================================================
+   18. Barra de cima SEMPRE numa linha só (pedido do Samuel, 07/12)
+   Ordem: menu, busca, ações da tela, sino, Nova tarefa. Falta espaço:
+   a busca vira a lupa (topo--cheio) e as ações rolam de lado.
+   ============================================================ */
+@media (max-width: 900px) {
+  body.com-casca .topo { flex-wrap: nowrap; padding: 12px 14px; row-gap: 0; }
+  body.com-casca .topo > .casca__abrir { order: 0; }
+  body.com-casca .topo > .crm-buscar { order: 1; }
+  body.com-casca .topo > .topo__acoes { order: 2; flex: 1 1 0; min-width: 0; padding: 16px 10px; margin: -16px -10px; }
+  body.com-casca .topo > .sino { order: 3; }
+  body.com-casca .topo > .topo__criar { order: 4; }
+  /* Com ações na tela, a busca do celular já nasce como lupa */
+  body.com-casca .topo:has(> .topo__acoes) > .crm-buscar { flex: 0 0 var(--ds-botao); min-width: 0; padding: 0; justify-content: center; }
+  body.com-casca .topo:has(> .topo__acoes) > .crm-buscar :is(span, kbd) { display: none !important; }
+}
+@media (max-width: 420px) {
+  body.com-casca .topo { padding-inline: 10px; gap: 8px; }
+  body.com-casca .topo > .topo__acoes { padding: 16px 8px; margin: -16px -8px; }
+}
+/* A ponta direita da faixa corta rente: o que rola não encosta no sino */
+body.com-casca .topo > .topo__acoes { padding-right: 0 !important; margin-right: 0 !important; }
