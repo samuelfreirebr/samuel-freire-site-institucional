@@ -324,3 +324,103 @@ svg.ico * { vector-effect: non-scaling-stroke; }
 .casca__marca img, .casca__eu > img { object-fit: contain; background: var(--bg); }
 .topo__criar[hidden] { display: none; }
 .casca__marca small em { vertical-align: 0; font-size: 10px; padding: 1px 7px; margin-left: 2px; }
+
+
+/* ============================================================
+   UIVERSE (07/12/2026): botões e cartões adaptados do uiverse.io e
+   cssbuttons.io. Para tirar, apague daqui até o fim do arquivo.
+   ============================================================ */
+
+/* ---------- Central de ajustes ---------- */
+:root {
+  --uv-tempo:      .55s;                                            /* velocidade dos efeitos */
+  --uv-pasta:      var(--brand);                                    /* frente da pasta */
+  --uv-pasta-fundo: color-mix(in srgb, var(--brand) 70%, var(--ink)); /* fundo e aba da pasta */
+}
+
+/* ---------- Botões escuros: o laranja varre da esquerda (cssbuttons) ---------- */
+.casca__criar, .topo__criar, .hm-preta, .btn:not(.btn--ghost) {
+  transition: box-shadow var(--uv-tempo) var(--ease-out), background-color var(--d-fast), color var(--d-fast), transform var(--d-fast);
+}
+.casca__criar:hover, .topo__criar:hover, .hm-preta:hover, .btn:not(.btn--ghost):not(.btn--brand):hover {
+  background: var(--ink);
+  color: #FFFFFF;
+  box-shadow: inset 20em 0 0 var(--brand);
+}
+.btn--brand:hover { background: var(--brand); box-shadow: inset 20em 0 0 var(--ink); }
+.casca__criar::before { transition: color var(--d-fast); }
+.casca__criar:hover::before { color: #FFFFFF; }
+.hm-preta .ico { transition: transform var(--uv-tempo) var(--ease-out); }
+.hm-preta:hover .ico { transform: rotate(45deg); }
+
+/* ---------- Pasta do cartão Projetos (uiverse Cobp) ----------
+   A frente mostra quantos projetos estão em produção. Passou o mouse
+   no cartão, as folhas e a frente tombam como uma pasta abrindo. */
+.hm-pasta { position: relative; flex: none; width: 3.9rem; height: 2.8rem; margin-top: .35rem; perspective: 600px; border-radius: 6px; border-top-left-radius: 0; background: var(--uv-pasta-fundo); }
+.hm-pasta::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 42%; height: .35rem; border-radius: 4px 4px 0 0; background: inherit; }
+.hm-pasta i { position: absolute; inset: 3px; border-radius: 4px; background: #FFFFFF; transform-origin: bottom; transition: transform var(--uv-tempo) var(--ease-out); }
+.hm-pasta i:nth-child(2) { background: var(--bg-2); }
+.hm-pasta i:nth-child(3) { background: var(--line); }
+.hm-pasta b {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 92%;
+  display: flex; align-items: flex-end; padding: 0 .4rem .25rem;
+  border-radius: 6px; border-top-right-radius: 0;
+  background: var(--uv-pasta); color: #FFFFFF;
+  font-size: .95rem; font-weight: var(--w-bold); letter-spacing: -.03em;
+  transform-origin: bottom; transition: transform var(--uv-tempo) var(--ease-out);
+}
+.hm-pasta b::after { content: ""; position: absolute; right: 0; bottom: 99%; width: 58%; height: .3rem; border-radius: 4px 4px 0 0; background: inherit; }
+.hm-cartao:hover .hm-pasta i:nth-child(1) { transform: rotateX(-20deg); }
+.hm-cartao:hover .hm-pasta i:nth-child(2) { transform: rotateX(-30deg); }
+.hm-cartao:hover .hm-pasta i:nth-child(3) { transform: rotateX(-38deg); }
+.hm-cartao:hover .hm-pasta b { transform: rotateX(-46deg) translateY(1px); }
+
+/* ---------- Projetos como árvore de etapas (uiverse ashif_6672) ---------- */
+.hm-projetos summary {
+  display: flex; align-items: center; gap: .75rem; padding: 12px; min-width: 0;
+  border-radius: 18px; background: rgba(255, 255, 255, .85); border: var(--hair) solid var(--line);
+  color: var(--ink); cursor: pointer; list-style: none;
+  transition: border-color var(--d-fast);
+}
+.hm-projetos summary::-webkit-details-marker { display: none; }
+.hm-projetos summary:hover, .hm-projetos details[open] > summary { border-color: var(--line-2); }
+.hm-projetos summary em::after {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-left: .6rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform var(--uv-tempo) var(--ease-out);
+}
+.hm-projetos details[open] > summary em::after { transform: translateY(1px) rotate(-135deg); }
+.hm-arvore { list-style: none; margin: 6px 0 0 30px; padding: 0 0 0 14px; border-left: var(--hair) solid var(--line-2); animation: uv-abre var(--uv-tempo) var(--ease-out); }
+.hm-arvore li { display: flex; align-items: center; gap: .55rem; padding: 6px 8px; border-radius: 10px; font-size: 13px; color: var(--muted); }
+.hm-arvore li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-arvore li small { font-size: 11px; color: var(--meta); }
+.hm-arvore li i { flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--line-2); }
+.hm-arvore li[data-e="feita"] { color: var(--ink-2); }
+.hm-arvore li[data-e="feita"] i { background: var(--nv-verde); border-color: var(--nv-verde); }
+.hm-arvore li[data-e="agora"] { background: var(--bg-2); color: var(--ink); font-weight: var(--w-semi); }
+.hm-arvore li[data-e="agora"] i { background: var(--brand); border-color: var(--brand); }
+.hm-arvore li[data-e="agora"] small { color: var(--brand); }
+.hm-arvore__abrir { display: inline-block; margin: 4px 0 4px 52px; font-size: 12px; font-weight: var(--w-semi); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.hm-arvore__abrir:hover { color: var(--brand); text-decoration-color: currentColor; }
+@keyframes uv-abre { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- Para hoje / Atrasadas: cartão que expande (uiverse Praashoo7) ----------
+   No hover um painel sai de trás do cartão com as tarefas. */
+.hm-duplas { position: relative; z-index: 2; }
+.hm-mini { isolation: isolate; transition: background-color var(--d-fast), transform var(--uv-tempo) var(--ease-out); }
+.hm-mini:hover { transform: translateY(-2px); z-index: 3; }
+.hm-mini__lista {
+  position: absolute; left: 6px; right: 6px; top: calc(100% - 14px); z-index: -1;
+  margin: 0; padding: 22px 12px 10px; list-style: none;
+  border-radius: 0 0 16px 16px; background: #FFFFFF; border: var(--hair) solid var(--line);
+  box-shadow: var(--elevar);
+  opacity: 0; transform: translateY(-16px) scaleY(.9); transform-origin: top; pointer-events: none;
+  transition: opacity var(--uv-tempo) var(--ease-out), transform var(--uv-tempo) var(--ease-out);
+}
+.hm-mini:hover .hm-mini__lista { opacity: 1; transform: none; }
+.hm-mini__lista li { font-size: 12px; color: var(--ink-2); padding: 3px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-mini__lista li + li { border-top: var(--hair) solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-pasta i, .hm-pasta b, .hm-mini, .hm-mini__lista, .hm-arvore { transition: none; animation: none; }
+}

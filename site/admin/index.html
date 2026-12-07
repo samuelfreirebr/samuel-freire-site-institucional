@@ -20,7 +20,7 @@
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="modulepreload" href="/admin/crm/graficos.js?v=20261113c">
-<link rel="stylesheet" href="/admin/visual.css?v=20261203a">
+<link rel="stylesheet" href="/admin/visual.css?v=20261207b">
 </head>
 <body>
 
@@ -55,8 +55,8 @@
         <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/crm/#tarefas" title="Tarefas" data-ico="pontos"></a></div></header>
       <div class="hm-medidor" id="s-medidor"></div>
       <div class="hm-duplas">
-        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Para hoje</span><b id="s-hoje">0</b><em class="hm-chip" id="s-hoje-chip"></em></a>
-        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Atrasadas</span><b id="s-atrasadas">0</b><em class="hm-chip" id="s-atrasadas-chip"></em></a>
+        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Para hoje</span><b id="s-hoje">0</b><em class="hm-chip" id="s-hoje-chip"></em><ul class="hm-mini__lista" id="s-hoje-lista"></ul></a>
+        <a class="hm-mini" href="/admin/crm/#tarefas"><span>Atrasadas</span><b id="s-atrasadas">0</b><em class="hm-chip" id="s-atrasadas-chip"></em><ul class="hm-mini__lista" id="s-atrasadas-lista"></ul></a>
       </div>
       <p class="hm-aviso" id="s-aviso" hidden><span class="hm-aviso__ico" aria-hidden="true">🔔</span><a id="s-aviso-txt" href="/admin/crm/#leads"></a><button type="button" aria-label="Fechar o aviso" data-fechar-aviso>×</button></p>
     </article>
@@ -85,7 +85,7 @@
         <ul class="hm-leads" id="leads"></ul>
       </article>
       <article class="hm-cartao hm-lavado hm-lavado--baixo">
-        <header class="hm-cab"><span class="hm-ico" data-ico="caixa"></span><h3>Projetos</h3>
+        <header class="hm-cab"><span class="hm-pasta" aria-hidden="true"><i></i><i></i><i></i><b id="p-n">0</b></span><h3>Projetos</h3>
           <div class="hm-cab__acoes"><a class="hm-circ" href="/admin/crm/#clientes" title="Clientes" data-ico="pontos"></a></div></header>
         <ul class="hm-projetos" id="projetos"></ul>
       </article>
@@ -96,7 +96,7 @@
 <script type="module">
 import { ico } from '/admin/icones.js';
 import { semana } from '/admin/crm/graficos.js?v=20261113c';
-import { situacao } from '/cliente/projeto.js?v=20261203a';
+import { situacao, estadoNaData } from '/cliente/projeto.js?v=20261203a';
 import {
   $, $$, esc, carregarCrm, normalizar, visiveis, todasTarefas, grupoPrazo, ordenarTarefas, ligarLista,
   leadPedeAtencao, situacaoLead, prazoTexto, diasSemMovimento, ligarBusca, iniciais, NOMES,
@@ -170,6 +170,10 @@ function desenhar() {
   const fechado = sessionStorage.getItem('hm-aviso') === String(leads.length);
   $('#s-aviso').hidden = !leads.length || fechado;
   $('#s-aviso-txt').textContent = `Você tem ${leads.length} lead${leads.length > 1 ? 's' : ''} para falar hoje`;
+  // Cartão que expande (uiverse Praashoo7): no hover mostra quais são as tarefas.
+  const listar = (ts) => ts.slice(0, 3).map((t) => `<li>${esc(t.titulo)}</li>`).join('') + (ts.length > 3 ? `<li>e mais ${ts.length - 3}</li>` : '') || '<li>Nenhuma</li>';
+  $('#s-hoje-lista').innerHTML = listar(hoje);
+  $('#s-atrasadas-lista').innerHTML = listar(atrasadas);
   $('#t-claude').textContent = `Com o Claude: ${fila}`;
 
   // Tarefas: atrasadas, de hoje e urgentes, no formato de tabela da referência.
@@ -196,13 +200,22 @@ function desenhar() {
 
   // Projetos em produção: os que têm etapas, com a etapa de agora e o andamento.
   const projetos = visiveis(clientes).filter((c) => c.etapa !== 'encerrado').flatMap((c) => (c.projetos || []).filter((p) => p.etapas?.length).map((p) => ({ c, p, s: situacao(p) })));
+  // Pasta (uiverse Cobp) com o total, e cada projeto abre como árvore de etapas (uiverse ashif_6672).
+  $('#p-n').textContent = projetos.length;
+  const ESTADO_ETAPA = { feita: 'Concluída', andamento: 'Em produção', aprovacao: 'Aprovação', ajustes: 'Ajustes', afazer: 'A fazer' };
   $('#projetos').innerHTML = projetos.slice(0, 4).map(({ c, p, s: x }) => {
     const pct = x.total ? Math.round((x.feitas / x.total) * 100) : 0;
     const agora = x.agora[0] || x.proxima;
-    return `<li><a href="${ficha(c)}&projeto"><i class="hm-avatar">${esc(iniciais(c.nome))}</i>
+    const etapas = (p.etapas || []).map((e) => {
+      const st = estadoNaData(e, x.hoje), tipo = st === 'feita' ? 'feita' : st === 'afazer' ? 'afazer' : 'agora';
+      return `<li data-e="${tipo}"><i></i><span>${esc(e.titulo)}</span><small>${ESTADO_ETAPA[st] || ''}</small></li>`;
+    }).join('');
+    return `<li><details><summary><i class="hm-avatar">${esc(iniciais(c.nome))}</i>
       <span class="hm-projetos__txt"><b>${esc(c.nome)}</b><small>${esc(agora ? agora.titulo : 'Tudo concluído')}${x.comVoce.length ? ' · com o cliente' : ''}</small>
         <span class="hm-projetos__barra"><i style="width:${pct}%"></i></span></span>
-      <em>${pct}%</em></a></li>`;
+      <em>${pct}%</em></summary>
+      <ul class="hm-arvore">${etapas}</ul>
+      <a class="hm-arvore__abrir" href="${ficha(c)}&projeto">Abrir projeto</a></details></li>`;
   }).join('') || '<li class="vazio">Nenhum projeto com etapas ainda. Crie na aba Projeto da ficha do cliente.</li>';
 }
 
