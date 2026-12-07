@@ -123,7 +123,9 @@ function montar() {
   };
 
   montarTopo();
+  pilulaDoMenu(nav);
   ligarNotificacoes();
+  agruparAcoes();
   avisosNoCelular(nav.querySelector('[data-avisos]'));
   contadores(nav);
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('casca-aberta'); });
@@ -142,6 +144,7 @@ function montarTopo() {
   b.append(ico('menu'));
   b.onclick = () => document.body.classList.toggle('casca-aberta');
   topo.prepend(b);
+  if (!topo.querySelector('.crm-buscar')) buscaEmTodaTela(topo);
   const busca = topo.querySelector('.crm-buscar');
   if (busca) {
     busca.innerHTML = '';
@@ -318,5 +321,163 @@ document.addEventListener('click', (e) => {
   const fora = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   if (fora) d.close();
 });
+
+/* ============================================================
+   Design system (sistema.css): o comportamento que vale para
+   todas as telas do painel.
+   ============================================================ */
+const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Busca (Ctrl K) também nas telas que não são do CRM: o botão em
+   pílula carrega os clientes só quando é usado. */
+function buscaEmTodaTela(topo) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mini crm-buscar';
+  const h1 = topo.querySelector('h1');
+  if (h1) h1.after(b); else topo.prepend(b);
+  let abrir = null;
+  const usar = async () => {
+    if (!abrir) {
+      const c = await import('/admin/crm/comum.js?v=20261113c');
+      const { clientes } = await c.carregarCrm();
+      abrir = c.ligarBusca(() => clientes);
+    }
+    abrir();
+  };
+  b.onclick = usar;
+  addEventListener('keydown', (e) => {
+    if (abrir || !(e.key === 'k' && (e.metaKey || e.ctrlKey))) return;
+    e.preventDefault(); usar();
+  });
+}
+
+/* Ações próprias de cada tela (Salvar, Editar modelo, abas...) ficam
+   juntas numa faixa: no computador ela não existe para o layout
+   (display: contents); no celular vira uma linha só que rola de lado. */
+function agruparAcoes() {
+  const topo = document.querySelector('.topo');
+  if (!topo) return;
+  const fixos = ['casca__abrir', 'crm-buscar', 'sino', 'topo__criar'];
+  const soltos = [...topo.children].filter((e) => e.tagName !== 'H1' && !fixos.some((c) => e.classList.contains(c)));
+  if (!soltos.length) return;
+  const faixa = document.createElement('div');
+  faixa.className = 'topo__acoes';
+  soltos[0].before(faixa);
+  faixa.append(...soltos);
+  // Ações demais para a largura: a busca vira só a lupa (topo--cheio) e,
+  // se ainda faltar espaço, a faixa rola de lado.
+  // Se nem assim couber, a barra vira duas linhas (topo--duas), como no celular.
+  const sobra = () => faixa.scrollWidth > faixa.clientWidth + 1;
+  const medir = () => {
+    topo.classList.remove('topo--cheio', 'topo--duas');
+    if (innerWidth > 900 && sobra()) {
+      topo.classList.add('topo--cheio');
+      if (sobra()) topo.classList.replace('topo--cheio', 'topo--duas');
+    }
+    faixa.toggleAttribute('data-rola', sobra());
+  };
+  new ResizeObserver(medir).observe(topo);
+  new MutationObserver(medir).observe(faixa, { childList: true, subtree: true });
+}
+
+/* Pílula preta do menu: desliza até o item da tela atual (no CRM,
+   trocar de aba mostra o movimento). */
+function pilulaDoMenu(nav) {
+  const pilulas = [...nav.querySelectorAll('.casca__nav .casca__itens')].map((g) => {
+    const p = document.createElement('span');
+    p.className = 'casca__pilula';
+    p.dataset.semAnim = '';
+    g.prepend(p);
+    return p;
+  });
+  const posicionar = () => pilulas.forEach((p) => {
+    const item = p.parentElement.querySelector('.casca__item[aria-current]');
+    p.hidden = !item;
+    if (item) Object.assign(p.style, { width: item.offsetWidth + 'px', transform: `translate(${item.offsetLeft}px, ${item.offsetTop}px)` });
+  });
+  posicionar();
+  requestAnimationFrame(() => pilulas.forEach((p) => delete p.dataset.semAnim));
+  addEventListener('hashchange', posicionar);
+  new ResizeObserver(posicionar).observe(nav);
+}
+
+/* Dica preta: passar o mouse em qualquer coisa com title ou data-dica
+   mostra o detalhe numa caixinha preta com bico. Quando o texto da dica
+   é o mesmo que já está escrito no elemento, não aparece. */
+function ligarDicas() {
+  const caixa = document.createElement('div');
+  caixa.className = 'ds-dica';
+  caixa.setAttribute('role', 'tooltip');
+  document.body.append(caixa);
+  let alvo = null, espera = 0;
+  const esconder = () => { clearTimeout(espera); alvo = null; delete caixa.dataset.on; };
+  const mostrar = (el) => {
+    const txt = el.dataset.dica || el.dataset.dicaTitulo || '';
+    if (!txt || txt.trim() === el.textContent.trim()) return;
+    const [cab, ...resto] = txt.split('\n');
+    caixa.innerHTML = resto.length ? `<b>${escH(cab)}</b>${escH(resto.join('\n'))}` : escH(cab);
+    const r = el.getBoundingClientRect(), c = caixa.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2 - c.width / 2, 8), innerWidth - c.width - 8);
+    const embaixo = r.top - c.height - 12 < 8;
+    caixa.toggleAttribute('data-baixo', embaixo);
+    caixa.style.left = x + 'px';
+    caixa.style.top = (embaixo ? r.bottom + 12 : r.top - c.height - 12) + 'px';
+    caixa.style.setProperty('--bico', Math.min(Math.max(r.left + r.width / 2 - x, 14), c.width - 14) + 'px');
+    caixa.dataset.on = '';
+  };
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;   // no toque a dica ficaria presa na tela
+    const el = e.target.closest?.('[data-dica], [title]');
+    if (!el || el === alvo || el.closest('dialog.busca')) return;
+    if (el.hasAttribute('title')) { el.dataset.dicaTitulo = el.title; el.removeAttribute('title'); }   // sem a dica nativa do navegador
+    esconder();
+    alvo = el;
+    espera = setTimeout(() => alvo === el && mostrar(el), 120);
+  });
+  document.addEventListener('pointerout', (e) => { if (alvo && !alvo.contains(e.relatedTarget)) esconder(); });
+  addEventListener('scroll', esconder, true);
+  addEventListener('pointerdown', esconder);
+}
+
+/* Números contam do zero até o valor quando a tela carrega
+   (só nos primeiros segundos: depois, filtro e busca mudam na hora). */
+const NUMEROS = '.crm-kpi__valor, .hm-grande, .hm-mini > b, .hm-medidor__n, .nv-numeros b, .mt-card__num, .kpi b, .g-anel b';
+function contarNumeros() {
+  if (semMovimento) return;
+  const fim = performance.now() + 4000, feitos = new WeakSet(), escrevendo = new WeakSet();
+  const contar = (el) => {
+    if (feitos.has(el) || escrevendo.has(el) || el.children.length) return;
+    const m = el.textContent.trim().match(/^(\D*?)(\d{1,3}(?:\.\d{3})*|\d+)(\D*)$/);
+    if (!m) return;
+    const alvo = Number(m[2].replace(/\./g, ''));
+    if (!alvo) return;
+    feitos.add(el);
+    const t0 = performance.now(), dur = 900;
+    const passo = (t) => {
+      const p = Math.min((t - t0) / dur, 1), v = Math.round(alvo * (1 - Math.pow(1 - p, 4)));
+      escrevendo.add(el);
+      el.textContent = m[1] + v.toLocaleString('pt-BR') + m[3];
+      queueMicrotask(() => escrevendo.delete(el));
+      if (p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  const olhar = (no) => {
+    if (no.nodeType === 3) no = no.parentElement;
+    if (!(no instanceof Element)) return;
+    if (no.matches(NUMEROS)) contar(no);
+    no.querySelectorAll(NUMEROS).forEach(contar);
+  };
+  const obs = new MutationObserver((lista) => {
+    if (performance.now() > fim) return obs.disconnect();
+    lista.forEach((m) => { olhar(m.target); m.addedNodes.forEach(olhar); });
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  olhar(document.body);
+}
+
+ligarDicas();
+contarNumeros();
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();

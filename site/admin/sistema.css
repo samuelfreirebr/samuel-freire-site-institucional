@@ -1,0 +1,536 @@
+/* ============================================================
+   Design system do painel (07/12/2026)
+   Referência e documento: material/design-system-painel/
+   (DESIGN-SYSTEM-PAINEL.md e a página viva index.html).
+
+   Entra por ÚLTIMO em toda tela de /admin e na prospecção: troca as
+   variáveis antigas pelas do sistema e acerta as peças que cada tela
+   desenhou do seu jeito (títulos, botões, cartões, filtros, etiquetas,
+   tabelas), para todas falarem a mesma língua. O comportamento (dica
+   preta, pílula do menu, números contando, busca em toda tela) mora
+   no fim de casca.js. Para voltar ao visual de antes, tire o <link>.
+   ============================================================ */
+
+/* ---------- Central de ajustes ---------- */
+:root {
+  /* Superfícies */
+  --ds-fundo:   #FFFFFF;   /* menu lateral e barra de cima */
+  --ds-palco:   #F7F7F7;   /* área cinza onde ficam os cartões */
+  --ds-claro:   #F6F6F6;   /* botões redondos, busca, círculo de ícone */
+  --ds-claro-2: #EEEEEF;   /* o mesmo, no passar do mouse */
+  --ds-mini:    #F4F4F4;   /* mini cartões dentro de um cartão */
+  --ds-linha:   #EEEEEE;   /* divisórias e linhas de tabela */
+
+  /* Texto */
+  --ds-tinta:   #0B0B0F;
+  --ds-tinta-2: #2B2C31;
+  --ds-cinza:   #6B6D74;   /* secundário, 5,3:1 no branco */
+
+  /* Estados (fundo e texto) */
+  --ds-verde:         #0E9A4E;  --ds-verde-fundo:   #E0F4E8;  --ds-verde-texto:   #0A7A3D;
+  --ds-laranja-fundo: #FCE8E2;  --ds-laranja-texto: #B93A0C;
+  --ds-azul:          #1CA9E0;  --ds-azul-fundo:    #E4F4FC;  --ds-azul-texto:    #0A6E96;
+  --ds-menta:         #86F5BC;
+
+  /* Medidas */
+  --ds-raio-palco:  32px;
+  --ds-raio-cartao: 26px;
+  --ds-raio-mini:   20px;
+  --ds-botao:       46px;   /* busca, botões redondos e botão preto */
+  --ds-item:        44px;   /* item do menu */
+  --ds-pad:         18px;   /* respiro dentro do cartão */
+  --ds-vao:         10px;   /* espaço entre cartões */
+
+  /* Gradientes */
+  --ds-g-preto:   linear-gradient(180deg, #2A2B33 0%, #0B0B0F 62%);
+  --ds-g-verde:   linear-gradient(180deg, #17A85C 0%, #087F3E 100%);
+  --ds-g-laranja: linear-gradient(180deg, #FF6E2E 0%, #E8440C 100%);
+  --ds-g-destaque:
+    linear-gradient(to bottom, rgba(255,255,255,0) 0%, #fff 62%),
+    linear-gradient(90deg, #FBE5DA 0%, #FFF9F6 42%, #EEF8F2 68%, #D3EEDF 100%);
+  --ds-g-canelado: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 2px, rgba(255,255,255,0) 2px 11px);
+  --ds-g-apresentacao:
+    radial-gradient(55% 60% at 0% 0%, #F6E4E1 0%, rgba(246,228,225,0) 100%),
+    radial-gradient(50% 60% at 100% 0%, #CBE4DA 0%, rgba(203,228,218,0) 100%),
+    linear-gradient(180deg, #F3F6F6 0%, #E1E4EA 100%);
+
+  /* Sombras: só peça preta e janela */
+  --ds-sombra-preta:  0 10px 22px -10px rgba(11, 11, 15, .55);
+  --ds-sombra-janela: 0 24px 60px -20px rgba(11, 11, 15, .25), 0 0 0 1px rgba(11, 11, 15, .04);
+
+  /* Movimento */
+  --ds-curva: cubic-bezier(.22, 1, .36, 1);     /* sai rápido, pousa devagar */
+  --ds-mola:  cubic-bezier(.34, 1.56, .64, 1);  /* passa um pouco e volta */
+  --ds-rapido: .2s;
+  --ds-medio:  .45s;
+}
+
+/* As variáveis antigas passam a valer o sistema: toda tela que usa
+   var(--line), var(--muted)... muda junto. */
+:root {
+  --ink: var(--ds-tinta);
+  --ink-2: var(--ds-tinta-2);
+  --muted: var(--ds-cinza);
+  --meta: #8E9096;
+  --line: var(--ds-linha);
+  --line-2: #E3E3E5;
+  --bg-2: var(--ds-palco);
+  --bg-invert: var(--ds-tinta);
+  --brand-wash: var(--ds-laranja-fundo);
+  --brand-texto: var(--ds-laranja-texto);
+  --verde: var(--ds-verde-texto);
+  --verde-fundo: var(--ds-verde-fundo);
+  --ease-out: var(--ds-curva);
+  --radius-img: var(--ds-raio-mini);
+  --campo-raio: 14px;
+
+  --nv-palco: var(--ds-palco);
+  --nv-claro: var(--ds-claro);
+  --nv-tinta: var(--ds-tinta);
+  --nv-verde: var(--ds-verde);
+  --nv-verde-claro: var(--ds-verde-fundo);
+  --nv-azul: var(--ds-azul);
+  --nv-azul-claro: var(--ds-azul-fundo);
+  --nv-vermelho-claro: var(--ds-laranja-fundo);
+  --nv-raio-cartao: var(--ds-raio-cartao);
+  --nv-raio-palco: var(--ds-raio-palco);
+  --nv-sombra-preta: var(--ds-sombra-preta);
+  --casca-largura: 296px;
+  --topo-altura: 82px;
+  --crm-box: var(--ds-pad);
+  --crm-espaco: var(--ds-vao);
+}
+body.com-casca { font-feature-settings: "tnum" 1; }
+
+/* ============================================================
+   1. Casca: menu lateral e barra de cima
+   ============================================================ */
+.casca__item { height: var(--ds-item); }
+.casca__item[aria-current], .casca__item[aria-current]:hover,
+.topo__criar, body.com-casca .topo .mini--ativo { background: var(--ds-g-preto); }
+.casca__n { background: var(--ds-g-laranja); }
+.casca__marca em, .casca__marca small em { background: var(--ds-menta); color: #0F5132; }
+
+/* A pílula preta desliza de um item para o outro (casca.js põe a .casca__pilula) */
+.casca__itens { position: relative; }
+.casca__pilula {
+  position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: var(--ds-item); border-radius: 99px;
+  background: var(--ds-g-preto); box-shadow: var(--ds-sombra-preta); pointer-events: none;
+  transition: transform var(--ds-medio) var(--ds-curva), width var(--ds-medio) var(--ds-curva), opacity var(--ds-rapido);
+}
+.casca__pilula[data-sem-anim] { transition: none; }
+.casca:has(.casca__pilula:not([hidden])) .casca__nav .casca__item[aria-current] { background: none; box-shadow: none; }
+.casca__nav .casca__item { z-index: 1; transition: color var(--ds-medio) var(--ds-curva), background-color var(--ds-rapido); }
+
+/* Botões da barra de cima: busca e redondos em cinza claro, sino de 46 px */
+body.com-casca .topo .crm-buscar, body.com-casca .topo .mini, .sino, .casca__recolher, .casca__abrir { background-color: var(--ds-claro); }
+body.com-casca .topo .crm-buscar { height: var(--ds-botao); }
+body.com-casca .topo .crm-buscar:hover, body.com-casca .topo .mini:hover, .sino:hover { background-color: var(--ds-claro-2); color: var(--ds-tinta); }
+body.com-casca .topo .mini { height: var(--ds-botao); }
+body.com-casca .topo .mini--ativo, body.com-casca .topo .mini--ativo:hover { color: #fff; box-shadow: var(--ds-sombra-preta); }
+.sino { width: var(--ds-botao); height: var(--ds-botao); border: 0; }
+.sino__n { background: var(--ds-g-laranja); }
+.topo__criar { height: var(--ds-botao); }
+.topo__criar:hover { background: var(--ds-g-preto); filter: brightness(1.3); }
+
+/* Abas do topo do CRM (Visão geral, Tarefas...): grupo cinza, a ativa em pílula branca */
+body.com-casca .topo .grupo, .grupo { background: var(--ds-claro); box-shadow: none; padding: 4px; }
+.grupo button { transition: background-color var(--ds-rapido), color var(--ds-rapido), box-shadow var(--ds-rapido); }
+.grupo button[aria-selected="true"], .grupo button[aria-pressed="true"] { background: #fff; color: var(--ds-tinta); box-shadow: 0 1px 2px rgba(11, 11, 15, .08); }
+
+/* Palco: o cinza do sistema */
+body.com-casca::before { background: var(--ds-palco); border-radius: var(--ds-raio-palco) var(--ds-raio-palco) 0 0; }
+
+/* ============================================================
+   2. Título de cada tela: um jeito só
+   (Tarefas, Clientes, Propostas, Formulários, Faturas, Cofre...)
+   ============================================================ */
+.crm-titulo, .ed-lista__titulo, .fm-titulo, .cf-cabeca h1, .cf-cabeca h2, .mt-titulo, .busca__titulo {
+  font-size: 1.85rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.12; color: var(--ds-tinta);
+}
+.crm-sub, .ed-lista__apoio, .fm-sub, .mt-sub { color: var(--ds-cinza); font-size: 14px; line-height: 1.5; }
+/* O rótulo com bolinha laranja em cima do título vira uma linha cinza simples, sem bolinha */
+.ed-lista__cab .eyebrow, .fm-intro .eyebrow, .ed-raiz--lista > .eyebrow, .mt-eyebrow {
+  font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ds-cinza);
+}
+.ed-lista__cab .eyebrow::before, .fm-intro .eyebrow::before, .mt-eyebrow::before { display: none; }
+
+/* ============================================================
+   3. Botões
+   Forte: pílula preta com brilho. Secundário: pílula cinza clara.
+   O laranja deixa de ser fundo de botão (é detalhe: contador, selo).
+   ============================================================ */
+.btn, .btn--brand, .ed-lista__cta .btn, .fm-topo__acoes .btn, .ed-topo__acoes .btn {
+  min-height: var(--ds-botao); padding: 0 1.35rem; border-radius: 99px;
+  background: var(--ds-g-preto); color: #fff; box-shadow: var(--ds-sombra-preta); font-weight: 600;
+  transition: filter var(--ds-rapido), transform var(--ds-rapido);
+}
+.btn:hover, .btn--brand:hover { background: var(--ds-g-preto); color: #fff; filter: brightness(1.3); }
+.btn--ghost, .btn--ghost:hover {
+  background: var(--ds-claro); color: var(--ds-tinta); box-shadow: none; filter: none;
+}
+.btn--ghost:hover { background: var(--ds-claro-2); }
+.btn--peq { min-height: 2.25rem; padding: 0 .95rem; }
+
+/* Botões pequenos (.mini): cinza claro, sem contorno; no passar do mouse escurece de leve */
+.mini, .ed-acao, .cf-filtro, .fm-card__acoes .mini {
+  background: var(--ds-claro); box-shadow: none; color: var(--ds-tinta);
+  transition: background-color var(--ds-rapido), color var(--ds-rapido), transform var(--ds-rapido);
+}
+.mini:hover, .ed-acao:hover { background: var(--ds-claro-2); color: var(--ds-tinta); box-shadow: none; }
+.mini--perigo:hover { background: var(--ds-laranja-fundo); color: var(--ds-laranja-texto); }
+.mini--ativo, .mini--ativo:hover { background: var(--ds-g-preto); color: #fff; }
+.btn:active, .mini:active, .ed-acao:active, .topo__criar:active, .crm-pilulas button:active, .cf-filtro:active, .grupo button:active { transform: scale(.96); }
+
+/* ============================================================
+   4. Cartões: brancos, cantos de 26 px, sem borda nem sombra
+   ============================================================ */
+.crm-card-box, .crm-kpi, .ed-prop, .fm-card, .cf-card, .fx-item, .mt-card, .mt-site, .mt-bloco,
+.item, .prop-card, .valor-previa, .kpi, .lead-card, .card, .diag, .analise, .resultado, .fc-col, .pa .crm-card-box {
+  border-color: transparent; border-radius: var(--ds-raio-cartao); box-shadow: none;
+}
+body.com-casca .crm-kpi { border-radius: var(--ds-raio-cartao); }
+/* Cartão marcado (fixado no Cofre, destaque): borda preta fina, como a linha escolhida da referência */
+.cf-card--destaque, .cf-card--fixado { background: #fff; border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--ds-tinta); }
+
+/* Títulos de cartão: sem a bolinha laranja na frente, maiores */
+.crm-box__topo h3, .crm-tabela-topo h3, .crm-ficha h3, .pv-h { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }
+.crm-box__topo h3::before, .crm-tabela-topo h3::before, .crm-ficha h3::before, .pv-h::before { display: none; }
+
+/* ============================================================
+   5. Números (KPIs): rótulo em frase, número grande, ícone em círculo
+   ============================================================ */
+.crm-kpi__rotulo, .mt-card__rot { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ds-cinza); }
+.crm-kpi__valor, .mt-card__num, .nv-numeros b, .kpi b { font-weight: 600; letter-spacing: -.045em; }
+.crm-kpi__valor { font-size: 2.1rem; }
+.crm-kpi__ico { width: 2.6rem; height: 2.6rem; background: var(--ds-claro); color: var(--ds-tinta); }
+.crm-kpi__ico .ico { width: 1.15rem; height: 1.15rem; }
+.crm-kpi--alerta .crm-kpi__valor { color: var(--ds-laranja-texto); }
+/* KPI destacado: o cartão com gradiente pêssego e menta (em vez de preto) */
+.crm-kpi--destaque { background: var(--ds-g-destaque); color: var(--ds-tinta); }
+.crm-kpi--destaque .crm-kpi__rotulo, .crm-kpi--destaque .crm-kpi__apoio { color: var(--ds-cinza); }
+.crm-kpi--destaque .crm-kpi__rotulo::before { display: none; }
+.crm-kpi--destaque .crm-kpi__ico { background: rgba(255, 255, 255, .7); color: var(--ds-tinta); }
+.nv-numeros div { background: var(--ds-mini); border-radius: var(--ds-raio-mini); }
+.nv-numeros div:first-child b { color: var(--ds-tinta); }
+a.crm-kpi:hover { border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--ds-tinta); transform: none; }
+
+/* Boas-vindas da Visão geral: deixa de ser faixa preta e vira o cartão de destaque */
+.g-boas { position: relative; isolation: isolate; background: var(--ds-g-destaque); color: var(--ds-tinta); border-radius: var(--ds-raio-cartao); }
+.g-boas::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ds-g-canelado);
+  -webkit-mask: radial-gradient(70% 80% at 100% 0%, #000, transparent); mask: radial-gradient(70% 80% at 100% 0%, #000, transparent); }
+.g-boas__olho { color: var(--ds-cinza); font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 13px; }
+.g-boas h2 { font-size: 1.85rem; font-weight: 600; letter-spacing: -.035em; }
+.g-boas__txt > p:not(.g-boas__olho) { color: var(--ds-cinza); }
+.g-boas__chips span { background: rgba(255, 255, 255, .7); box-shadow: none; color: var(--ds-cinza); }
+.g-boas__chips b { color: var(--ds-tinta); }
+.g-boas__anel { background: transparent; }
+.g-boas__anel small { color: var(--ds-cinza); }
+.g-boas .g-anel__fundo { stroke: rgba(11, 11, 15, .08); }
+.g-boas .g-anel__cheio { stroke: var(--ds-verde); }
+
+/* ============================================================
+   6. Filtros em pílula: cinza claro; o escolhido em preto com brilho
+   ============================================================ */
+.crm-pilulas button, .cf-filtro, .abas button, .modos button {
+  min-height: 2.4rem; padding: 0 1rem; border-radius: 99px; background: var(--ds-claro); box-shadow: none; color: var(--ds-tinta-2);
+  font-size: 13px; font-weight: 500;
+  transition: background-color var(--ds-rapido), color var(--ds-rapido), transform var(--ds-rapido);
+}
+.crm-pilulas button:hover, .cf-filtro:hover { background: var(--ds-claro-2); box-shadow: none; }
+.crm-pilulas button[aria-pressed="true"], .cf-filtro[aria-pressed="true"], .abas button[aria-selected="true"], .modos button[aria-pressed="true"] {
+  background: var(--ds-g-preto); color: #fff; box-shadow: var(--ds-sombra-preta);
+}
+.crm-pilulas button[aria-pressed="true"] span, .cf-filtro[aria-pressed="true"] .cf-filtro__n { color: rgba(255, 255, 255, .6); }
+.cf-filtro--tag { background: var(--ds-laranja-fundo); box-shadow: none; }
+
+/* ============================================================
+   7. Etiquetas e selos
+   Situação: pílula com fundo claro e texto da cor (verde, laranja, azul).
+   Variação (+8%, -5%): pílula cheia com gradiente.
+   ============================================================ */
+.ed-selo, .fm-selo, .crm-selo, .tag, .fx-sit, .fx-tag, .ed-prop__estado, .prop-card__estado, .cf-card__cat, .tf__selo {
+  letter-spacing: 0; text-transform: none; font-weight: 500;
+}
+.ed-selo, .fm-selo { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 99px; font-size: 12px; }
+.ed-selo--ok, .fm-selo--ok { background: var(--ds-verde-fundo); color: var(--ds-verde-texto); }
+.fm-selo--parcial { background: var(--ds-azul-fundo); color: var(--ds-azul-texto); }
+.ed-prop__estado, .prop-card__estado { font-size: 13px; color: var(--ds-cinza); }
+.ed-prop__estado[data-ar="1"], .prop-card__estado[data-ar="1"] { color: var(--ds-verde-texto); }
+.cf-card__cat { font-size: 13px; color: var(--ds-cinza); }
+.crm-selo { text-transform: none; letter-spacing: 0; font-size: 12px; padding: .25em .7em; }
+.tag--verde { background: var(--ds-verde-fundo); color: var(--ds-verde-texto); }
+.tag--fogo { background: var(--ds-laranja-fundo); color: var(--ds-laranja-texto); }
+.tag--ambar { background: var(--ds-azul-fundo); color: var(--ds-azul-texto); }
+.mt-var--sobe { color: var(--ds-verde-texto); }
+.mt-var--desce { color: var(--ds-laranja-texto); }
+/* Etapa "Em produção": pílula preta com brilho */
+.crm-etapa[data-etapa="andamento"] { background: var(--ds-g-preto); }
+.crm-etapa[data-etapa="fechado"] { background: var(--ds-laranja-fundo); color: var(--ds-laranja-texto); }
+/* Situação da tarefa */
+.tf__estado[data-valor="feita"] { background-color: var(--ds-verde-fundo); color: var(--ds-verde-texto); }
+.tf__estado[data-valor="aguardando"] { background-color: var(--ds-azul-fundo); color: var(--ds-azul-texto); }
+
+/* ============================================================
+   8. Tabelas: cabeçalho em frase e cinza, linha fina, passar o mouse clareia
+   ============================================================ */
+.crm-tabela th, .mt-linha--cab, .mt-tabela th, .tf--cab, .hm-tabela__cab {
+  font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ds-cinza);
+}
+.crm-tabela tbody tr, .tf { transition: background-color var(--ds-rapido); }
+.crm-tabela tbody tr:hover { background: #FAFAFA; }
+
+/* ============================================================
+   9. Campos: cinza claro sem contorno até o foco
+   ============================================================ */
+body.com-casca :is(input[type=text], input[type=number], input[type=password], input[type=url], input[type=search], input[type=date], input[type=email], textarea, select):not(.busca input) {
+  border-color: var(--ds-linha); box-shadow: none;
+}
+body.com-casca :is(input, textarea, select):focus-visible { border-color: var(--ds-tinta); box-shadow: 0 0 0 4px rgba(11, 11, 15, .08); }
+button:focus-visible, a:focus-visible { outline-color: var(--ds-tinta); }
+.tf__check input:checked, .crm-check input:checked, .hm-check:checked, .cf-check input:checked, .mt-check input:checked {
+  background-color: var(--ds-verde); border-color: var(--ds-verde);
+}
+
+/* ============================================================
+   10. Janelas (pop-ups) e a busca rápida
+   ============================================================ */
+dialog { border-radius: var(--ds-raio-cartao) !important; box-shadow: var(--ds-sombra-janela); }
+dialog::backdrop { background: rgba(11, 11, 15, .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+dialog[open] { animation: ds-janela .4s var(--ds-curva); }
+.notif, .casca__menu { border: 0; border-radius: 22px; box-shadow: var(--ds-sombra-janela); }
+
+/* A busca (Ctrl K) agora existe em toda tela: o estilo vem junto */
+dialog.busca { width: min(92vw, 560px); max-height: min(70vh, 520px); padding: 8px; }
+dialog.busca[open] { inset: 12vh 0 auto; margin-inline: auto; }
+.busca #busca-res { list-style: none; margin: 0; padding: 4px 0 0; overflow: auto; }
+.busca #busca-res a { display: grid; gap: 2px; padding: .6rem .8rem; border-radius: 14px; color: var(--ds-tinta); }
+.busca #busca-res a.ativo, .busca #busca-res a:hover { background: var(--ds-claro); }
+.busca #busca-res b { font-weight: 600; }
+.busca #busca-res small, .busca__dica { color: var(--ds-cinza); font-size: 12px; }
+.busca__dica { padding: .5rem .8rem 0; }
+.busca .vazio { padding: .8rem; color: var(--ds-cinza); }
+
+/* ============================================================
+   11. Dica preta (tooltip): aparece ao passar o mouse em qualquer
+   coisa com detalhe (title ou data-dica). Montada por casca.js.
+   ============================================================ */
+.ds-dica {
+  position: fixed; z-index: 1000; left: 0; top: 0; max-width: 280px; padding: 9px 12px; border-radius: 12px;
+  background: var(--ds-g-preto); color: #fff; font-size: 13px; font-weight: 500; line-height: 1.45;
+  box-shadow: var(--ds-sombra-janela); pointer-events: none; white-space: pre-line;
+  opacity: 0; translate: 0 4px; transition: opacity .15s, translate .25s var(--ds-curva);
+}
+.ds-dica[data-on] { opacity: 1; translate: 0 0; }
+.ds-dica::after {
+  content: ""; position: absolute; left: var(--bico, 50%); bottom: -5px; width: 11px; height: 11px; margin-left: -5.5px;
+  background: #0B0B0F; rotate: 45deg; border-radius: 0 0 3px 0;
+}
+.ds-dica[data-baixo]::after { bottom: auto; top: -5px; background: #2A2B33; border-radius: 3px 0 0 0; }
+.ds-dica b { display: block; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, .12); font-weight: 500; font-size: 12px; color: rgba(255, 255, 255, .7); }
+
+/* ============================================================
+   12. Movimento
+   ============================================================ */
+/* Entrada: os cartões sobem e aparecem um depois do outro */
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > * {
+  animation: ds-entra .6s var(--ds-curva) both;
+}
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > :nth-child(2) { animation-delay: 60ms; }
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > :nth-child(3) { animation-delay: 120ms; }
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > :nth-child(4) { animation-delay: 180ms; }
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > :nth-child(5) { animation-delay: 240ms; }
+:is(.crm-kpis, .crm-grade, .hm-coluna, .hm-linha, .ed-lista__grade, .fm-lista, .cf-lista, .fx-lista, .mt-sites, .mt-cards, .kpis, .cards) > :nth-child(n+6) { animation-delay: 300ms; }
+.g-boas { animation: ds-entra .6s var(--ds-curva) both; }
+
+/* Barras dos gráficos crescem de baixo para cima */
+.hm-barra__pilar, .g-ritmo__barra, .mt-graf__c, .crm-barras__cheio { transform-origin: bottom; animation: ds-cresce .9s var(--ds-curva) both; }
+.crm-barras__cheio { transform-origin: left; animation-name: ds-cresce-lado; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(2) > * { animation-delay: 70ms; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(3) > * { animation-delay: 140ms; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(4) > * { animation-delay: 210ms; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(5) > * { animation-delay: 280ms; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(6) > * { animation-delay: 350ms; }
+:is(.hm-barra, .g-ritmo__dia, .mt-graf__dia):nth-child(n+7) > * { animation-delay: 420ms; }
+
+/* Anéis desenham do zero */
+.g-anel__cheio { transition: stroke-dashoffset 1.1s var(--ds-curva), stroke-dasharray 1.1s var(--ds-curva); }
+
+@keyframes ds-entra       { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ds-cresce      { from { transform: scaleY(0); } }
+@keyframes ds-cresce-lado { from { transform: scaleX(0); } }
+@keyframes ds-janela      { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* ============================================================
+   13. Campos de busca dentro das telas: pílula cinza clara, sem
+   contorno; no foco fica branca com um anel bem leve.
+   ============================================================ */
+body.com-casca input[type=search]:not(.busca input):not(.cf-busca input) {
+  height: var(--ds-botao); border-color: transparent; background-color: #fff; box-shadow: none;
+  background-position: left 1.05em center; background-size: 16px; padding-left: 2.7em !important; font-size: 14px;
+}
+body.com-casca input[type=search]:not(.busca input):not(.cf-busca input):focus-visible {
+  background-color: #fff; border-color: var(--ds-linha); box-shadow: 0 0 0 4px rgba(11, 11, 15, .05);
+}
+
+/* Busca do Cofre: uma pílula só, lupa colada no texto, letra do tamanho do resto */
+.cf-busca {
+  height: 56px; gap: 10px; margin-bottom: 8px; padding: 0 10px 0 20px;
+  background: #fff; border: 0; border-radius: 99px;
+  transition: background-color var(--ds-rapido), box-shadow var(--ds-rapido);
+}
+.cf-busca:hover { box-shadow: 0 0 0 1px var(--ds-linha); }
+.cf-busca:focus-within { background: #fff; box-shadow: 0 0 0 1px var(--ds-linha), 0 0 0 5px rgba(11, 11, 15, .04); }
+.cf-busca__ico { color: var(--ds-tinta); font-size: 1rem; }
+.cf-busca__ico svg { width: 20px; height: 20px; }
+body.com-casca .cf-busca input[type=search] {
+  height: 100%; padding: 0 !important; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--ds-tinta);
+}
+body.com-casca .cf-busca input[type=search]::placeholder { color: var(--ds-cinza); }
+.cf-busca kbd { padding: .35em .65em; border: 0; border-radius: 10px; background: var(--ds-claro); color: var(--ds-tinta); font-size: 12px; font-weight: 600; }
+.cf-dica-barra { padding-left: 20px; font-size: 13px; color: var(--ds-cinza); }
+.cf-filtro__n { color: var(--ds-cinza); margin-left: .25em; }
+
+/* O que fica solto no palco cinza (fora de cartão) é branco; dentro
+   do cartão, cinza claro. Senão a pílula some no fundo. */
+.cf-filtro, .crm-pilulas button, :where(.cf-cabeca, .crm-cab, .crm-cab__acoes, .crm-visoes, .ed-lista__cab, .ed-lista__cta, .fm-intro, .fm-topo__acoes, .tf-barra, .cf-favorito) .mini {
+  background: #fff;
+}
+.cf-filtro:hover, .crm-pilulas button:hover, :where(.cf-cabeca, .crm-cab, .crm-cab__acoes, .crm-visoes, .ed-lista__cab, .ed-lista__cta, .fm-intro, .fm-topo__acoes, .tf-barra, .cf-favorito) .mini:hover {
+  background: #fff; box-shadow: 0 0 0 1px var(--ds-linha);
+}
+.btn--ghost { background: #fff; }
+
+/* ============================================================
+   14. Botão preto nunca perde o fundo no passar do mouse
+   (o hover antigo trocava o fundo por cinza e o texto branco sumia).
+   Feedback do hover: fica um pouco mais claro.
+   ============================================================ */
+body .mini--ativo, body .mini--ativo:hover, body.com-casca .topo .mini--ativo, body.com-casca .topo .mini--ativo:hover,
+body .crm-pilulas button[aria-pressed="true"]:hover, body .cf-filtro[aria-pressed="true"]:hover,
+body .opcoes button[aria-pressed="true"], body .opcoes button[aria-pressed="true"]:hover {
+  background: var(--ds-g-preto) !important; color: #fff !important; box-shadow: var(--ds-sombra-preta) !important;
+}
+body .mini--ativo:hover, body.com-casca .topo .mini--ativo:hover, body .crm-pilulas button[aria-pressed="true"]:hover,
+body .cf-filtro[aria-pressed="true"]:hover, body .opcoes button[aria-pressed="true"]:hover { filter: brightness(1.3); }
+
+/* ============================================================
+   15. Barra de cima em qualquer largura
+   A barra mede a si mesma (container) e vai tirando o que é
+   repetido: primeiro o atalho Ctrl K e as abas do CRM (que já
+   estão no menu); no celular a busca vira uma pílula larga entre o
+   menu e os botões, e as ações da tela descem para a linha de baixo.
+   ============================================================ */
+body.com-casca .topo { container: topo / inline-size; flex-wrap: nowrap; gap: 10px; }
+.topo__acoes { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
+.topo__acoes::-webkit-scrollbar { display: none; }
+.topo__acoes > * { flex: none; }
+body.com-casca .topo > .topo__acoes { flex: 0 1 auto; min-width: 0; }
+@media (min-width: 901px) { body.com-casca .topo > .crm-buscar { min-width: min(14rem, 30vw); } }
+body.com-casca .topo > * { flex: none; }
+body.com-casca .topo > .crm-buscar {
+  flex: 1 1 18rem; max-width: 30rem; min-width: var(--ds-botao); margin-inline: auto; overflow: hidden;
+}
+body.com-casca .topo .crm-buscar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.com-casca .topo :is(.mini, .grupo button) { white-space: nowrap; }
+.casca__abrir { width: var(--ds-botao); height: var(--ds-botao); border-radius: 50%; }
+
+@container topo (max-width: 1180px) {
+  .topo .crm-buscar kbd, .topo__acoes > .grupo { display: none !important; }
+}
+@container topo (max-width: 980px) {
+  .topo__criar span { display: none; }
+  .topo__criar { width: var(--ds-botao); padding: 0; justify-content: center; }
+}
+@media (max-width: 900px) {
+  body.com-casca .topo { flex-wrap: wrap; padding: 12px 14px; row-gap: 10px; }
+  body.com-casca .topo > .crm-buscar {
+    order: 1; flex: 1 1 0; width: auto; max-width: none; margin: 0; padding: 0 16px; justify-content: flex-start;
+  }
+  body.com-casca .topo .crm-buscar span { display: block !important; }
+  body.com-casca .topo > .casca__abrir { order: 0; }
+  body.com-casca .topo > .sino { order: 2; margin: 0; }
+  body.com-casca .topo > .topo__criar { order: 3; }
+  /* Ações da própria tela: uma linha embaixo, rolando de lado se não couberem */
+  body.com-casca .topo > .topo__acoes {
+    order: 5; display: flex; flex: 1 1 100%; min-width: 0; gap: 8px; align-items: center;
+    overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px;
+  }
+  .topo__acoes::-webkit-scrollbar { display: none; }
+  .topo__acoes > *, .topo__acoes .ed-topo__acoes > * { flex: none; }
+  .topo__acoes :is(.mini, .btn, button, a) { height: 40px; font-size: 13px; white-space: nowrap; }
+  .topo__acoes .ed-topo__acoes, .topo__acoes .grupo, .topo__acoes .abas { display: flex; flex-wrap: nowrap; gap: 8px; }
+}
+@media (max-width: 420px) {
+  body.com-casca .topo { gap: 8px; padding-inline: 10px; }
+  body.com-casca .topo > .topo__acoes { margin-inline: -10px; padding-inline: 10px; }
+  body.com-casca .topo > .crm-buscar { padding: 0 12px; }
+}
+
+/* ============================================================
+   16. Gráficos no celular: rótulos menores e que quebram, nada cortado
+   ============================================================ */
+.hm-barras__area { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.hm-barra { min-width: 0; }
+.hm-barra__dia { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+@media (max-width: 560px) {
+  .hm-barras { gap: 6px; }
+  .hm-barras__area { gap: 5px; }
+  .hm-barra__dia { font-size: 10.5px; letter-spacing: -.01em; hyphens: auto; }
+  .hm-barras__eixo { font-size: 11px; }
+}
+
+/* ============================================================
+   17. Rótulos: em frase e cinza, nunca caixa alta espaçada
+   (a referência só usa caixa alta nos títulos de grupo do menu)
+   ============================================================ */
+body.com-casca :is(.eyebrow, legend, .br-campo > span, .br-chave__txt, .br-envio__st, .cal__semana, .cf-rotulo, .ed-form__passo,
+  .ed-nav__rot, .fc-etapa span, .fc-meta__item span, .cf-rev__cat, .fm-campo > span, .funil__linha span:first-child, .fx-tipo__detalhe,
+  .jt-cliente, .jt-secao__h, .kpi span, .notif__grupo h3, .oque__topo b, .pj-aprova, .pv-dados dt, .score span, .tf__entrega) {
+  text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500;
+}
+body.com-casca :is(.eyebrow, .mt-eyebrow)::before { display: none; }
+legend { border-bottom-color: var(--ds-linha); color: var(--ds-tinta); font-size: 15px; font-weight: 600; }
+
+/* Ficha do cliente: números em mini cartões, sem grade de linhas */
+.fc-meta { gap: var(--ds-vao); background: none; border: 0; }
+.fc-meta__item, .fc-meta__item + .fc-meta__item, .fc-meta__item:nth-child(even), .fc-meta__item:nth-child(n + 3) {
+  border: 0; background: #fff; border-radius: var(--ds-raio-mini);
+}
+.fc-meta__item b { font-weight: 600; letter-spacing: -.03em; }
+.fc-meta__item.alerta b, .fc-meta__item.alerta small { color: var(--ds-laranja-texto); }
+.crm-ficha[data-etapa="andamento"] .fc-avatar { box-shadow: 0 0 0 2px var(--ds-palco), 0 0 0 4px var(--ds-verde); }
+
+/* Métricas: o número em destaque usa o cartão pêssego e menta, não laranja cheio */
+body.com-casca .mt-card--destaque { background: var(--ds-g-destaque); color: var(--ds-tinta); }
+body.com-casca .mt-card--destaque :is(.mt-card__rot, .mt-card__num, small, span) { color: inherit; }
+body.com-casca .mt-card--destaque .mt-card__rot { color: var(--ds-cinza); }
+body.com-casca .mt-card--destaque .mt-var--sobe { color: var(--ds-verde-texto); }
+body.com-casca .mt-card--destaque .mt-var--desce { color: var(--ds-laranja-texto); }
+
+/* Barra cheia (muitas ações na tela, como o editor de proposta):
+   a busca vira só a lupa e o "Nova tarefa" só o ícone */
+@media (min-width: 901px) {
+  body.com-casca .topo--cheio > .crm-buscar { flex: 0 0 var(--ds-botao); min-width: 0; margin-inline: 0; padding: 0; justify-content: center; }
+  body.com-casca .topo--cheio .crm-buscar :is(span, kbd) { display: none; }
+  .topo--cheio .topo__criar span { display: none; }
+  .topo--cheio .topo__criar { width: var(--ds-botao); padding: 0; justify-content: center; }
+}
+body.com-casca .ed-previa__barra b { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+
+/* Barra em duas linhas no computador, quando as ações não cabem nem com a
+   busca recolhida: as ações descem inteiras para a linha de baixo */
+@media (min-width: 901px) {
+  body.com-casca .topo--duas { flex-wrap: wrap; row-gap: 8px; padding-block: 12px; }
+  body.com-casca .topo--duas > .topo__acoes { order: 5; flex: 1 1 100%; }
+}
+/* Faixa que ainda rola: some aos poucos na ponta, para mostrar que tem mais */
+.topo__acoes[data-rola] { -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); }
+/* O que tem dentro da faixa nunca quebra linha (senão some cortado por baixo) */
+.topo__acoes :is(.ed-topo__acoes, .grupo, .abas, .modos) { flex-wrap: nowrap; }
+.topo__acoes :is(.ed-topo__acoes, .grupo, .abas, .modos) > * { flex: none; }

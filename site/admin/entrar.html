@@ -18,15 +18,15 @@
      precisa mora aqui. Visual da referência de 02/12/2026: fundo com
      lavado pêssego e verde, cartão branco grande, campos e botão em pílula. */
   :root {
-    --e-claro: #F3F4F6;       /* campos */
-    --e-tinta: #141517;       /* botão */
+    --e-claro: #F6F6F6;       /* campos */
+    --e-tinta: #0B0B0F;       /* botão */
     --e-lavado-1: #FBE3DA;    /* lavado do canto esquerdo */
     --e-lavado-2: #DDF3E5;    /* lavado do canto direito */
-    --e-verde: #1FA55A; --e-verde-claro: #E6F6EC;
+    --e-verde: #0F5132; --e-verde-claro: #86F5BC;   /* selo Admin (menta do design system) */
   }
   html, body { height: 100%; }
   body { display: grid; place-items: center; padding: var(--sp-md);
-    background: radial-gradient(55% 60% at 0% 0%, var(--e-lavado-1), transparent 70%), radial-gradient(55% 60% at 100% 0%, var(--e-lavado-2), transparent 70%), #F7F8FA; }
+    background: radial-gradient(55% 60% at 0% 0%, #F6E4E1 0%, rgba(246,228,225,0) 100%), radial-gradient(50% 60% at 100% 0%, #CBE4DA 0%, rgba(203,228,218,0) 100%), linear-gradient(180deg, #F3F6F6 0%, #E1E4EA 100%); }
   .entrar { width: 100%; max-width: 440px; background: var(--bg); border-radius: 32px; padding: 34px 32px 28px; box-shadow: 0 40px 80px -40px rgba(20, 21, 23, .25); animation: sobe .6s cubic-bezier(.22, 1, .36, 1) both; }
   .marca { display: flex; align-items: center; gap: .8rem; }
   .marca img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; }
@@ -44,11 +44,11 @@
     border: 1px solid transparent; border-radius: 999px; font-size: var(--t-body); font-family: inherit; transition: border-color .2s, background-color .2s;
   }
   input:focus-visible { outline: none; background: var(--bg); border-color: var(--e-tinta); }
-  .btn { width: 100%; height: 3.25rem; justify-content: center; margin-top: var(--sp-sm); border-radius: 999px; background: var(--e-tinta); color: #fff; border: 0; font-weight: var(--w-semi); box-shadow: 0 12px 24px -12px rgba(20, 21, 23, .6); cursor: pointer; transition: transform .2s, background-color .2s; }
-  .btn:hover { background: #2A2D31; } .btn:active { transform: scale(.98); }
+  .btn { width: 100%; height: 3.25rem; justify-content: center; margin-top: var(--sp-sm); border-radius: 999px; background: linear-gradient(180deg, #2A2B33 0%, #0B0B0F 62%); color: #fff; border: 0; font-weight: var(--w-semi); box-shadow: 0 12px 24px -12px rgba(20, 21, 23, .6); cursor: pointer; transition: transform .2s, background-color .2s; }
+  .btn:hover { background: linear-gradient(180deg, #2A2B33 0%, #0B0B0F 62%); filter: brightness(1.3); } .btn:active { transform: scale(.98); }
   .erro {
     display: none; margin-top: var(--sp-sm); padding: .8em 1.1em;
-    background: #FFF0EB; color: var(--brand); font-size: var(--t-small); border-radius: 16px; font-weight: var(--w-semi);
+    background: #FCE8E2; color: #B93A0C; font-size: var(--t-small); border-radius: 16px; font-weight: var(--w-semi);
   }
   .erro.mostra { display: block; }
   .pe { margin: var(--sp-lg) 0 0; padding-top: var(--sp-sm); border-top: var(--hair) solid #E2E8F0; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: .5em; }
