@@ -80,8 +80,8 @@
 
 <!-- Ordem obrigatória: tokens → base → site -->
 <link rel="stylesheet" href="/styles/tokens.css?v=20261125a">
-<link rel="stylesheet" href="/styles/base.css?v=20260911a">
-<link rel="stylesheet" href="/styles/site.css?v=20261125a">
+<link rel="stylesheet" href="/styles/base.css?v=20261207a">
+<link rel="stylesheet" href="/styles/site.css?v=20261207b">
 <!-- Última: só o que for exclusivo desta versão. -->
 <link rel="stylesheet" href="/styles/br.css?v=20261125l">
 </head>
@@ -97,6 +97,8 @@
   <symbol id="i-telefone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
   <symbol id="i-telefone-leve" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
   <symbol id="i-email" viewBox="0 0 24 24"><path d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arquivo" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -119,7 +121,7 @@
         <a href="mailto:samuelfreirebr@gmail.com">samuelfreirebr@gmail.com</a>
       </p>
       <a class="btn btn--ghost nav__cta nav__ligar" href="tel:+5583982078301" aria-label="Ligar"><svg width="18" height="18" aria-hidden="true"><use href="#i-telefone-leve"/></svg></a>
-      <a class="btn nav__cta" href="https://wa.me/5583982078301" target="_blank" rel="noopener">Contato</a>
+      <a class="btn nav__cta" href="https://wa.me/5583982078301" target="_blank" rel="noopener"><span class="rola"><span>Contato</span></span></a>
     </div>
   </div>
 </header>
@@ -229,15 +231,15 @@
       <div class="hero__acoes reveal" style="--delay:.18s">
         <div class="hero__btns">
           <a class="btn btn--brand" href="https://wa.me/5583982078301" target="_blank" rel="noopener">
-            Solicite seu orçamento
+            <span class="rola"><span>Solicite seu orçamento</span></span>
             <svg class="arrow" width="13" height="13" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
           <a class="btn btn--ghost btn--logo" href="https://www.behance.net/samuelfreirebr" target="_blank" rel="noopener">
             <svg class="btn__logo" width="15" height="15" aria-hidden="true"><use href="#i-behance"/></svg>
-            Portfólio
+            <span class="rola"><span>Portfólio</span></span>
           </a>
           <a class="btn btn--ghost btn--desce" href="#sobre">
-            Sobre mim
+            <span class="rola"><span>Sobre mim</span></span>
             <svg class="arrow" width="13" height="13" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
         </div>
@@ -287,6 +289,34 @@
           sua presença digital ao desenvolvimento de ferramentas, automações, soluções com AI e
           <span class="strong">estruturas avançadas de marketing</span>.
         </p>
+
+        <!-- Árvore de pastas: o mesmo texto acima, organizado como um projeto.
+             <details> nativo abre e fecha sem JavaScript. -->
+        <div class="arvore reveal" aria-label="O que eu faço">
+          <p class="arvore__raiz"><svg width="16" height="16" aria-hidden="true"><use href="#i-pasta"/></svg>samuelfreire</p>
+          <ul>
+            <li><details open><summary><svg width="16" height="16" aria-hidden="true"><use href="#i-pasta"/></svg>Websites</summary>
+              <ul>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Alto padrão</li>
+                <li class="arvore__ativo"><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>SEO</li>
+              </ul></details></li>
+            <li><details><summary><svg width="16" height="16" aria-hidden="true"><use href="#i-pasta"/></svg>Marca</summary>
+              <ul>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Construção de marca</li>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Presença digital</li>
+              </ul></details></li>
+            <li><details><summary><svg width="16" height="16" aria-hidden="true"><use href="#i-pasta"/></svg>Tecnologia</summary>
+              <ul>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Ferramentas</li>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Automações</li>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Soluções com AI</li>
+              </ul></details></li>
+            <li><details><summary><svg width="16" height="16" aria-hidden="true"><use href="#i-pasta"/></svg>Marketing</summary>
+              <ul>
+                <li><svg width="15" height="15" aria-hidden="true"><use href="#i-arquivo"/></svg>Estruturas avançadas</li>
+              </ul></details></li>
+          </ul>
+        </div>
       </div>
 
       <figure class="sobre__foto reveal">
@@ -327,6 +357,18 @@
       <p class="lead mt-lg reveal" style="--delay:.08s" data-edit="br.contato.t2b">
         Me conta o que você precisa.<br>O primeiro passo é uma conversa.
       </p>
+
+      <!-- Pasta que abre no hover: as folhas são fotos dos bastidores. -->
+      <a class="pasta reveal" style="--delay:.12s" href="https://www.behance.net/samuelfreirebr" target="_blank" rel="noopener">
+        <span class="pasta__obj" aria-hidden="true">
+          <span class="pasta__fundo"></span>
+          <span class="pasta__folha"><img src="/img/bastidores-03.webp" alt="" width="630" height="803" loading="lazy"></span>
+          <span class="pasta__folha"><img src="/img/bastidores-05.webp" alt="" width="630" height="803" loading="lazy"></span>
+          <span class="pasta__folha"><img src="/img/bastidores-01.webp" alt="" width="630" height="803" loading="lazy"></span>
+          <span class="pasta__frente"><svg width="18" height="18"><use href="#i-behance"/></svg></span>
+        </span>
+        <span class="pasta__txt"><b>Portfólio</b><em>Abrir a pasta no Behance</em></span>
+      </a>
     </div>
 
     <ul class="links mt-2xl">
