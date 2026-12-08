@@ -522,7 +522,7 @@ ${metaCompartilhar({
     <p class="pg-sub">Agora é comigo. Qualquer dúvida no caminho, eu te chamo.</p>
   </div>
 
-  <form id="form" class="pg-form"${respondido ? ' hidden' : ''}${temChaveAudio() ? ' data-audio="1"' : ''} novalidate>
+  <form id="form" class="pg-form"${respondido ? ' hidden' : ''}${f.semRevisao ? ' data-sem-revisao="1"' : ''}${temChaveAudio() ? ' data-audio="1"' : ''} novalidate>
     ${blocos}
     <p class="pg-erro" id="erro" hidden></p>
     <div class="pg-acoes" id="acoes-fim">
@@ -534,7 +534,7 @@ ${metaCompartilhar({
 
 <footer class="pg-rodape"><p class="small">Samuel Freire Web Designer</p></footer>
 
-<script type="module" src="/js/briefing.js?v=q23"></script>
+<script type="module" src="/js/briefing.js?v=q24"></script>
 </body>
 </html>`;
 }

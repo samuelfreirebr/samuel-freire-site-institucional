@@ -677,7 +677,9 @@ async function api(req, res, url) {
       const dado = await lerJson(req, res);
       if (!dado) return;
       if (!Array.isArray(dado.blocos)) return json(res, { erro: 'Blocos inválidos.' }, 400);
-      const salvo = await dados.gravarFormulario(id, { titulo: dado.titulo, texto: dado.texto, blocos: dado.blocos });
+      // semRevisao: envia direto da última pergunta, sem a tela de conferir.
+      // Só muda quando vem no pedido; o editor não manda e o valor fica.
+      const salvo = await dados.gravarFormulario(id, { titulo: dado.titulo, texto: dado.texto, blocos: dado.blocos, ...(typeof dado.semRevisao === 'boolean' ? { semRevisao: dado.semRevisao } : {}) });
       return json(res, { ...salvo, anexos: await dados.listarAnexos(salvo.link) });
     }
     return json(res, { erro: 'Método não aceito.' }, 405);

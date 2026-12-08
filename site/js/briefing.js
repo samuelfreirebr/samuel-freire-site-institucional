@@ -99,6 +99,10 @@ function montar() {
 
   let i = -1;                      // -1 é a capa, telas.length é a revisão
   const ultima = telas.length;
+  // Formulário curto (qualificação de lead): a última pergunta já envia,
+  // sem a tela de conferir.
+  const semRevisao = form.dataset.semRevisao === '1';
+  const ehFim = () => semRevisao && i >= 0 && i < ultima && proxima(i, 1) === ultima;
 
   function mostrar(n, foco = true) {
     i = Math.max(-1, Math.min(ultima, n));
@@ -117,6 +121,7 @@ function montar() {
     $('#acoes-fim').hidden = i !== ultima;
     voltar.hidden = i <= 0 && i !== ultima;
     seguir.hidden = i === ultima;
+    seguir.innerHTML = ehFim() ? ENVIAR : 'Continuar ' + SETA_DIR;
     enviarBtn.hidden = i !== ultima;
     dicaTecla.textContent = i === ultima ? 'Suas respostas vão direto para o Samuel' : 'Enter para continuar';
 
@@ -166,6 +171,7 @@ function montar() {
     }
     if (i >= 0 && i < ultima && temResposta(telas[i])) pulos.delete(nomeDe(telas[i]));
     guardar();
+    if (ehFim()) { form.requestSubmit(); return; }
     mostrar(proxima(i, 1));
   }
 
@@ -452,7 +458,7 @@ function montar() {
       erro.hidden = false;
       return;
     }
-    const botao = enviarBtn;
+    const botao = semRevisao ? seguir : enviarBtn;
     botao.disabled = true; botao.textContent = 'Enviando…';
     try {
       const r = await fetch(location.pathname, {
