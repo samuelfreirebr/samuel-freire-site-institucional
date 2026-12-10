@@ -176,3 +176,11 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .fc-linha-meta { display: flex; flex-wrap: wrap; gap: var(--sp-xs) var(--sp-md); margin: 0; color: var(--muted); font-size: var(--t-small); }
 .fc-linha-meta b { color: var(--ink); font-weight: var(--w-semi); }
 .fc-linha-meta .alerta { color: var(--brand); font-weight: var(--w-semi); }
+
+/* Entregas enviadas para aprovação */
+.pa-entregas { list-style: none; margin: var(--sp-md) 0 0; padding: 0; }
+.pa-entregas li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-sm); padding: var(--sp-xs) 0; border-top: var(--hair) solid var(--line); }
+.pa-entrega__txt { min-width: 0; display: grid; gap: 2px; }
+.pa-entrega__txt b { overflow-wrap: anywhere; }
+.pa-entrega__txt small { color: var(--meta); font-size: var(--t-eyebrow); }
+.pa-entrega__txt em { font-style: normal; color: var(--muted); }

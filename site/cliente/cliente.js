@@ -74,8 +74,33 @@ const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') 
 /* Projeto: dois cartões no topo (onde está e andamento) e a linha do
    tempo num cartão grande, como o dashboard da referência. */
 const cab = (icone, titulo, extra = '') => `<header class="cl-cab"><span class="cl-cab__ico">${ico(icone)}</span><h2>${titulo}</h2>${extra}</header>`;
+/* Entregas para aprovar: o que o Samuel mandou (site em teste, texto,
+   arquivo). Pendente tem Aprovar e Pedir ajustes; respondida mostra a resposta. */
+const diaBr = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+function corpoDaEntrega(e) {
+  if (e.tipo === 'texto') return `<div class="cl-entrega__texto">${esc(e.texto)}</div>`;
+  if (e.tipo === 'arquivo') return `<a class="cl-btn" href="/cliente/api/documento/${encodeURIComponent(e.docId)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">${ico('doc')}Abrir o arquivo</a>`;
+  return `<iframe class="cl-entrega__frame" src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    <p class="cl-entrega__apoio"><a class="cl-btn" href="${esc(e.url)}" target="_blank" rel="noopener">Abrir em outra aba</a> <span>Se a prévia não carregar aqui, abra em outra aba.</span></p>`;
+}
+const entregaHtml = (e) => `<article class="cl-cartao cl-entrega" data-entrega="${esc(e.id)}" data-estado="${e.estado}">
+  ${cab('doc', esc(e.titulo), `<span class="cl-pilula">${{ pendente: 'Esperando sua aprovação', aprovada: 'Aprovada', ajustes: 'Ajustes pedidos' }[e.estado]}</span>`)}
+  ${corpoDaEntrega(e)}
+  ${e.estado === 'pendente' ? (comoSamuel ? '<p class="cl-entrega__apoio"><span>O cliente vê aqui os botões Aprovar e Pedir ajustes.</span></p>' : `<div class="cl-entrega__acoes">
+      <button type="button" class="cl-btn cl-btn--cheio" data-aprovar>Aprovar</button>
+      <button type="button" class="cl-btn" data-ajustes>Pedir ajustes</button>
+    </div>
+    <form class="cl-entrega__form" hidden>
+      <label>O que precisa mudar?<textarea name="comentario" rows="4" maxlength="2000" required></textarea></label>
+      <button type="submit" class="cl-btn cl-btn--cheio">Enviar ajustes</button>
+    </form>`)
+    : `<p class="cl-entrega__apoio"><span>${e.estado === 'aprovada' ? 'Você aprovou' : 'Você pediu ajustes'} em ${diaBr(e.respondidaEm)}.${e.comentario ? ' “' + esc(e.comentario) + '”' : ''}</span></p>`}
+</article>`;
+const entregasDe = (p) => [...(p.entregas || [])].sort((a, b) => (a.estado === 'pendente' ? 0 : 1) - (b.estado === 'pendente' ? 0 : 1) || b.enviadaEm.localeCompare(a.enviadaEm));
+
 const projetoHtml = (p, sozinho, i) => `<section class="cl-projeto" id="${i ? 'projeto-' + i : 'projeto'}">
   ${sozinho ? '' : `<h2 class="cl-projeto__nome">${esc(p.nome)}</h2>`}
+  ${p.entregas?.length ? `<div class="cl-entregas" id="${i ? 'aprovar-' + i : 'aprovar'}">${entregasDe(p).map(entregaHtml).join('')}</div>` : ''}
   ${resumoDoProjeto(p)}
   <article class="cl-cartao" id="${i ? 'linha-' + i : 'linha'}">
     ${cab('projeto', 'Linha do tempo', `<span class="cl-pilula">${p.prazo ? 'Entrega da 1ª versão: ' + new Date(p.prazo + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') : 'Etapas'}</span>`)}
@@ -94,6 +119,9 @@ const documentosHtml = (docs) => `<section class="cl-cartao cl-bloco" id="docs">
    quando houver, vem antes de tudo. */
 function render(d) {
   const projetos = d.cliente?.projetos || [], temProjeto = projetos.length > 0;
+  const pendentes = projetos.reduce((n, p) => n + (p.entregas || []).filter((e) => e.estado === 'pendente').length, 0);
+  const iAprovar = projetos.findIndex((p) => (p.entregas || []).some((e) => e.estado === 'pendente'));
+  const idAprovar = iAprovar > 0 ? 'aprovar-' + iAprovar : 'aprovar';
   // Menu lateral: saudação com o primeiro nome, atalhos para as partes da página e o rodapé com o acesso.
   const quem = d.cliente?.nome || d.site?.nome || '';
   $('#ola-nome').textContent = quem.split(/\s+/)[0] || 'tudo bem';
@@ -103,6 +131,7 @@ function render(d) {
   $('#trilha').textContent = temProjeto ? 'Projeto' : 'Site';
   const itens = [
     temProjeto && ['#projeto', 'projeto', 'Projeto'],
+    pendentes && ['#' + idAprovar, 'doc', `Para aprovar (${pendentes})`],
     temProjeto && ['#linha', 'linha', 'Linha do tempo'],
     d.cliente?.documentos?.length && ['#docs', 'doc', 'Documentos'],
     d.site && ['#numeros', 'numeros', 'Números do site'],
@@ -226,6 +255,25 @@ $('#relatorio').addEventListener('click', async (e) => {
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Algo deu errado.');
     await carregar();
   } catch (err) { alert('Não deu para apagar: ' + err.message); b.disabled = false; }
+});
+
+// Aprovar ou pedir ajustes numa entrega.
+async function responder(cartao, estado, comentario = '') {
+  cartao.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  try {
+    await api('entrega/' + encodeURIComponent(cartao.dataset.entrega), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ estado, comentario }) });
+    await carregar();
+  } catch (err) { alert('Não deu para enviar: ' + err.message); cartao.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+}
+$('#relatorio').addEventListener('click', (e) => {
+  const cartao = e.target.closest('.cl-entrega'); if (!cartao) return;
+  if (e.target.closest('[data-ajustes]')) { cartao.querySelector('.cl-entrega__form').hidden = false; cartao.querySelector('textarea').focus(); }
+  if (e.target.closest('[data-aprovar]') && confirm(`Aprovar "${cartao.querySelector('h2').textContent}"?`)) responder(cartao, 'aprovada');
+});
+$('#relatorio').addEventListener('submit', (e) => {
+  const cartao = e.target.closest('.cl-entrega'); if (!cartao) return;
+  e.preventDefault();
+  responder(cartao, 'ajustes', e.target.elements.comentario.value.trim());
 });
 
 // Volta para a aba: busca de novo, para o lead novo aparecer sem recarregar.

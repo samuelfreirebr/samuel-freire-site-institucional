@@ -37,7 +37,7 @@ export function desenharProjeto() {
   if (!p || criando) { $('#projeto').innerHTML = formNovo(c); return previsaoDoPrazo($('#pa-novo')); }
   escolhido = p.id;
   const hoje = iso(new Date());
-  $('#projeto').innerHTML = `
+  $('#projeto').innerHTML = entregasHtml(c, p) + `
     <article class="crm-card-box pa-previa">
       <div class="crm-box__topo">
         <h3>Linha do tempo</h3>
@@ -246,8 +246,59 @@ async function buscarAcesso() {
 
 const erro = (e) => ctx.avisar(e.message, 'erro');
 
+/* ---------- Entregas para aprovação ----------
+   O que o Samuel manda para o cliente aprovar (site em teste, copy,
+   arquivo). O cliente responde no /cliente: aprovar ou pedir ajustes. */
+
+const ESTADO_ENTREGA = { pendente: 'Esperando resposta', aprovada: 'Aprovada', ajustes: 'Pediu ajustes' };
+const TIPO_ENTREGA = { link: 'Link (site, Figma, Drive)', texto: 'Texto (copy)', arquivo: 'Arquivo guardado' };
+
+function entregasHtml(c, p) {
+  const docs = c.documentos || [];
+  const lista = [...(p.entregas || [])].reverse().map((e) => `<li data-estado="${e.estado}">
+      <span class="pa-entrega__txt"><b>${esc(e.titulo)}</b>
+        <small>${esc(TIPO_ENTREGA[e.tipo].split(' ')[0])} · enviada ${new Date(e.enviadaEm).toLocaleDateString('pt-BR')}${e.respondidaEm ? ' · respondida ' + new Date(e.respondidaEm).toLocaleDateString('pt-BR') : ''}</small>
+        ${e.comentario ? `<em>${esc(e.comentario)}</em>` : ''}</span>
+      <span class="fc-estado${e.estado === 'aprovada' ? ' ok' : ''}">${ESTADO_ENTREGA[e.estado]}</span></li>`).join('');
+  return `<article class="crm-card-box">
+    <div class="crm-box__topo"><h3>Enviar para aprovação</h3></div>
+    <p class="fc-dica">O cliente vê no painel dele e responde Aprovar ou Pedir ajustes. Você recebe o aviso no celular e a resposta cai no Histórico.${p.visivel ? '' : ' <b>Este projeto está escondido do cliente: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
+    <form class="pa-dados" id="pa-entrega">
+      <label><span>O que ela vai aprovar</span><input type="text" name="titulo" maxlength="200" required placeholder="Ex.: Home do site no link de teste"></label>
+      <label><span>Tipo</span><select name="tipo">${opcoes(TIPO_ENTREGA, 'link')}</select></label>
+      <label data-so="link"><span>Link</span><input type="url" name="url" maxlength="2000" placeholder="https://"></label>
+      <label data-so="texto" hidden class="pa-dados__largo"><span>Texto</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui"></textarea></label>
+      <label data-so="arquivo" hidden><span>Arquivo</span><select name="docId">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select></label>
+      <div class="pa-dados__largo"><button class="mini mini--ativo" type="submit">Enviar para aprovação</button></div>
+    </form>
+    ${lista ? `<ul class="pa-entregas">${lista}</ul>` : ''}
+  </article>`;
+}
+
+function ligarEntregas(raiz) {
+  raiz.addEventListener('change', (e) => {
+    const f = e.target.form;
+    if (f?.id !== 'pa-entrega' || e.target.name !== 'tipo') return;
+    f.querySelectorAll('[data-so]').forEach((l) => { l.hidden = l.dataset.so !== e.target.value; });
+  });
+  raiz.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'pa-entrega') return;
+    e.preventDefault();
+    const f = e.target.elements, c = ctx.cliente(), p = atual();
+    const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value };
+    try {
+      const r = await fetch(`/api/crm/${c.id}/entregas`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Não deu para enviar.');
+      ctx.guardar(j.cliente);
+      ctx.avisar(p.visivel ? 'Enviada. O cliente já vê no painel dele.' : 'Enviada, mas o projeto está escondido do cliente. Libere para ele ver.');
+    } catch (err) { erro(err); }
+  });
+}
+
 function ligar() {
   const raiz = $('#projeto');
+  ligarEntregas(raiz);
   raiz.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-pa]');
     if (!b) return;

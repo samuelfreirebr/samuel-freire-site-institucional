@@ -107,6 +107,19 @@ function limparEtapas(lista) {
   }).filter((e) => e.titulo);
 }
 
+/* Entregas para o cliente aprovar (site em teste, copy, arquivo). Cada
+   uma nasce "pendente"; o cliente responde aprovada ou ajustes. */
+export const ESTADOS_ENTREGA = ['pendente', 'aprovada', 'ajustes'];
+export const TIPOS_ENTREGA = ['link', 'texto', 'arquivo'];
+function limparEntregas(lista) {
+  return (Array.isArray(lista) ? lista : []).slice(0, 100).map((e) => ({
+    id: idDe(e.id), titulo: corte(e.titulo, 200), tipo: umDe(TIPOS_ENTREGA, e.tipo, 'link'),
+    url: link(e.url), texto: corte(e.texto, 8000), docId: corte(e.docId, 20),
+    enviadaEm: e.enviadaEm || new Date().toISOString(), estado: umDe(ESTADOS_ENTREGA, e.estado, 'pendente'),
+    comentario: corte(e.comentario, 2000), respondidaEm: e.respondidaEm || '',
+  })).filter((e) => e.titulo);
+}
+
 /* ---------- documentos do cliente ----------
    Uma pasta por cliente (/dados/clientes/<id>). O nome guardado leva
    um carimbo na frente, então dois "contrato.pdf" não se atropelam. */
@@ -163,6 +176,7 @@ export function visaoDoCliente(c) {
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
+      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm })),
     })),
     documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
   };
@@ -197,6 +211,7 @@ function limpar(d) {
       visivel: Boolean(p.visivel),
       aviso: corte(p.aviso, 1000),   // texto do topo para o cliente (ex.: como o prazo conta)
       etapas: limparEtapas(p.etapas),
+      entregas: limparEntregas(p.entregas),
     })).filter((p) => p.nome),
     // Arquivos guardados no servidor (contrato assinado, briefing). O
     // arquivo sobe por /api/crm/<id>/documentos; aqui fica só a lista.
@@ -277,6 +292,53 @@ export function anotar(id, texto, origem = 'painel', tipo = 'evento') {
     c.atualizadoEm = agora;
     await gravar(lista);
     return c;
+  });
+}
+
+/* Manda uma entrega para o cliente aprovar. Arquivo: escolhe um dos
+   documentos guardados e ele passa a ficar visível para o cliente. */
+export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const p = c?.projetos?.find((x) => x.id === projetoId);
+    if (!p) throw new Error('Projeto não encontrado.');
+    const tipo = umDe(TIPOS_ENTREGA, dado.tipo, 'link');
+    const titulo = corte(dado.titulo, 200);
+    if (!titulo) throw new Error('Dê um nome à entrega.');
+    if (tipo === 'link' && !link(dado.url)) throw new Error('O link precisa começar com http:// ou https://.');
+    if (tipo === 'texto' && !corte(dado.texto, 8000)) throw new Error('Escreva o texto que ela vai aprovar.');
+    const doc = tipo === 'arquivo' ? c.documentos?.find((d) => d.id === dado.docId) : null;
+    if (tipo === 'arquivo' && !doc) throw new Error('Escolha um arquivo guardado deste cliente.');
+    if (doc) doc.visivel = true;
+    const agora = new Date().toISOString();
+    const entrega = limparEntregas([{ ...dado, tipo, id: novoId(), enviadaEm: agora, estado: 'pendente', comentario: '', respondidaEm: '' }])[0];
+    p.entregas = [...(p.entregas || []), entrega];
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega enviada para aprovação: ${titulo}.`, origem, tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = agora;
+    await gravar(lista);
+    return { cliente: c, entrega };
+  });
+}
+
+/* O cliente aprova ou pede ajustes. Só responde entrega ainda pendente. */
+export function responderEntrega(clienteId, entregaId, estado, comentario) {
+  return naFila(async () => {
+    if (!['aprovada', 'ajustes'].includes(estado)) throw new Error('Resposta inválida.');
+    const nota = corte(comentario, 2000);
+    if (estado === 'ajustes' && !nota) throw new Error('Conte o que precisa mudar.');
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const e = c?.projetos?.flatMap((p) => p.entregas || []).find((x) => x.id === entregaId);
+    if (!e) throw new Error('Entrega não encontrada.');
+    if (e.estado !== 'pendente') throw new Error('Essa entrega já foi respondida.');
+    const agora = new Date().toISOString();
+    Object.assign(e, { estado, comentario: nota, respondidaEm: agora });
+    const texto = estado === 'aprovada' ? `Cliente aprovou: ${e.titulo}.` : `Cliente pediu ajustes em ${e.titulo}: ${nota}`;
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: corte(texto, 4000), origem: 'cliente', tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = agora;
+    await gravar(lista);
+    return { cliente: c, entrega: e };
   });
 }
 

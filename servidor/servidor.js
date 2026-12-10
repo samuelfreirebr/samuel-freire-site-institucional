@@ -334,6 +334,14 @@ async function apiCrm(req, res, rota, origem) {
     try { return json(res, await crm.salvarTarefa(t[1], dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
+  // Entrega para o cliente aprovar: POST crm/<id>/entregas {projeto, titulo, tipo, url|texto|docId}.
+  const en = rota.match(/^crm\/([a-f0-9]{12})\/entregas$/);
+  if (en && req.method === 'POST') {
+    const dado = await lerJson(req, res, 65536);
+    if (dado === undefined) return;
+    try { return json(res, await crm.enviarEntrega(en[1], String(dado.projeto || ''), dado, origem)); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
+  }
   /* Documentos do cliente: sobem um por vez (multipart "arquivo",
      campo "visivel" = "1" se o cliente pode ver no /cliente). */
   const up = rota.match(/^crm\/([a-f0-9]{12})\/documentos$/);
@@ -946,6 +954,17 @@ const servidor = http.createServer(async (req, res) => {
         return d ? servirDoc(res, a.crm, d) : texto(res, 'Documento não encontrado.', 404);
       }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
+      // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.
+      const resp = rota.match(/^entrega\/([a-z0-9]{1,20})$/);
+      if (resp && req.method === 'POST' && a.crm) {
+        const dado = await lerJson(req, res, 8192);
+        if (dado === undefined) return;
+        try {
+          const { cliente, entrega } = await crm.responderEntrega(a.crm, resp[1], dado.estado, dado.comentario);
+          push.avisar({ titulo: entrega.estado === 'aprovada' ? '✅ Entrega aprovada' : '✏️ Ajustes pedidos', texto: `${cliente.nome}: ${entrega.titulo}`.slice(0, 300), url: `/admin/crm/cliente/#${cliente.id}` }).catch(() => {});
+          return json(res, { ok: true });
+        } catch (e) { return json(res, { erro: e.message }, 400); }
+      }
       if (rota.startsWith('push/') && !a.site) return json(res, { erro: 'Os avisos são dos pedidos do site, que ainda não está ligado a este painel.' }, 400);
       /* Notificações no celular do cliente (Web Push, só do site dele). */
       if (rota === 'push/chave' && req.method === 'GET') return json(res, { chave: await push.chavePublica() });

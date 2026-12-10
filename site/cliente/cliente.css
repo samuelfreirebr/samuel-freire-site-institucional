@@ -365,3 +365,16 @@ body:has(#painel:not([hidden])) { background: var(--bg); }
   .cl-cab .cl-pilula, .pj-cab .pj-pilula { display: none; }
   .cl-cab h2, .pj-cab h3 { font-size: 1.15rem; }
 }
+
+/* Entregas para aprovar */
+.cl-entregas { display: grid; gap: var(--sp-md); margin-bottom: var(--sp-md); }
+.cl-entrega { display: grid; gap: var(--sp-md); }
+.cl-entrega[data-estado="pendente"] { outline: 2px solid var(--brand); outline-offset: -2px; }
+.cl-entrega__frame { width: 100%; height: min(70vh, 640px); border: var(--hair) solid var(--line); border-radius: var(--radius-img); background: var(--bg); }
+.cl-entrega__texto { white-space: pre-wrap; line-height: 1.6; max-width: 70ch; }
+.cl-entrega__apoio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-sm); margin: 0; color: var(--muted); }
+.cl-entrega__acoes { display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+.cl-entrega__form { display: grid; gap: var(--sp-sm); }
+.cl-entrega__form[hidden] { display: none; }
+.cl-entrega__form label { display: grid; gap: 6px; font-weight: var(--w-semi); }
+.cl-entrega__form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .7em .85em; border: var(--hair) solid var(--line-2); border-radius: var(--radius-img); }
