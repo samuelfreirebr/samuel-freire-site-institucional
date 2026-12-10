@@ -423,3 +423,66 @@ body:has(#painel:not([hidden])) { background: var(--bg); }
 @keyframes cl-ok-traco-curto { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
 @keyframes cl-ok-pulso { 0% { box-shadow: 0 0 0 0 rgba(31, 157, 99, .35); } 100% { box-shadow: 0 0 0 22px rgba(31, 157, 99, 0); } }
 @media (prefers-reduced-motion: reduce) { .cl-ent__ok--novo, .cl-ent__ok--novo * { animation: none !important; } }
+
+/* Rodadas de ajuste: quantas restam, explicado em uma olhada */
+.cl-rod { display: grid; gap: 10px; padding: 14px 16px; background: var(--bg); border-radius: 14px; }
+.cl-rod__topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.cl-rod__topo span { font-size: var(--t-eyebrow); font-weight: var(--w-semi); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.cl-rod__topo b { font-size: var(--t-body); font-weight: var(--w-semi); }
+.cl-rod--zerou .cl-rod__topo b { color: var(--brand); }
+.cl-rod__bolas { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; }
+.cl-rod__bolas li { display: grid; justify-items: center; gap: 4px; }
+.cl-rod__bolas li { width: 3.4rem; padding: 8px 0 6px; border-radius: 12px; border: 1.5px solid var(--brand); color: var(--brand); font-weight: var(--w-semi); font-size: 1.05rem; line-height: 1; }
+.cl-rod__bolas li.usada { border-color: var(--line-2); color: var(--meta); background: var(--nv-claro); text-decoration: line-through; }
+.cl-rod__bolas small { font-size: .68rem; font-weight: var(--w-medium); text-decoration: none; letter-spacing: .04em; text-transform: uppercase; }
+.cl-rod p { margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
+.cl-ent__regra { font-size: var(--t-body); }
+
+/* Pedido de ajuste */
+.cl-aj { gap: 14px; }
+.cl-aj__ajuda { margin: 0; color: var(--ink-2); line-height: 1.5; }
+.cl-aj__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cl-aj__lista li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--bg); border-radius: 14px; }
+.cl-aj__lista div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cl-aj__lista b { font-weight: var(--w-semi); overflow-wrap: anywhere; }
+.cl-aj__lista small { color: var(--muted); }
+.cl-aj__n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: .8rem; font-weight: var(--w-semi); }
+.cl-aj__x { border: 0; background: none; font: inherit; font-size: var(--t-small); color: var(--muted); text-decoration: underline; cursor: pointer; }
+.cl-ent__pontos { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.cl-ent__pontos q { color: var(--ink-2); }
+.cl-ent__pontos small { color: var(--muted); }
+
+/* Camada para circular no site: a tela trava e o traço aparece por cima */
+.cl-ent__tela { position: relative; }
+.cl-marca { position: absolute; inset: 0; z-index: 3; background: rgba(15, 17, 20, .08); }
+.cl-marca[hidden] { display: none; }
+.cl-marca__svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.cl-marca__dica { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; background: var(--nv-tinta, #17191C); color: #fff; font-size: var(--t-small); font-weight: var(--w-semi); white-space: nowrap; }
+.cl-marca__dica button { border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
+.cl-marca__traco { fill: none; stroke: var(--brand); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.cl-marca__ponto ellipse { fill: rgba(255, 91, 31, .12); stroke: var(--brand); stroke-width: 3; }
+.cl-marca__ponto circle { fill: var(--brand); }
+.cl-marca__ponto text { fill: #fff; font: 700 12px/1 var(--font, inherit); }
+.cl-marca__ponto.fraco { opacity: .45; }
+
+/* Caixinha do ajuste */
+.cl-pop { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto; display: grid; gap: 12px; padding: 18px; background: var(--bg); border-radius: 22px; box-shadow: 0 18px 60px rgba(15, 17, 20, .28), 0 0 0 1px var(--line); animation: cl-pop-entra .22s var(--ease-out) both; }
+@keyframes cl-pop-entra { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.cl-pop__tit { margin: 0; font-weight: var(--w-semi); }
+.cl-pop__tit q { font-weight: var(--w-regular, 400); color: var(--ink-2); }
+.cl-pop label { display: grid; gap: 6px; font-weight: var(--w-semi); font-size: var(--t-small); }
+.cl-pop label small { font-weight: var(--w-regular, 400); color: var(--muted); }
+.cl-pop textarea, .cl-pop input[type=text] { width: 100%; box-sizing: border-box; font: inherit; font-weight: var(--w-regular, 400); padding: .65em .8em; border: var(--hair) solid var(--line-2); border-radius: 12px; background: var(--bg); }
+.cl-pop__midia { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-pop__midia .cl-btn { gap: 8px; }
+.cl-pop__midia .gravando { border-color: #D93025; color: #D93025; animation: cl-grava 1.2s ease-in-out infinite; }
+@keyframes cl-grava { 50% { box-shadow: 0 0 0 6px rgba(217, 48, 37, .14); } }
+.cl-pop__itens { display: grid; gap: 8px; }
+.cl-pop__itens:empty { display: none; }
+.cl-pop__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--nv-claro); border-radius: 12px; font-size: var(--t-small); }
+.cl-pop__item audio { height: 34px; max-width: 100%; flex: 1; min-width: 0; }
+.cl-pop__item span { overflow-wrap: anywhere; }
+.cl-pop__item button { border: 0; background: none; font: inherit; font-size: var(--t-small); color: var(--muted); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.cl-sel { position: fixed; z-index: 49; box-shadow: 0 8px 24px rgba(15, 17, 20, .25); }
+.cl-sel[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .cl-pop, .cl-pop__midia .gravando { animation: none; } }

@@ -253,23 +253,55 @@ const erro = (e) => ctx.avisar(e.message, 'erro');
 const ESTADO_ENTREGA = { pendente: 'Esperando resposta', aprovada: 'Aprovada', ajustes: 'Pediu ajustes' };
 const RODADAS = 3;   // cláusula 1.3 do contrato: 3 rodadas de ajuste por entrega
 const etapaNome = (p, id) => p.etapas.find((x) => x.id === id)?.titulo || '';
-const TIPO_ENTREGA = { link: 'Link (site, Figma, Drive)', texto: 'Texto (copy)', arquivo: 'Arquivo guardado' };
+const TIPO_ENTREGA = { link: 'Site ou link', texto: 'Texto (copy)', arquivo: 'Arquivo guardado' };
+
+const ouveAudio = (c, id) => `/api/crm/${c.id}/documento/${encodeURIComponent(id)}`;
+function ajustesHtml(c, e) {
+  const rodadas = (e.historico || []).filter((h) => h.tipo === 'ajustes');
+  if (!rodadas.length) return '';
+  return rodadas.map((h, n) => `<details class="pa-ajuste"${n === rodadas.length - 1 && e.estado === 'ajustes' ? ' open' : ''}>
+    <summary>Ajuste ${n + 1} (versão ${h.versao}), ${new Date(h.em).toLocaleDateString('pt-BR')}${h.itens?.length ? ` · ${h.itens.length} ponto${h.itens.length > 1 ? 's' : ''}` : ''}</summary>
+    ${h.comentario ? `<p>${esc(h.comentario)}</p>` : ''}
+    <ol>${(h.itens || []).map((i, k) => `<li><b>Ponto ${k + 1}</b>${i.trecho ? ` <q>${esc(i.trecho)}</q>` : ''}${i.parte ? ` <small>${esc(i.parte)}</small>` : ''}
+      ${i.texto ? `<span>${esc(i.texto)}</span>` : ''}
+      ${i.audio ? `<audio controls preload="none" src="${ouveAudio(c, i.audio)}"></audio>` : ''}
+      ${i.arquivo ? `<a class="mini" href="${ouveAudio(c, i.arquivo)}" target="_blank" rel="noopener">Abrir arquivo que ela mandou</a>` : ''}
+      ${i.regiao && e.tipo === 'link' ? `<button class="mini" type="button" data-ver-marca="${esc(e.id)}|${esc(h.em)}|${k}">Ver onde ela circulou</button>` : ''}</li>`).join('')}</ol>
+  </details>`).join('');
+}
+
+function verMarca(chave) {
+  const [eid, em, k] = chave.split('|');
+  const e = atual().entregas.find((x) => x.id === eid), item = e?.historico.find((h) => h.em === em)?.itens[Number(k)];
+  if (!item?.regiao) return;
+  const r = item.regiao, vw = r.vw || 1000, vh = r.vh || 600;
+  const dlg = $('#pa-marca') || document.body.appendChild(Object.assign(document.createElement('dialog'), { id: 'pa-marca' }));
+  const disp = Math.min(innerWidth * 0.86, 1100), fator = Math.min(1, disp / vw);
+  dlg.innerHTML = `<header class="pa-marca__topo"><b>Onde ela circulou</b><button class="mini" type="button" data-fechar-marca>Fechar</button></header>
+    <p class="fc-dica">${item.parte ? 'Ela disse: ' + esc(item.parte) + '. ' : ''}Se ela rolou a página antes de circular, a marca fica mais acima ou abaixo do que aparece aqui.</p>
+    <div class="pa-marca__quadro" style="width:${vw * fator}px;height:${vh * fator}px">
+      <iframe src="${esc(e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>
+      <i style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></i>
+    </div>`;
+  dlg.querySelector('[data-fechar-marca]').onclick = () => dlg.close();
+  dlg.showModal();
+}
 
 function entregasHtml(c, p) {
   const docs = c.documentos || [];
   const lista = [...(p.entregas || [])].reverse().map((e) => `<li data-estado="${e.estado}">
       <span class="pa-entrega__txt"><b>${esc(e.titulo)}${e.versao > 1 ? ` <small>versão ${e.versao}</small>` : ''}</b>
         <small>${esc(TIPO_ENTREGA[e.tipo].split(' ')[0])}${etapaNome(p, e.etapaId) ? ' · etapa ' + esc(etapaNome(p, e.etapaId)) : ''} · enviada ${new Date(e.enviadaEm).toLocaleDateString('pt-BR')}${e.respondidaEm ? ' · respondida ' + new Date(e.respondidaEm).toLocaleDateString('pt-BR') : ''} · ajustes ${e.ajustesUsados || 0} de ${RODADAS}</small>
-        ${e.comentario && e.estado === 'ajustes' ? `<em>Pediu: ${esc(e.comentario)}</em>` : ''}
+        ${ajustesHtml(c, e)}
         ${e.estado === 'ajustes' ? `<button class="mini mini--ativo" type="button" data-reenviar="${esc(e.id)}">Reenviar nova versão</button>` : ''}</span>
       <span class="fc-estado${e.estado === 'aprovada' ? ' ok' : ''}">${e.estado === 'aprovada' && e.etapaId ? 'Aprovada, etapa finalizada' : ESTADO_ENTREGA[e.estado]}</span></li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Enviar para aprovação</h3></div>
     <p class="fc-dica">O cliente vê no painel dele e responde Aprovar ou Pedir ajustes (ele tem ${RODADAS} rodadas de ajuste por entrega). Aprovar finaliza a etapa escolhida. Você recebe o aviso no celular e a resposta cai no Histórico.${p.visivel ? '' : ' <b>Este projeto está escondido do cliente: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
     <form class="pa-dados" id="pa-entrega">
-      <label><span>O que ela vai aprovar</span><input type="text" name="titulo" maxlength="200" required placeholder="Ex.: Home do site no link de teste"></label>
-      <label><span>Tipo</span><select name="tipo">${opcoes(TIPO_ENTREGA, 'link')}</select></label>
-      <label><span>Etapa que a aprovação finaliza</span><select name="etapaId"><option value="">Nenhuma (entrega avulsa)</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select></label>
+      <label><span>De qual etapa da linha do tempo?</span><select name="etapaId" required><option value="">Escolha a etapa</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select></label>
+      <label><span>O que você vai enviar?</span><select name="tipo">${opcoes(TIPO_ENTREGA, 'link')}</select></label>
+      <label class="pa-dados__largo"><span>Nome para ela ver <small>(opcional, usa o nome da etapa)</small></span><input type="text" name="titulo" maxlength="200" placeholder="Ex.: Home do site no link de teste"></label>
       <label data-so="link"><span>Link</span><input type="url" name="url" maxlength="2000" placeholder="https://"></label>
       <label data-so="texto" hidden class="pa-dados__largo"><span>Texto</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui"></textarea></label>
       <label data-so="arquivo" hidden><span>Arquivo</span><select name="docId">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select></label>
@@ -300,6 +332,8 @@ function ligarEntregas(raiz) {
   raiz.addEventListener('click', (e) => {
     const f = $('#pa-entrega');
     if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
+    const vm = e.target.closest('[data-ver-marca]');
+    if (vm) return verMarca(vm.dataset.verMarca);
     const b = e.target.closest('[data-reenviar]');
     if (!b) return;
     modoEntrega(f, atual().entregas.find((x) => x.id === b.dataset.reenviar));

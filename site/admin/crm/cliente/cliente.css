@@ -185,3 +185,16 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-entrega__txt small { color: var(--meta); font-size: var(--t-eyebrow); }
 .pa-entrega__txt em { font-style: normal; color: var(--muted); }
 .pa-entrega__txt .mini { justify-self: start; margin-top: 4px; }
+
+/* Ajustes que a cliente pediu, vistos pelo Samuel */
+.pa-ajuste { margin-top: 6px; padding: 8px 12px; background: var(--bg-2, #F6F6F7); border-radius: 12px; }
+.pa-ajuste summary { cursor: pointer; font-weight: var(--w-semi); font-size: var(--t-small); }
+.pa-ajuste ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 10px; }
+.pa-ajuste li { display: grid; gap: 4px; justify-items: start; }
+.pa-ajuste audio { height: 34px; max-width: 100%; }
+.pa-ajuste q { color: var(--muted); }
+#pa-marca { width: min(92vw, 1160px); max-height: 92vh; overflow: auto; border: 0; border-radius: 18px; padding: 18px; }
+.pa-marca__topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pa-marca__quadro { position: relative; overflow: hidden; border: var(--hair) solid var(--line); border-radius: 12px; }
+.pa-marca__quadro iframe { border: 0; transform-origin: 0 0; pointer-events: none; }
+.pa-marca__quadro i { position: absolute; border: 3px solid var(--brand); border-radius: 50%; background: rgba(255, 91, 31, .12); }

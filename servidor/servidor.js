@@ -278,8 +278,9 @@ async function servirDoc(res, clienteId, doc) {
   if (!st?.isFile()) return texto(res, 'Arquivo não encontrado.', 404);
   const ext = path.extname(alvo).toLowerCase();
   const naTela = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext);
+  const AUDIO = { '.webm': 'audio/webm', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav' };
   res.writeHead(200, {
-    'content-type': naTela ? (ext === '.pdf' ? 'application/pdf' : MIME[ext]) : 'application/octet-stream',
+    'content-type': naTela ? (ext === '.pdf' ? 'application/pdf' : MIME[ext]) : AUDIO[ext] || 'application/octet-stream',
     'content-length': st.size,
     'content-disposition': (naTela ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(doc.nome),
     'cache-control': 'private, max-age=600',
@@ -962,6 +963,34 @@ const servidor = http.createServer(async (req, res) => {
       }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
       // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.
+      /* Pedido de ajuste completo: pontos marcados, com áudio e arquivo novo.
+         multipart: campo "dados" (JSON) e arquivos "audio-<n>" e "arquivo-<n>". */
+      const aj = rota.match(/^entrega\/([a-z0-9]{1,20})\/ajustes$/);
+      if (aj && req.method === 'POST' && a.crm) {
+        let corpo;
+        try { corpo = await lerCorpo(req, 48 * 1024 * 1024); }
+        catch (e) { return json(res, { erro: 'Os arquivos passam de 45 MB. Mande menos de uma vez.' }, 413); }
+        const form = lerMultipart(corpo, req.headers['content-type']);
+        let dado;
+        try { dado = JSON.parse(form?.campos?.dados || ''); } catch { return json(res, { erro: 'Envio inválido.' }, 400); }
+        try {
+          const e = await crm.podeAjustar(a.crm, aj[1]);
+          const itens = [];
+          for (const [n, item] of (Array.isArray(dado.itens) ? dado.itens : []).slice(0, 30).entries()) {
+            const novo = { ...item, audio: '', arquivo: '' };
+            for (const campo of ['audio', 'arquivo']) {
+              const arq = form.arquivos[`${campo}-${n}`];
+              if (!arq?.bytes?.length) continue;
+              const nome = `Ajuste ${e.titulo} - ${campo === 'audio' ? 'audio' : 'arquivo'} - ${arq.nome || campo}`;
+              novo[campo] = (await crm.guardarDoc(a.crm, nome, arq.bytes, false, true)).id;
+            }
+            itens.push(novo);
+          }
+          const { cliente, entrega } = await crm.responderEntrega(a.crm, aj[1], 'ajustes', dado.comentario, itens);
+          push.avisar({ titulo: '✏️ Ajustes pedidos', texto: `${cliente.nome}: ${entrega.titulo}`.slice(0, 300), url: `/admin/crm/cliente/#${cliente.id}` }).catch(() => {});
+          return json(res, { ok: true });
+        } catch (e) { return json(res, { erro: e.message }, 400); }
+      }
       const resp = rota.match(/^entrega\/([a-z0-9]{1,20})$/);
       if (resp && req.method === 'POST' && a.crm) {
         const dado = await lerJson(req, res, 8192);
