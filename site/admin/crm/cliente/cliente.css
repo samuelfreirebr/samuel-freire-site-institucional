@@ -136,7 +136,8 @@
 .pa-docs__lista .crm-check { margin: 0; }
 .pa-checar { list-style: none; margin: 0; padding: 0; }
 .pa-checar li { display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-xs) 0; border-top: var(--hair) solid var(--line); }
-.pa-checar__tit { flex: 1; min-width: 0; }
+.pa-checar__tit { flex: 1 1 12rem; min-width: 12rem; }
+body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-checar__tit b { display: block; overflow-wrap: anywhere; }
 .pa-checar small { color: var(--meta); font-size: var(--t-eyebrow); }
 .pa-feita .pa-checar__tit b { color: var(--meta); text-decoration: line-through; }
@@ -170,3 +171,8 @@
 .pa-jan__acoes { display: flex; justify-content: space-between; gap: var(--sp-sm); }
 .pa-previa .pj-cartao { border: var(--hair) solid var(--line); }
 .pj-cab h3::before { content: none !important; }
+
+/* Linha única no topo da ficha: etapa, próxima tarefa e pendências */
+.fc-linha-meta { display: flex; flex-wrap: wrap; gap: var(--sp-xs) var(--sp-md); margin: 0; color: var(--muted); font-size: var(--t-small); }
+.fc-linha-meta b { color: var(--ink); font-weight: var(--w-semi); }
+.fc-linha-meta .alerta { color: var(--brand); font-weight: var(--w-semi); }

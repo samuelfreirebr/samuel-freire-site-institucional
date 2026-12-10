@@ -33,8 +33,6 @@ async function salvarProjeto(p) {
 
 export function desenharProjeto() {
   const c = ctx.cliente(), p = atual();
-  const n = projetos().filter((x) => x.etapas?.length).length;
-  $('#n-projeto').textContent = n || '';
   desenharDocs();
   if (!p || criando) { $('#projeto').innerHTML = formNovo(c); return previsaoDoPrazo($('#pa-novo')); }
   escolhido = p.id;

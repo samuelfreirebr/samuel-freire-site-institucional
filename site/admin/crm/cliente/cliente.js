@@ -7,7 +7,7 @@ import {
   dataCurta, quando, prazoTexto, iniciais, selo, whatsapp, abertas, atrasadas, proximaTarefa,
   diasNaEtapa, situacaoLead, ordenarTarefas, linhaTarefa, tarefasClickup, ligarLista, abrirTarefa, ligarBusca, copiar, salvarTarefa,
 } from '../comum.js?v=20261113c';
-import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261203a';
+import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261210a';
 
 const [id, abaInicial] = decodeURIComponent(location.hash.slice(1)).split('&');
 let c = null, todos = [], etapas = [], origens = [], docs = { propostas: [], formularios: [] };
@@ -41,29 +41,25 @@ function desenharCabecalho() {
   $('#ficha').dataset.etapa = c.etapa;
 
   const lead = LEADS.includes(c.etapa), s = situacaoLead(c), prox = proximaTarefa(c);
-  const faltam = c.materiais.filter((m) => m.estado === 'falta').length;
-  const bloco = (rotulo, valor, apoio, alerta = false) => `<div class="fc-meta__item${alerta ? ' alerta' : ''}"><span>${rotulo}</span><b>${valor}</b><small>${apoio}</small></div>`;
+  const faltam = c.materiais.filter((m) => m.estado === 'falta').length, atraso = atrasadas(c).length;
+  const dias = diasNaEtapa(c);
+  const parte = (txt, alerta = false) => `<span${alerta ? ' class="alerta"' : ''}>${txt}</span>`;
   $('#meta').innerHTML = [
-    bloco('Na etapa', `${diasNaEtapa(c)} dia${diasNaEtapa(c) === 1 ? '' : 's'}`, etapas.find((e) => e.id === c.etapa)?.nome || ''),
-    lead ? bloco('Follow-up', c.proximoContato ? prazoTexto(c.proximoContato) : 'Sem data', s ? esc(s.texto) : '', Boolean(s?.alerta))
-      : bloco('Próxima tarefa', prox ? (prox.prazo ? prazoTexto(prox.prazo) : 'Sem prazo') : 'Nenhuma', prox ? esc(prox.titulo) : 'Nenhuma tarefa aberta'),
-    lead ? bloco('Origem', c.origemLead ? NOMES.origem[c.origemLead] : 'Não informada', c.motivoPerda ? esc(c.motivoPerda) : 'De onde veio')
-      : bloco('Materiais', faltam ? `${faltam} faltando` : 'Em dia', c.drive ? 'Pasta do Drive ligada' : 'Sem pasta do Drive', faltam > 0),
-    bloco('Tarefas abertas', abertas(c).length, atrasadas(c).length ? `${atrasadas(c).length} atrasada${atrasadas(c).length > 1 ? 's' : ''}` : 'Nenhuma atrasada', atrasadas(c).length > 0),
-  ].join('');
+    parte(`<b>${esc(etapas.find((e) => e.id === c.etapa)?.nome || '')}</b> há ${dias} dia${dias === 1 ? '' : 's'}`),
+    lead ? parte(c.proximoContato ? `Follow-up ${esc(prazoTexto(c.proximoContato))}` : 'Sem follow-up marcado', Boolean(s?.alerta))
+      : parte(prox ? `Próxima: ${esc(prox.titulo)}${prox.prazo ? ' (' + esc(prazoTexto(prox.prazo)) + ')' : ''}` : 'Sem tarefa aberta'),
+    atraso ? parte(`${atraso} atrasada${atraso > 1 ? 's' : ''}`, true) : '',
+    !lead && faltam ? parte(`${faltam} material${faltam > 1 ? 'is' : ''} faltando`, true) : '',
+  ].filter(Boolean).join('');
 
   const contar = (sel, n) => { $(sel).textContent = n || ''; };
   contar('#n-tarefas', abertas(c).length);
   contar('#n-materiais', c.materiais.filter((m) => m.estado === 'falta').length && `${c.materiais.filter((m) => m.estado === 'falta').length} faltando`);
-  contar('#n-notas', (c.linha || []).filter((l) => l.tipo === 'nota').length + (c.notas ? 1 : 0));
 }
 
 /* ---------- Resumo ---------- */
 
 function desenharResumo() {
-  $('#resumo-tarefas').innerHTML = tarefasDaqui().filter((t) => t.estado !== 'feita').slice(0, 6).map((t) => linhaTarefa(t, { mostrarCliente: false })).join('')
-    || '<li class="vazio">Nenhuma tarefa aberta.</li>';
-
   const forms = docs.formularios.filter((f) => mesmoCliente(c.nome, f.cliente || f.titulo));
   const falta = [
     ...atrasadas(c).map((a) => ({ txt: a.titulo, apoio: `Atrasada desde ${dataCurta(a.prazo)}`, alerta: true })),
@@ -75,8 +71,6 @@ function desenharResumo() {
   $('#falta').innerHTML = falta.slice(0, 8).map((f) => `<li><span class="fc-falta${f.alerta ? ' atraso' : ''}">
       <span class="crm-lista__txt"><b>${esc(f.txt)}</b><small>${esc(f.apoio || '')}</small></span></span></li>`).join('')
     || '<li class="vazio">Nada pendente. Tudo em dia.</li>';
-
-  $('#ultimas').innerHTML = [...(c.linha || [])].reverse().slice(0, 4).map((l) => `<li><span class="crm-lista__txt"><b>${esc(l.texto)}</b><small>${quando(l.data)}${l.origem === 'claude' ? ' · Claude' : ''}</small></span></li>`).join('');
 }
 
 /* ---------- Tarefas ---------- */
@@ -104,7 +98,6 @@ function desenharClickup() {
     caixa.hidden = !daqui.length;
     caixa.querySelector('.fc-cu-n').textContent = daqui.length;
   }
-  $('#resumo-clickup').innerHTML = daqui.filter((t) => t.estado !== 'feita').slice(0, 6).map((t) => linhaTarefa(t, { mostrarCliente: false })).join('');
   $('#clickup').innerHTML = daqui.map((t) => linhaTarefa(t, { mostrarCliente: false })).join('');
 }
 
@@ -175,7 +168,6 @@ function desenharBriefing() {
       <div class="fc-add"><select id="ligar-proposta" aria-label="Proposta para ligar"><option value="">Escolha a proposta</option>${livres.map((p) => `<option value="${esc(p.id)}">${esc(p.cliente || p.id)}: ${esc((p.titulo || '').replace(/\s+/g, ' ').slice(0, 50))}</option>`).join('')}</select>
       <button class="mini mini--ativo" type="button" data-ligar-escolhida>Ligar</button></div>
     </article>`;
-  $('#n-docs').textContent = props.length || '';
 }
 
 /* ---------- Notas e linha do tempo ---------- */
@@ -185,22 +177,21 @@ const itemLinha = (l) => `<li data-origem="${l.origem}" data-tipo="${l.tipo || '
     <span>${esc(l.texto)}</span></li>`;
 
 function desenharNotas() {
-  const notas = [...(c.linha || [])].filter((l) => l.tipo === 'nota').reverse();
-  $('#notas').innerHTML = notas.map(itemLinha).join('')
-    + (c.notas ? `<li data-tipo="nota"><time>Anotação antiga da ficha</time><span>${esc(c.notas)}</span></li>` : '')
-    || '<li class="vazio">Nenhuma nota ainda.</li>';
-  $('#linha').innerHTML = [...(c.linha || [])].reverse().map(itemLinha).join('');
+  $('#linha').innerHTML = [...(c.linha || [])].reverse().map(itemLinha).join('')
+    + (c.notas ? `<li data-tipo="nota"><time>Anotação antiga da ficha</time><span>${esc(c.notas)}</span></li>` : '');
 }
 
 function desenhar() { desenharProjeto(); desenharCabecalho(); desenharResumo(); desenharTarefas(); desenharMateriais(); desenharBriefing(); desenharNotas(); desenharClickup(); }
 
 /* ---------- ações ---------- */
 
+const ABAS_ANTIGAS = { resumo: 'projeto', tarefas: 'projeto', materiais: 'arquivos', briefing: 'arquivos', notas: 'historico', linha: 'historico' };
 function irPara(aba) {
-  if (!$(`[data-painel="${aba}"]`)) aba = 'resumo';
+  aba = ABAS_ANTIGAS[aba] || aba;
+  if (!$(`[data-painel="${aba}"]`)) aba = 'projeto';
   $$('[data-aba]').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.aba === aba)));
   $$('[data-painel]').forEach((p) => { p.hidden = p.dataset.painel !== aba; });
-  history.replaceState(null, '', `#${c.id}${aba === 'resumo' ? '' : '&' + aba}`);
+  history.replaceState(null, '', `#${c.id}${aba === 'projeto' ? '' : '&' + aba}`);
 }
 
 function ligar() {
@@ -212,7 +203,7 @@ function ligar() {
   });
 
   $('#etapa').addEventListener('change', (e) => salvar({ etapa: e.target.value }).then(() => avisar('Etapa atualizada.')).catch((err) => avisar(err.message, 'erro')));
-  for (const raiz of ['#resumo-tarefas', '#tarefas']) ligarLista($(raiz), { achar: () => c, aoSalvar: guardar, clientes: () => todos });
+  ligarLista($('#tarefas'), { achar: () => c, aoSalvar: guardar, clientes: () => todos });
   $('#ver-feitas').addEventListener('change', desenharTarefas);
 
   // Pasta do Drive com os materiais do cliente.
@@ -329,7 +320,7 @@ async function carregar() {
     $('#f-origem').innerHTML = '<option value="">Não informada</option>' + origens.map((o) => `<option value="${o}">${NOMES.origem[o] || o}</option>`).join('');
     iniciarProjeto({ cliente: () => c, salvar, guardar, avisar });
     ligar();
-    irPara(abaInicial || 'resumo');
+    irPara(abaInicial || 'projeto');
   }
   desenhar();
   buscarContratos();

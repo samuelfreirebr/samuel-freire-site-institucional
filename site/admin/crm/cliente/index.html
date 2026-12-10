@@ -17,7 +17,7 @@
 <script type="module" src="/admin/casca.js?v=20261207a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
 <link rel="stylesheet" href="/cliente/projeto.css?v=20261202b">
-<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261203a">
+<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261210a">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="stylesheet" href="/admin/visual.css?v=20261203a">
@@ -49,67 +49,45 @@
     <label class="fc-etapa"><span>Etapa</span><select id="etapa"></select></label>
   </header>
 
-  <div class="fc-meta" id="meta"></div>
+  <p class="fc-linha-meta" id="meta"></p>
 
   <nav class="grupo fc-abas" aria-label="Partes da ficha">
-    <button type="button" data-aba="resumo" aria-selected="true">Resumo</button>
-    <button type="button" data-aba="projeto" aria-selected="false">Projeto <span id="n-projeto"></span></button>
-    <button type="button" data-aba="tarefas" aria-selected="false">Tarefas <span id="n-tarefas"></span></button>
-    <button type="button" data-aba="materiais" aria-selected="false">Materiais <span id="n-materiais"></span></button>
-    <button type="button" data-aba="briefing" aria-selected="false">Documentos <span id="n-docs"></span></button>
-    <button type="button" data-aba="notas" aria-selected="false">Notas <span id="n-notas"></span></button>
-    <button type="button" data-aba="linha" aria-selected="false">Linha do tempo</button>
+    <button type="button" data-aba="projeto" aria-selected="true">Projeto <span id="n-tarefas"></span></button>
+    <button type="button" data-aba="arquivos" aria-selected="false">Arquivos <span id="n-materiais"></span></button>
+    <button type="button" data-aba="historico" aria-selected="false">Histórico</button>
   </nav>
 
-  <!-- Resumo -->
-  <section data-painel="resumo" class="fc-resumo">
-    <div class="fc-col">
-      <article class="crm-card-box">
-        <div class="crm-box__topo"><h3>Tarefas abertas</h3><button class="mini mini--ativo" type="button" data-nova-tarefa>Nova tarefa</button></div>
-        <ul class="tf-lista" id="resumo-tarefas"></ul>
-      </article>
-      <article class="crm-card-box" data-clickup hidden>
-        <div class="crm-box__topo"><h3>No ClickUp <span class="fc-cu-n"></span></h3><span class="fc-dica">Mudar o status aqui muda no ClickUp.</span></div>
-        <ul class="tf-lista" id="resumo-clickup"></ul>
-      </article>
+  <!-- Projeto: tarefas, o que falta e as etapas que o cliente acompanha em /cliente -->
+  <section data-painel="projeto">
+    <div class="fc-resumo">
+      <div class="fc-col">
+        <article class="crm-card-box">
+          <div class="crm-box__topo">
+            <h3>Tarefas</h3>
+            <div class="crm-cab__acoes">
+              <label class="crm-check"><input type="checkbox" id="ver-feitas"> Mostrar feitas</label>
+              <button class="mini mini--ativo" type="button" data-nova-tarefa>Nova tarefa</button>
+            </div>
+          </div>
+          <ul class="tf-lista" id="tarefas"></ul>
+        </article>
+        <article class="crm-card-box" data-clickup hidden>
+          <div class="crm-box__topo"><h3>No ClickUp <span class="fc-cu-n"></span></h3><span class="fc-dica">Mudar o status aqui muda no ClickUp.</span></div>
+          <ul class="tf-lista" id="clickup"></ul>
+        </article>
+      </div>
+      <div class="fc-col">
+        <article class="crm-card-box">
+          <h3>O que falta</h3>
+          <ul class="crm-lista" id="falta"></ul>
+        </article>
+      </div>
     </div>
-    <div class="fc-col">
-      <article class="crm-card-box">
-        <h3>O que falta</h3>
-        <ul class="crm-lista" id="falta"></ul>
-      </article>
-      <article class="crm-card-box">
-        <div class="crm-box__topo"><h3>Últimas mudanças</h3><button class="mini" type="button" data-ir="linha">Ver tudo</button></div>
-        <ul class="crm-lista" id="ultimas"></ul>
-      </article>
-    </div>
-  </section>
-
-  <!-- Projeto: o que o cliente acompanha no /cliente -->
-  <section data-painel="projeto" hidden>
     <div class="pa" id="projeto"></div>
   </section>
 
-  <!-- Tarefas -->
-  <section data-painel="tarefas" hidden>
-    <article class="crm-card-box">
-      <div class="crm-box__topo">
-        <h3>Tarefas</h3>
-        <div class="crm-cab__acoes">
-          <label class="crm-check"><input type="checkbox" id="ver-feitas"> Mostrar feitas</label>
-          <button class="mini mini--ativo" type="button" data-nova-tarefa>Nova tarefa</button>
-        </div>
-      </div>
-      <ul class="tf-lista" id="tarefas"></ul>
-    </article>
-    <article class="crm-card-box" data-clickup hidden>
-      <div class="crm-box__topo"><h3>No ClickUp <span class="fc-cu-n"></span></h3><span class="fc-dica">Mudar o status aqui muda no ClickUp.</span></div>
-      <ul class="tf-lista" id="clickup"></ul>
-    </article>
-  </section>
-
-  <!-- Materiais -->
-  <section data-painel="materiais" hidden>
+  <!-- Arquivos: materiais do cliente, arquivos guardados, proposta, briefing e contrato -->
+  <section data-painel="arquivos" hidden>
     <article class="crm-card-box">
       <div class="crm-box__topo">
         <h3>Materiais do cliente</h3>
@@ -133,10 +111,6 @@
       </form>
       <button class="mini" type="button" id="examinar-materiais" title="O Claude lê a conversa do WhatsApp, separa o que serve para o projeto e baixa tudo na pasta do cliente">Examinar e baixar materiais do WhatsApp</button>
     </article>
-  </section>
-
-  <!-- Briefing -->
-  <section data-painel="briefing" hidden>
     <article class="crm-card-box pa-docs">
       <div class="crm-box__topo">
         <h3>Arquivos do cliente <span id="n-arquivos"></span></h3>
@@ -148,20 +122,13 @@
     <div class="fc-docs" id="briefing"></div>
   </section>
 
-  <!-- Notas -->
-  <section data-painel="notas" hidden>
+  <!-- Histórico: notas e linha do tempo juntas -->
+  <section data-painel="historico" hidden>
     <article class="crm-card-box fc-largura">
       <form id="add-nota">
         <label><span>Nova nota</span><textarea name="texto" rows="3" maxlength="4000" required placeholder="Ex.: reunião de hoje, pediu para trocar a paleta da LP"></textarea></label>
         <button class="mini mini--ativo" type="submit">Guardar nota</button>
       </form>
-      <ol class="fc-linha" id="notas"></ol>
-    </article>
-  </section>
-
-  <!-- Linha do tempo -->
-  <section data-painel="linha" hidden>
-    <article class="crm-card-box fc-largura">
       <ol class="fc-linha" id="linha"></ol>
     </article>
   </section>
@@ -197,6 +164,6 @@
   </div>
 </dialog>
 
-<script type="module" src="/admin/crm/cliente/cliente.js?v=20261203a"></script>
+<script type="module" src="/admin/crm/cliente/cliente.js?v=20261210b"></script>
 </body>
 </html>
