@@ -111,12 +111,17 @@ function limparEtapas(lista) {
    uma nasce "pendente"; o cliente responde aprovada ou ajustes. */
 export const ESTADOS_ENTREGA = ['pendente', 'aprovada', 'ajustes'];
 export const TIPOS_ENTREGA = ['link', 'texto', 'arquivo'];
+export const RODADAS_AJUSTE = 3;   // contrato, cláusula 1.3: 3 rodadas de revisão por entrega
 function limparEntregas(lista) {
   return (Array.isArray(lista) ? lista : []).slice(0, 100).map((e) => ({
     id: idDe(e.id), titulo: corte(e.titulo, 200), tipo: umDe(TIPOS_ENTREGA, e.tipo, 'link'),
     url: link(e.url), texto: corte(e.texto, 8000), docId: corte(e.docId, 20),
     enviadaEm: e.enviadaEm || new Date().toISOString(), estado: umDe(ESTADOS_ENTREGA, e.estado, 'pendente'),
     comentario: corte(e.comentario, 2000), respondidaEm: e.respondidaEm || '',
+    etapaId: corte(e.etapaId, 20),   // etapa que a aprovação finaliza (opcional)
+    versao: Math.max(1, Math.min(50, Number(e.versao) || 1)),
+    ajustesUsados: Math.max(0, Math.min(RODADAS_AJUSTE, Number(e.ajustesUsados) || 0)),
+    historico: (Array.isArray(e.historico) ? e.historico : []).slice(-20).map((h) => ({ em: h.em || '', tipo: ['ajustes', 'aprovada', 'reenviada'].includes(h.tipo) ? h.tipo : 'ajustes', comentario: corte(h.comentario, 2000), versao: Math.max(1, Number(h.versao) || 1) })),
   })).filter((e) => e.titulo);
 }
 
@@ -176,7 +181,7 @@ export function visaoDoCliente(c) {
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
-      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm })),
+      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, historico: historico || [], rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
     })),
     documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
   };
@@ -311,8 +316,10 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
     const doc = tipo === 'arquivo' ? c.documentos?.find((d) => d.id === dado.docId) : null;
     if (tipo === 'arquivo' && !doc) throw new Error('Escolha um arquivo guardado deste cliente.');
     if (doc) doc.visivel = true;
+    const etapa = p.etapas.find((x) => x.id === dado.etapaId);
+    if (etapa) etapa.estado = 'aprovacao';
     const agora = new Date().toISOString();
-    const entrega = limparEntregas([{ ...dado, tipo, id: novoId(), enviadaEm: agora, estado: 'pendente', comentario: '', respondidaEm: '' }])[0];
+    const entrega = limparEntregas([{ ...dado, tipo, id: novoId(), etapaId: etapa?.id || '', enviadaEm: agora, estado: 'pendente', comentario: '', respondidaEm: '', versao: 1, ajustesUsados: 0, historico: [] }])[0];
     p.entregas = [...(p.entregas || []), entrega];
     c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega enviada para aprovação: ${titulo}.`, origem, tipo: 'evento' }].slice(-MAX_LINHA);
     c.atualizadoEm = agora;
@@ -321,7 +328,8 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
   });
 }
 
-/* O cliente aprova ou pede ajustes. Só responde entrega ainda pendente. */
+/* O cliente aprova ou pede ajustes. Aprovar finaliza a etapa ligada à
+   entrega e não volta atrás. Ajustes gastam uma das 3 rodadas. */
 export function responderEntrega(clienteId, entregaId, estado, comentario) {
   return naFila(async () => {
     if (!['aprovada', 'ajustes'].includes(estado)) throw new Error('Resposta inválida.');
@@ -329,13 +337,50 @@ export function responderEntrega(clienteId, entregaId, estado, comentario) {
     if (estado === 'ajustes' && !nota) throw new Error('Conte o que precisa mudar.');
     const lista = await listar();
     const c = lista.find((x) => x.id === clienteId);
-    const e = c?.projetos?.flatMap((p) => p.entregas || []).find((x) => x.id === entregaId);
+    const p = c?.projetos?.find((x) => (x.entregas || []).some((y) => y.id === entregaId));
+    const e = p?.entregas.find((x) => x.id === entregaId);
     if (!e) throw new Error('Entrega não encontrada.');
     if (e.estado !== 'pendente') throw new Error('Essa entrega já foi respondida.');
+    e.ajustesUsados ||= 0; e.versao ||= 1;   // entregas gravadas antes das rodadas
+    if (estado === 'ajustes' && e.ajustesUsados >= RODADAS_AJUSTE) throw new Error(`As ${RODADAS_AJUSTE} rodadas de ajustes desta entrega já foram usadas. Fale com o Samuel.`);
     const agora = new Date().toISOString();
+    if (estado === 'ajustes') e.ajustesUsados += 1;
+    e.historico = [...(e.historico || []), { em: agora, tipo: estado, comentario: nota, versao: e.versao }];
     Object.assign(e, { estado, comentario: nota, respondidaEm: agora });
-    const texto = estado === 'aprovada' ? `Cliente aprovou: ${e.titulo}.` : `Cliente pediu ajustes em ${e.titulo}: ${nota}`;
+    const etapa = p.etapas.find((x) => x.id === e.etapaId);
+    if (etapa) etapa.estado = estado === 'aprovada' ? 'feita' : 'ajustes';
+    const texto = estado === 'aprovada' ? `Cliente aprovou: ${e.titulo}.${etapa ? ' Etapa finalizada.' : ''}` : `Cliente pediu ajustes em ${e.titulo} (rodada ${e.ajustesUsados} de ${RODADAS_AJUSTE}): ${nota}`;
     c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: corte(texto, 4000), origem: 'cliente', tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = agora;
+    await gravar(lista);
+    return { cliente: c, entrega: e };
+  });
+}
+
+/* O Samuel refez o trabalho: a mesma entrega volta para aprovação, na
+   versão seguinte. Pode trocar o link, o texto ou o arquivo. */
+export function reenviarEntrega(clienteId, entregaId, dado, origem = 'painel') {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const p = c?.projetos?.find((x) => (x.entregas || []).some((y) => y.id === entregaId));
+    const e = p?.entregas.find((x) => x.id === entregaId);
+    if (!e) throw new Error('Entrega não encontrada.');
+    if (e.estado !== 'ajustes') throw new Error('Só dá para reenviar uma entrega em que o cliente pediu ajustes.');
+    e.ajustesUsados ||= 0; e.versao ||= 1;
+    if (e.tipo === 'link' && dado.url) { if (!link(dado.url)) throw new Error('O link precisa começar com http:// ou https://.'); e.url = link(dado.url); }
+    if (e.tipo === 'texto' && corte(dado.texto, 8000)) e.texto = corte(dado.texto, 8000);
+    if (e.tipo === 'arquivo' && dado.docId) {
+      const doc = c.documentos?.find((d) => d.id === dado.docId);
+      if (!doc) throw new Error('Escolha um arquivo guardado deste cliente.');
+      doc.visivel = true; e.docId = doc.id;
+    }
+    const agora = new Date().toISOString();
+    e.versao += 1; e.estado = 'pendente'; e.enviadaEm = agora; e.respondidaEm = ''; e.comentario = '';
+    e.historico = [...(e.historico || []), { em: agora, tipo: 'reenviada', comentario: '', versao: e.versao }];
+    const etapa = p.etapas.find((x) => x.id === e.etapaId);
+    if (etapa) etapa.estado = 'aprovacao';
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega reenviada para aprovação (versão ${e.versao}): ${e.titulo}.`, origem, tipo: 'evento' }].slice(-MAX_LINHA);
     c.atualizadoEm = agora;
     await gravar(lista);
     return { cliente: c, entrega: e };

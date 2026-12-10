@@ -7,7 +7,7 @@ import {
   dataCurta, quando, prazoTexto, iniciais, selo, whatsapp, abertas, atrasadas, proximaTarefa,
   diasNaEtapa, situacaoLead, ordenarTarefas, linhaTarefa, tarefasClickup, ligarLista, abrirTarefa, ligarBusca, copiar, salvarTarefa,
 } from '../comum.js?v=20261113c';
-import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261210c';
+import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261210e';
 
 const [id, abaInicial] = decodeURIComponent(location.hash.slice(1)).split('&');
 let c = null, todos = [], etapas = [], origens = [], docs = { propostas: [], formularios: [] };

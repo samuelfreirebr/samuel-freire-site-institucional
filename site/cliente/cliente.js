@@ -75,32 +75,79 @@ const tamanho = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') 
    tempo num cartão grande, como o dashboard da referência. */
 const cab = (icone, titulo, extra = '') => `<header class="cl-cab"><span class="cl-cab__ico">${ico(icone)}</span><h2>${titulo}</h2>${extra}</header>`;
 /* Entregas para aprovar: o que o Samuel mandou (site em teste, texto,
-   arquivo). Pendente tem Aprovar e Pedir ajustes; respondida mostra a resposta. */
+   arquivo). Pendente tem a decisão (aprovar finaliza a etapa) e as
+   rodadas de ajuste que restam; aprovada mostra a etapa finalizada. */
 const diaBr = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+const CHECK = '<svg class="cl-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cl-check__anel" cx="26" cy="26" r="23"/><path class="cl-check__tick" d="M15 27l8 8 15-17"/></svg>';
+const ROTULO = { pendente: 'Esperando sua aprovação', aprovada: 'Etapa finalizada', ajustes: 'Ajustes em andamento' };
+
 function corpoDaEntrega(e) {
-  if (e.tipo === 'texto') return `<div class="cl-entrega__texto">${esc(e.texto)}</div>`;
-  if (e.tipo === 'arquivo') return `<a class="cl-btn" href="/cliente/api/documento/${encodeURIComponent(e.docId)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">${ico('doc')}Abrir o arquivo</a>`;
-  return `<iframe class="cl-entrega__frame" src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-    <p class="cl-entrega__apoio"><a class="cl-btn" href="${esc(e.url)}" target="_blank" rel="noopener">Abrir em outra aba</a> <span>Se a prévia não carregar aqui, abra em outra aba.</span></p>`;
+  if (e.tipo === 'texto') return `<div class="cl-ent__papel">${esc(e.texto)}</div>`;
+  if (e.tipo === 'arquivo') return `<a class="cl-ent__arquivo" href="/cliente/api/documento/${encodeURIComponent(e.docId)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">${ico('doc')}<span><b>${esc(e.docNome || 'Arquivo')}</b><small>Toque para abrir e conferir</small></span><em>Abrir</em></a>`;
+  return `<div class="cl-ent__tela"><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
+    <p class="cl-ent__apoio"><a class="cl-btn" href="${esc(e.url)}" target="_blank" rel="noopener">Abrir em outra aba</a><span>Se a prévia não carregar aqui, abra em outra aba.</span></p>`;
 }
-const entregaHtml = (e) => `<article class="cl-cartao cl-entrega" data-entrega="${esc(e.id)}" data-estado="${e.estado}">
-  ${cab('doc', esc(e.titulo), `<span class="cl-pilula">${{ pendente: 'Esperando sua aprovação', aprovada: 'Aprovada', ajustes: 'Ajustes pedidos' }[e.estado]}</span>`)}
-  ${corpoDaEntrega(e)}
-  ${e.estado === 'pendente' ? (comoSamuel ? '<p class="cl-entrega__apoio"><span>O cliente vê aqui os botões Aprovar e Pedir ajustes.</span></p>' : `<div class="cl-entrega__acoes">
-      <button type="button" class="cl-btn cl-btn--cheio" data-aprovar>Aprovar</button>
-      <button type="button" class="cl-btn" data-ajustes>Pedir ajustes</button>
+
+const rodadasHtml = (e) => {
+  const rest = e.rodadas - e.ajustesUsados;
+  return `<div class="cl-rodadas" role="img" aria-label="${e.ajustesUsados} de ${e.rodadas} rodadas de ajuste usadas">
+    <span class="cl-rodadas__pts">${Array.from({ length: e.rodadas }, (_, n) => `<i${n < e.ajustesUsados ? ' class="usada"' : ''}></i>`).join('')}</span>
+    <span class="cl-rodadas__txt"><b>Rodadas de ajuste: ${e.ajustesUsados} de ${e.rodadas} usadas</b><small>${rest ? `Restam ${rest}. Cada pedido de ajuste usa uma rodada.` : 'As rodadas acabaram. Você ainda pode aprovar ou falar com o Samuel.'}</small></span>
+  </div>`;
+};
+
+const historicoHtml = (e) => {
+  const itens = (e.historico || []).filter((h) => h.tipo !== 'aprovada');
+  if (!itens.length) return '';
+  let n = 0;
+  return `<ol class="cl-ent__hist">${itens.map((h) => h.tipo === 'ajustes'
+    ? `<li><b>Ajuste ${++n}</b><small>${diaBr(h.em)} · versão ${h.versao}</small><span>${esc(h.comentario)}</span></li>`
+    : `<li class="nova"><b>Nova versão enviada</b><small>${diaBr(h.em)} · versão ${h.versao}</small></li>`).join('')}</ol>`;
+};
+
+function decisaoHtml(e) {
+  if (e.estado === 'aprovada') return `<div class="cl-ent__ok">${CHECK}<p><b>Etapa finalizada</b><small>Você aprovou em ${diaBr(e.respondidaEm)}${e.etapa ? ` · ${esc(e.etapa)}` : ''}. Está concluída e não volta para ajustes.</small></p></div>`;
+  if (e.estado === 'ajustes') return `<div class="cl-ent__decisao"><p class="cl-ent__regra"><b>Aguardando a nova versão.</b> O Samuel recebeu seu pedido e vai refazer. Você será avisada aqui.</p>${rodadasHtml(e)}</div>`;
+  if (comoSamuel) return `<div class="cl-ent__decisao"><p class="cl-ent__regra">O cliente vê aqui os botões Aprovar e Pedir ajustes.</p>${rodadasHtml(e)}</div>`;
+  const rest = e.rodadas - e.ajustesUsados;
+  return `<div class="cl-ent__decisao">
+    <p class="cl-ent__regra"><b>${e.etapa ? 'Aprovar finaliza a etapa “' + esc(e.etapa) + '”.' : 'Aprovar conclui esta entrega.'}</b> Depois de aprovada, ela não volta para ajustes.</p>
+    ${rodadasHtml(e)}
+    <div class="cl-ent__acoes" data-passo="inicio">
+      <button type="button" class="cl-btn cl-btn--cheio" data-aprovar>${e.etapa ? 'Aprovar e finalizar a etapa' : 'Aprovar'}</button>
+      <button type="button" class="cl-btn" data-ajustes${rest ? '' : ' disabled'}>Pedir ajustes${rest ? ` (restam ${rest})` : ''}</button>
     </div>
-    <form class="cl-entrega__form" hidden>
-      <label>O que precisa mudar?<textarea name="comentario" rows="4" maxlength="2000" required></textarea></label>
-      <button type="submit" class="cl-btn cl-btn--cheio">Enviar ajustes</button>
-    </form>`)
-    : `<p class="cl-entrega__apoio"><span>${e.estado === 'aprovada' ? 'Você aprovou' : 'Você pediu ajustes'} em ${diaBr(e.respondidaEm)}.${e.comentario ? ' “' + esc(e.comentario) + '”' : ''}</span></p>`}
+    <div class="cl-ent__passo" data-passo="confirmar" hidden>
+      <p><b>Confirmar a aprovação?</b> ${e.etapa ? 'A etapa fica finalizada' : 'A entrega fica concluída'} e não volta para ajustes.</p>
+      <div class="cl-ent__acoes"><button type="button" class="cl-btn cl-btn--cheio" data-confirmar>Sim, aprovar</button><button type="button" class="cl-btn" data-voltar>Voltar</button></div>
+    </div>
+    <form class="cl-ent__passo" data-passo="ajustes" hidden>
+      <label>O que precisa mudar?<textarea name="comentario" rows="4" maxlength="2000" required placeholder="Seja específica: o que, onde e como você quer."></textarea></label>
+      <p class="cl-ent__nota">Isso usa a rodada ${e.ajustesUsados + 1} de ${e.rodadas}.</p>
+      <div class="cl-ent__acoes"><button type="submit" class="cl-btn cl-btn--cheio">Enviar pedido de ajuste</button><button type="button" class="cl-btn" data-voltar>Voltar</button></div>
+    </form>
+  </div>`;
+}
+
+const entregaHtml = (e) => {
+  const corpo = corpoDaEntrega(e);
+  return `<article class="cl-cartao cl-entrega" data-entrega="${esc(e.id)}" data-estado="${e.estado}">
+  <header class="cl-ent__cab">
+    <div><span class="cl-ent__rot">${e.etapa ? 'Etapa · ' + esc(e.etapa) : 'Entrega para aprovar'}${e.versao > 1 ? ' · versão ' + e.versao : ''}</span><h3>${esc(e.titulo)}</h3></div>
+    <span class="cl-pilula" data-estado="${e.estado}">${ROTULO[e.estado]}</span>
+  </header>
+  ${e.estado === 'aprovada' ? `<details class="cl-ent__ver"><summary>Ver o que foi aprovado</summary>${corpo}</details>` : corpo}
+  ${decisaoHtml(e)}
+  ${historicoHtml(e)}
 </article>`;
+};
 const entregasDe = (p) => [...(p.entregas || [])].sort((a, b) => (a.estado === 'pendente' ? 0 : 1) - (b.estado === 'pendente' ? 0 : 1) || b.enviadaEm.localeCompare(a.enviadaEm));
 
 const projetoHtml = (p, sozinho, i) => `<section class="cl-projeto" id="${i ? 'projeto-' + i : 'projeto'}">
   ${sozinho ? '' : `<h2 class="cl-projeto__nome">${esc(p.nome)}</h2>`}
-  ${p.entregas?.length ? `<div class="cl-entregas" id="${i ? 'aprovar-' + i : 'aprovar'}">${entregasDe(p).map(entregaHtml).join('')}</div>` : ''}
+  ${p.entregas?.length ? `<div class="cl-entregas" id="${i ? 'aprovar-' + i : 'aprovar'}">
+    <header class="cl-entregas__intro"><h2>Para aprovar</h2><p>Confira cada entrega. <b>Etapa aprovada é etapa finalizada.</b> Se algo precisar mudar, peça ajustes: você tem ${p.entregas[0].rodadas} rodadas por entrega.</p></header>
+    ${entregasDe(p).map(entregaHtml).join('')}</div>` : ''}
   ${resumoDoProjeto(p)}
   <article class="cl-cartao" id="${i ? 'linha-' + i : 'linha'}">
     ${cab('projeto', 'Linha do tempo', `<span class="cl-pilula">${p.prazo ? 'Entrega da 1ª versão: ' + new Date(p.prazo + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') : 'Etapas'}</span>`)}
@@ -262,13 +309,22 @@ async function responder(cartao, estado, comentario = '') {
   cartao.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   try {
     await api('entrega/' + encodeURIComponent(cartao.dataset.entrega), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ estado, comentario }) });
+    if (estado === 'aprovada') {
+      // Pequena celebração antes de redesenhar: o cartão vira "etapa finalizada".
+      cartao.dataset.estado = 'aprovada';
+      cartao.querySelector('.cl-ent__decisao').innerHTML = `<div class="cl-ent__ok cl-ent__ok--novo">${CHECK}<p><b>Etapa finalizada</b><small>Aprovação registrada. Obrigado!</small></p></div>`;
+      await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1900));
+    }
     await carregar();
   } catch (err) { alert('Não deu para enviar: ' + err.message); cartao.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
 }
+const passo = (cartao, qual) => cartao.querySelectorAll('[data-passo]').forEach((x) => { x.hidden = x.dataset.passo !== qual; });
 $('#relatorio').addEventListener('click', (e) => {
   const cartao = e.target.closest('.cl-entrega'); if (!cartao) return;
-  if (e.target.closest('[data-ajustes]')) { cartao.querySelector('.cl-entrega__form').hidden = false; cartao.querySelector('textarea').focus(); }
-  if (e.target.closest('[data-aprovar]') && confirm(`Aprovar "${cartao.querySelector('h2').textContent}"?`)) responder(cartao, 'aprovada');
+  if (e.target.closest('[data-ajustes]')) { passo(cartao, 'ajustes'); cartao.querySelector('textarea').focus(); }
+  if (e.target.closest('[data-aprovar]')) passo(cartao, 'confirmar');
+  if (e.target.closest('[data-voltar]')) passo(cartao, 'inicio');
+  if (e.target.closest('[data-confirmar]')) responder(cartao, 'aprovada');
 });
 $('#relatorio').addEventListener('submit', (e) => {
   const cartao = e.target.closest('.cl-entrega'); if (!cartao) return;

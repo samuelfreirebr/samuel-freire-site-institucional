@@ -251,28 +251,44 @@ const erro = (e) => ctx.avisar(e.message, 'erro');
    arquivo). O cliente responde no /cliente: aprovar ou pedir ajustes. */
 
 const ESTADO_ENTREGA = { pendente: 'Esperando resposta', aprovada: 'Aprovada', ajustes: 'Pediu ajustes' };
+const RODADAS = 3;   // cláusula 1.3 do contrato: 3 rodadas de ajuste por entrega
+const etapaNome = (p, id) => p.etapas.find((x) => x.id === id)?.titulo || '';
 const TIPO_ENTREGA = { link: 'Link (site, Figma, Drive)', texto: 'Texto (copy)', arquivo: 'Arquivo guardado' };
 
 function entregasHtml(c, p) {
   const docs = c.documentos || [];
   const lista = [...(p.entregas || [])].reverse().map((e) => `<li data-estado="${e.estado}">
-      <span class="pa-entrega__txt"><b>${esc(e.titulo)}</b>
-        <small>${esc(TIPO_ENTREGA[e.tipo].split(' ')[0])} · enviada ${new Date(e.enviadaEm).toLocaleDateString('pt-BR')}${e.respondidaEm ? ' · respondida ' + new Date(e.respondidaEm).toLocaleDateString('pt-BR') : ''}</small>
-        ${e.comentario ? `<em>${esc(e.comentario)}</em>` : ''}</span>
-      <span class="fc-estado${e.estado === 'aprovada' ? ' ok' : ''}">${ESTADO_ENTREGA[e.estado]}</span></li>`).join('');
+      <span class="pa-entrega__txt"><b>${esc(e.titulo)}${e.versao > 1 ? ` <small>versão ${e.versao}</small>` : ''}</b>
+        <small>${esc(TIPO_ENTREGA[e.tipo].split(' ')[0])}${etapaNome(p, e.etapaId) ? ' · etapa ' + esc(etapaNome(p, e.etapaId)) : ''} · enviada ${new Date(e.enviadaEm).toLocaleDateString('pt-BR')}${e.respondidaEm ? ' · respondida ' + new Date(e.respondidaEm).toLocaleDateString('pt-BR') : ''} · ajustes ${e.ajustesUsados || 0} de ${RODADAS}</small>
+        ${e.comentario && e.estado === 'ajustes' ? `<em>Pediu: ${esc(e.comentario)}</em>` : ''}
+        ${e.estado === 'ajustes' ? `<button class="mini mini--ativo" type="button" data-reenviar="${esc(e.id)}">Reenviar nova versão</button>` : ''}</span>
+      <span class="fc-estado${e.estado === 'aprovada' ? ' ok' : ''}">${e.estado === 'aprovada' && e.etapaId ? 'Aprovada, etapa finalizada' : ESTADO_ENTREGA[e.estado]}</span></li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Enviar para aprovação</h3></div>
-    <p class="fc-dica">O cliente vê no painel dele e responde Aprovar ou Pedir ajustes. Você recebe o aviso no celular e a resposta cai no Histórico.${p.visivel ? '' : ' <b>Este projeto está escondido do cliente: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
+    <p class="fc-dica">O cliente vê no painel dele e responde Aprovar ou Pedir ajustes (ele tem ${RODADAS} rodadas de ajuste por entrega). Aprovar finaliza a etapa escolhida. Você recebe o aviso no celular e a resposta cai no Histórico.${p.visivel ? '' : ' <b>Este projeto está escondido do cliente: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
     <form class="pa-dados" id="pa-entrega">
       <label><span>O que ela vai aprovar</span><input type="text" name="titulo" maxlength="200" required placeholder="Ex.: Home do site no link de teste"></label>
       <label><span>Tipo</span><select name="tipo">${opcoes(TIPO_ENTREGA, 'link')}</select></label>
+      <label><span>Etapa que a aprovação finaliza</span><select name="etapaId"><option value="">Nenhuma (entrega avulsa)</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select></label>
       <label data-so="link"><span>Link</span><input type="url" name="url" maxlength="2000" placeholder="https://"></label>
       <label data-so="texto" hidden class="pa-dados__largo"><span>Texto</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui"></textarea></label>
       <label data-so="arquivo" hidden><span>Arquivo</span><select name="docId">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select></label>
-      <div class="pa-dados__largo"><button class="mini mini--ativo" type="submit">Enviar para aprovação</button></div>
+      <input type="hidden" name="reenviar" value="">
+      <div class="pa-dados__largo"><button class="mini mini--ativo" type="submit">Enviar para aprovação</button> <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar reenvio</button></div>
     </form>
     ${lista ? `<ul class="pa-entregas">${lista}</ul>` : ''}
   </article>`;
+}
+
+function modoEntrega(f, e) {
+  // e: entrega a reenviar (campos travados no que já existe) ou null para uma nova.
+  f.reenviar.value = e?.id || '';
+  f.titulo.value = e?.titulo || ''; f.titulo.readOnly = Boolean(e);
+  f.tipo.value = e?.tipo || 'link'; f.tipo.disabled = Boolean(e); f.etapaId.disabled = Boolean(e);
+  f.url.value = ''; f.texto.value = e?.tipo === 'texto' ? e.texto : '';
+  f.querySelectorAll('[data-so]').forEach((l) => { l.hidden = l.dataset.so !== f.tipo.value; });
+  f.querySelector('[type=submit]').textContent = e ? `Reenviar versão ${(e.versao || 1) + 1}` : 'Enviar para aprovação';
+  f.querySelector('[data-cancelar-reenvio]').hidden = !e;
 }
 
 function ligarEntregas(raiz) {
@@ -281,13 +297,22 @@ function ligarEntregas(raiz) {
     if (f?.id !== 'pa-entrega' || e.target.name !== 'tipo') return;
     f.querySelectorAll('[data-so]').forEach((l) => { l.hidden = l.dataset.so !== e.target.value; });
   });
+  raiz.addEventListener('click', (e) => {
+    const f = $('#pa-entrega');
+    if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
+    const b = e.target.closest('[data-reenviar]');
+    if (!b) return;
+    modoEntrega(f, atual().entregas.find((x) => x.id === b.dataset.reenviar));
+    f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    (f.tipo.value === 'texto' ? f.texto : f.url).focus();
+  });
   raiz.addEventListener('submit', async (e) => {
     if (e.target.id !== 'pa-entrega') return;
     e.preventDefault();
-    const f = e.target.elements, c = ctx.cliente(), p = atual();
-    const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value };
+    const f = e.target.elements, c = ctx.cliente(), p = atual(), reenvio = f.reenviar.value;
+    const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, etapaId: f.etapaId.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value };
     try {
-      const r = await fetch(`/api/crm/${c.id}/entregas`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+      const r = await fetch(`/api/crm/${c.id}/entregas${reenvio ? '/' + reenvio + '/reenviar' : ''}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'Não deu para enviar.');
       ctx.guardar(j.cliente);

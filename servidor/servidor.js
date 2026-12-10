@@ -342,6 +342,13 @@ async function apiCrm(req, res, rota, origem) {
     try { return json(res, await crm.enviarEntrega(en[1], String(dado.projeto || ''), dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
+  const re = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})\/reenviar$/);
+  if (re && req.method === 'POST') {
+    const dado = await lerJson(req, res, 65536);
+    if (dado === undefined) return;
+    try { return json(res, await crm.reenviarEntrega(re[1], re[2], dado, origem)); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
+  }
   /* Documentos do cliente: sobem um por vez (multipart "arquivo",
      campo "visivel" = "1" se o cliente pode ver no /cliente). */
   const up = rota.match(/^crm\/([a-f0-9]{12})\/documentos$/);

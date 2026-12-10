@@ -184,3 +184,4 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-entrega__txt b { overflow-wrap: anywhere; }
 .pa-entrega__txt small { color: var(--meta); font-size: var(--t-eyebrow); }
 .pa-entrega__txt em { font-style: normal; color: var(--muted); }
+.pa-entrega__txt .mini { justify-self: start; margin-top: 4px; }
