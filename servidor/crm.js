@@ -113,16 +113,17 @@ export const ESTADOS_ENTREGA = ['pendente', 'aprovada', 'ajustes'];
 export const TIPOS_ENTREGA = ['link', 'texto', 'arquivo'];
 export const RODADAS_AJUSTE = 3;   // contrato, cláusula 1.3: 3 rodadas de revisão por entrega
 /* Pontos de um pedido de ajuste: onde (região circulada no site, em
-   frações do quadro, ou trecho do texto), o que mudar (escrito, em
-   áudio, com arquivo novo). Áudio e arquivo são ids de documentos. */
+   frações do quadro, ou trecho do texto), o que mudar (escrito, ou falado e
+   transcrito, com arquivo novo). O arquivo é o id de um documento. O áudio
+   nunca é guardado: só o texto da transcrição. */
 const frac = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 function limparItens(lista) {
   return (Array.isArray(lista) ? lista : []).slice(0, 30).map((i) => ({
     id: idDe(i.id),
     regiao: i.regiao && typeof i.regiao === 'object' ? { x: frac(i.regiao.x), y: frac(i.regiao.y), w: frac(i.regiao.w), h: frac(i.regiao.h), vw: Math.max(0, Math.min(5000, Number(i.regiao.vw) || 0)), vh: Math.max(0, Math.min(5000, Number(i.regiao.vh) || 0)) } : null,
     trecho: corte(i.trecho, 600), parte: corte(i.parte, 200), texto: corte(i.texto, 2000),
-    audio: corte(i.audio, 20), arquivo: corte(i.arquivo, 20),
-  })).filter((i) => i.regiao || i.trecho || i.texto || i.audio || i.arquivo);
+    arquivo: corte(i.arquivo, 20),
+  })).filter((i) => i.regiao || i.trecho || i.texto || i.arquivo);
 }
 
 function limparEntregas(lista) {
@@ -194,7 +195,7 @@ export function visaoDoCliente(c) {
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
-      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, parte: i.parte, texto: i.texto, temAudio: Boolean(i.audio), temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
+      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, parte: i.parte, texto: i.texto, temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
     })),
     documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
   };

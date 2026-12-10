@@ -198,3 +198,27 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-marca__quadro { position: relative; overflow: hidden; border: var(--hair) solid var(--line); border-radius: 12px; }
 .pa-marca__quadro iframe { border: 0; transform-origin: 0 0; pointer-events: none; }
 .pa-marca__quadro i { position: absolute; border: 3px solid var(--brand); border-radius: 50%; background: rgba(255, 91, 31, .12); }
+
+/* Aprovações, versão enxuta: um formulário de uma linha e uma lista que mostra o que precisa de você */
+.pa-envio { display: flex; flex-wrap: wrap; gap: var(--sp-xs); align-items: center; }
+.pa-envio select, .pa-envio input[type=url] { width: auto; flex: 0 1 auto; min-width: 11rem; }
+.pa-envio input[type=url] { flex: 1 1 16rem; }
+.pa-envio textarea { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+.pa-envio [hidden] { display: none; }
+.pa-aprovs { list-style: none; margin: var(--sp-md) 0 0; padding: 0; display: grid; }
+.pa-aprovs > li { display: grid; gap: 6px; padding: 14px 0; border-top: var(--hair) solid var(--line); }
+.pa-aprovs > li > small { color: var(--meta); font-size: var(--t-eyebrow); }
+.pa-aprov__cab { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm); }
+.pa-aprov__cab b { overflow-wrap: anywhere; }
+.pa-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: var(--t-eyebrow); font-weight: var(--w-semi); background: var(--nv-claro, #F1F2F4); color: var(--ink-2); }
+.pa-chip[data-estado="ajustes"] { background: var(--brand-wash); color: var(--brand); }
+.pa-chip[data-estado="aprovada"] { background: #E3F6EA; color: #137A47; }
+.pa-aprovs li[data-estado="aprovada"] .pa-aprov__cab b { color: var(--meta); font-weight: var(--w-medium); }
+.pa-pedido { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border-radius: 12px; background: var(--brand-wash); }
+.pa-pontos { list-style: decimal; margin: 0; padding-left: 20px; display: grid; gap: 8px; width: 100%; box-sizing: border-box; }
+.pa-pontos li { padding-left: 4px; }
+.pa-pontos li .mini { margin: 4px 6px 0 0; }
+.pa-pontos__txt q { color: var(--muted); }
+.pa-pontos__txt small { color: var(--muted); }
+.pa-antes summary { cursor: pointer; font-size: var(--t-small); color: var(--muted); }
+.pa-antes p { margin: 8px 0 4px; font-size: var(--t-small); }

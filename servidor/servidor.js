@@ -953,7 +953,7 @@ const servidor = http.createServer(async (req, res) => {
       }
       if (rota === 'painel' && req.method === 'GET') {
         const d = await clientes.painel(a, url.searchParams.get('dias'));
-        return d ? json(res, d) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
+        return d ? json(res, { ...d, transcricao: temChaveAudio() }) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
       }
       // Documento que o Samuel liberou para o cliente ver.
       const doc = rota.match(/^documento\/([a-z0-9]{1,20})$/);
@@ -963,8 +963,19 @@ const servidor = http.createServer(async (req, res) => {
       }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
       // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.
+      /* Áudio do ajuste: chega o WAV, volta só o texto. O áudio não fica
+         guardado em lugar nenhum (mesmo caminho do briefing). */
+      if (rota === 'transcrever' && req.method === 'POST') {
+        if (!temChaveAudio()) return json(res, { erro: 'A transcrição por áudio está desligada. Escreva o ajuste.' }, 503);
+        let wav;
+        try { wav = await lerCorpo(req, LIMITE_AUDIO); }
+        catch (e) { return json(res, { erro: 'Áudio longo demais. Grave até 5 minutos por vez.' }, 413); }
+        if (wav.length < 44 || wav.toString('ascii', 0, 4) !== 'RIFF') return json(res, { erro: 'Áudio inválido.' }, 400);
+        try { return json(res, { texto: await transcrever(wav) }); }
+        catch (e) { console.error('[audio]', e.message); return json(res, { erro: 'Não consegui transcrever agora. Tente de novo ou escreva o ajuste.' }, 502); }
+      }
       /* Pedido de ajuste completo: pontos marcados, com áudio e arquivo novo.
-         multipart: campo "dados" (JSON) e arquivos "audio-<n>" e "arquivo-<n>". */
+         multipart: campo "dados" (JSON) e arquivos "arquivo-<n>". */
       const aj = rota.match(/^entrega\/([a-z0-9]{1,20})\/ajustes$/);
       if (aj && req.method === 'POST' && a.crm) {
         let corpo;
@@ -977,13 +988,9 @@ const servidor = http.createServer(async (req, res) => {
           const e = await crm.podeAjustar(a.crm, aj[1]);
           const itens = [];
           for (const [n, item] of (Array.isArray(dado.itens) ? dado.itens : []).slice(0, 30).entries()) {
-            const novo = { ...item, audio: '', arquivo: '' };
-            for (const campo of ['audio', 'arquivo']) {
-              const arq = form.arquivos[`${campo}-${n}`];
-              if (!arq?.bytes?.length) continue;
-              const nome = `Ajuste ${e.titulo} - ${campo === 'audio' ? 'audio' : 'arquivo'} - ${arq.nome || campo}`;
-              novo[campo] = (await crm.guardarDoc(a.crm, nome, arq.bytes, false, true)).id;
-            }
+            const novo = { ...item, arquivo: '' };
+            const arq = form.arquivos[`arquivo-${n}`];
+            if (arq?.bytes?.length) novo.arquivo = (await crm.guardarDoc(a.crm, `Ajuste ${e.titulo} - ${arq.nome || 'arquivo'}`, arq.bytes, false, true)).id;
             itens.push(novo);
           }
           const { cliente, entrega } = await crm.responderEntrega(a.crm, aj[1], 'ajustes', dado.comentario, itens);

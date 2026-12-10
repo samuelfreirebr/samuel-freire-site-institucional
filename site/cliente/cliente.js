@@ -100,7 +100,7 @@ const rodadasHtml = (e) => {
   </div>`;
 };
 
-const pontosHtml = (itens) => itens?.length ? `<ol class="cl-ent__pontos">${itens.map((p, n) => `<li><b>Ponto ${n + 1}</b> ${p.trecho ? `<q>${esc(p.trecho)}</q> ` : ''}${p.parte ? `<small>${esc(p.parte)}</small> ` : ''}${esc(p.texto)}${p.temAudio ? ' <small>com áudio</small>' : ''}${p.temArquivo ? ' <small>com arquivo</small>' : ''}</li>`).join('')}</ol>` : '';
+const pontosHtml = (itens) => itens?.length ? `<ol class="cl-ent__pontos">${itens.map((p, n) => `<li><b>Ponto ${n + 1}</b> ${p.trecho ? `<q>${esc(p.trecho)}</q> ` : ''}${p.parte ? `<small>${esc(p.parte)}</small> ` : ''}${esc(p.texto)}${p.temArquivo ? ' <small>com arquivo</small>' : ''}</li>`).join('')}</ol>` : '';
 const historicoHtml = (e) => {
   const itens = (e.historico || []).filter((h) => h.tipo !== 'aprovada');
   if (!itens.length) return '';
@@ -127,7 +127,7 @@ function decisaoHtml(e) {
       <div class="cl-ent__acoes"><button type="button" class="cl-btn cl-btn--cheio" data-confirmar>Sim, aprovar</button><button type="button" class="cl-btn" data-voltar>Voltar</button></div>
     </div>
     <div class="cl-ent__passo cl-aj" data-passo="ajustes" hidden>
-      <p class="cl-aj__ajuda">${{ link: 'Toque em <b>Marcar no site</b>: a tela trava, circule o que quer mudar e conte o ajuste.', texto: 'Selecione um trecho do texto acima para comentar. Para um recado geral, use <b>Comentário geral</b>.', arquivo: 'Use <b>Comentário geral</b> para contar o que precisa mudar. Você pode gravar um áudio ou anexar um arquivo.' }[e.tipo]}</p>
+      <p class="cl-aj__ajuda">${{ link: 'Toque em <b>Marcar no site</b>: a tela trava, circule o que quer mudar e conte o ajuste.', texto: 'Selecione um trecho do texto acima para comentar. Para um recado geral, use <b>Comentário geral</b>.', arquivo: 'Use <b>Comentário geral</b> para contar o que precisa mudar. Você pode falar (vira texto) ou anexar um arquivo.' }[e.tipo]}</p>
       <div class="cl-ent__acoes">
         ${e.tipo === 'link' ? `<button type="button" class="cl-btn cl-btn--cheio" data-marcar>${MAIS}Marcar no site</button>` : ''}
         <button type="button" class="cl-btn" data-comentar-geral>${MAIS}Comentário geral</button>
@@ -174,7 +174,9 @@ const documentosHtml = (docs) => `<section class="cl-cartao cl-bloco" id="docs">
 /* Mesmo relatório do painel do Samuel (relatorio.js), com os pedidos
    logo depois dos números: é o que o cliente mais quer ver. O projeto,
    quando houver, vem antes de tudo. */
+let transcricao = false;   // o servidor só liga o botão Falar se houver chave de transcrição
 function render(d) {
+  transcricao = Boolean(d.transcricao);
   const projetos = d.cliente?.projetos || [], temProjeto = projetos.length > 0;
   const pendentes = projetos.reduce((n, p) => n + (p.entregas || []).filter((e) => e.estado === 'pendente').length, 0);
   const iAprovar = projetos.findIndex((p) => (p.entregas || []).some((e) => e.estado === 'pendente'));
@@ -343,7 +345,7 @@ function listaDePontos(cartao) {
   const l = pontosDe(cartao);
   cartao.querySelector('.cl-aj__lista').innerHTML = l.map((p, n) => `<li data-n="${n}"><span class="cl-aj__n">${n + 1}</span>
     <div><b>${p.trecho ? '“' + esc(p.trecho) + '”' : p.regiao ? 'Parte marcada no site' : 'Comentário geral'}</b>${p.texto ? `<span>${esc(p.texto)}</span>` : ''}
-    <small>${[p.parte && esc(p.parte), p.audio && 'Áudio ' + tempo(p.audioSeg || 0), p.arquivo && esc(p.arquivo.name)].filter(Boolean).join(' · ')}</small></div>
+    <small>${[p.parte && esc(p.parte), p.arquivo && esc(p.arquivo.name)].filter(Boolean).join(' · ')}</small></div>
     <button type="button" class="cl-aj__x" data-remover-ponto>Remover</button></li>`).join('');
   const b = cartao.querySelector('[data-enviar-ajustes]');
   b.disabled = !l.length;
@@ -403,16 +405,16 @@ function abrirPop(cartao, base) {
   const el = document.createElement('div');
   el.className = 'cl-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Contar o ajuste');
   el.innerHTML = `<p class="cl-pop__tit">${base.trecho ? 'Trecho: <q>' + esc(base.trecho.length > 140 ? base.trecho.slice(0, 140) + '…' : base.trecho) + '</q>' : base.regiao ? 'Ajuste na parte marcada' : 'Comentário geral'}</p>
-    <label>O que você quer mudar?<textarea rows="3" maxlength="2000" placeholder="Escreva aqui, grave um áudio ou anexe um arquivo."></textarea></label>
+    <label>O que você quer mudar?<textarea rows="3" maxlength="2000" placeholder="${transcricao ? 'Escreva aqui, ou toque em Falar e conte o ajuste.' : 'Escreva aqui o que precisa mudar.'}"></textarea></label>
     ${base.regiao ? '<label>Em qual parte do site? <small>(opcional)</small><input type="text" name="parte" maxlength="200" placeholder="Ex.: topo da página inicial"></label>' : ''}
     <div class="cl-pop__midia">
-      <button type="button" class="cl-btn" data-gravar>${MIC}<span>Gravar áudio</span></button>
+      ${transcricao && navigator.mediaDevices ? `<button type="button" class="cl-btn" data-gravar>${MIC}<span>Falar o ajuste</span></button>` : ''}
       <label class="cl-btn">${CLIPE}<span>Anexar imagem ou arquivo</span><input type="file" hidden accept="image/*,.pdf,.doc,.docx,.txt"></label>
     </div>
     <div class="cl-pop__itens"></div>
     <div class="cl-ent__acoes"><button type="button" class="cl-btn cl-btn--cheio" data-pop-salvar>Salvar este ajuste</button><button type="button" class="cl-btn" data-pop-cancelar>Cancelar</button></div>`;
   document.body.append(el);
-  pop = { el, cartao, base, audio: null, audioSeg: 0, arquivo: null, rec: null, relogio: 0 };
+  pop = { el, cartao, base, arquivo: null, rec: null, relogio: 0, ocupado: false };
   el.querySelector('textarea').focus();
 }
 function fecharPop(ficaMarca) {
@@ -423,10 +425,41 @@ function fecharPop(ficaMarca) {
   pop = null;
 }
 function itensDoPop() {
-  const caixa = pop.el.querySelector('.cl-pop__itens');
-  caixa.innerHTML = (pop.audio ? `<div class="cl-pop__item"><audio controls src="${URL.createObjectURL(pop.audio)}"></audio><button type="button" data-audio-tirar>Tirar áudio</button></div>` : '')
-    + (pop.arquivo ? `<div class="cl-pop__item"><span>${esc(pop.arquivo.name)}</span><button type="button" data-arquivo-tirar>Tirar arquivo</button></div>` : '');
-  pop.el.querySelector('[data-gravar] span').textContent = pop.rec ? 'Parar gravação' : pop.audio ? 'Regravar' : 'Gravar áudio';
+  pop.el.querySelector('.cl-pop__itens').innerHTML = pop.arquivo ? `<div class="cl-pop__item"><span>${esc(pop.arquivo.name)}</span><button type="button" data-arquivo-tirar>Tirar arquivo</button></div>` : '';
+}
+
+/* Cada navegador grava num formato (webm no Chrome, mp4 no Safari). O áudio vira
+   WAV mono a 16 kHz só para ser transcrito; quem fica é o texto, nunca o áudio. */
+async function paraWav(blob) {
+  const TAXA = 16000, ctx = new AudioContext();
+  let bruto;
+  try { bruto = await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { ctx.close(); }
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(bruto.duration * TAXA)), TAXA);
+  const fonte = off.createBufferSource();
+  fonte.buffer = bruto; fonte.connect(off.destination); fonte.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const v = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const txt = (o, t) => { for (let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); txt(8, 'WAVE');
+  txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, TAXA, true); v.setUint32(28, TAXA * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  txt(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let k = 0; k < pcm.length; k++) v.setInt16(44 + k * 2, Math.max(-1, Math.min(1, pcm[k])) * 0x7fff, true);
+  return new Blob([v], { type: 'audio/wav' });
+}
+async function transcrever(meu, blob) {
+  const rotulo = meu.el.querySelector('[data-gravar] span'), botao = meu.el.querySelector('[data-gravar]');
+  meu.ocupado = true; botao.disabled = true; rotulo.textContent = 'Transcrevendo…';
+  try {
+    const r = await fetch('/cliente/api/transcrever', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: await paraWav(blob) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não consegui transcrever agora.');
+    if (!j.texto) throw new Error('Não ouvi nenhuma fala. Tente de novo mais perto do microfone.');
+    const campo = meu.el.querySelector('textarea');
+    campo.value = (campo.value.trim() ? campo.value.trim() + '\n' : '') + j.texto;   // ela confere e corrige antes de salvar
+    campo.focus();
+  } catch (err) { alert(err.message); }
+  meu.ocupado = false; botao.disabled = false; rotulo.textContent = 'Falar de novo';
 }
 async function gravar() {
   if (pop.rec) { pop.rec.stop(); return; }
@@ -438,28 +471,24 @@ async function gravar() {
     rec.onstop = () => {
       clearInterval(meu.relogio); stream.getTracks().forEach((t) => t.stop());
       meu.rec = null;
-      if (pop !== meu) return;
-      meu.audio = new Blob(partes, { type: rec.mimeType || tipo || 'audio/webm' }); meu.audioSeg = (Date.now() - ini) / 1000;
-      itensDoPop();
+      meu.el.querySelector('[data-gravar]').classList.remove('gravando');
+      if (pop === meu) transcrever(meu, new Blob(partes, { type: rec.mimeType || tipo || 'audio/webm' }));
     };
     pop.rec = rec; rec.start();
     pop.el.querySelector('[data-gravar]').classList.add('gravando');
+    pop.el.querySelector('[data-gravar] span').textContent = 'Parar (0:00)';
     pop.relogio = setInterval(() => {
-      const s = (Date.now() - ini) / 1000;
-      if (pop === meu) meu.el.querySelector('[data-gravar] span').textContent = `Parar gravação (${tempo(s)})`;
-      if (s >= 180) rec.stop();   // até 3 minutos
+      const t = (Date.now() - ini) / 1000;
+      if (pop === meu) meu.el.querySelector('[data-gravar] span').textContent = `Parar (${tempo(t)})`;
+      if (t >= 180) rec.stop();   // até 3 minutos
     }, 500);
-    pop.audio = null; itensDoPop();
-    pop.el.querySelector('[data-gravar] span').textContent = 'Parar gravação (0:00)';
   } catch { alert('Não consegui usar o microfone. Libere o microfone no navegador ou escreva o ajuste.'); }
 }
 function salvarPonto() {
-  if (pop.rec) return alert('Pare a gravação antes de salvar.');
+  if (pop.rec || pop.ocupado) return alert('Espere a gravação terminar de virar texto.');
   const texto = pop.el.querySelector('textarea').value.trim();
-  if (!texto && !pop.audio && !pop.arquivo) return alert('Escreva o ajuste, grave um áudio ou anexe um arquivo.');
-  const ext = /webm/.test(pop.audio?.type) ? 'webm' : /mp4/.test(pop.audio?.type) ? 'm4a' : /ogg/.test(pop.audio?.type) ? 'ogg' : 'webm';
-  pontosDe(pop.cartao).push({ regiao: pop.base.regiao || null, trecho: pop.base.trecho || '', parte: pop.el.querySelector('[name=parte]')?.value.trim() || '', texto,
-    audio: pop.audio, audioSeg: pop.audioSeg, audioNome: `audio.${ext}`, arquivo: pop.arquivo });
+  if (!texto && !pop.arquivo) return alert('Escreva o ajuste, fale ou anexe um arquivo.');
+  pontosDe(pop.cartao).push({ regiao: pop.base.regiao || null, trecho: pop.base.trecho || '', parte: pop.el.querySelector('[name=parte]')?.value.trim() || '', texto, arquivo: pop.arquivo });
   const cartao = pop.cartao;
   fecharPop();
   listaDePontos(cartao);
@@ -467,7 +496,6 @@ function salvarPonto() {
 document.addEventListener('click', (e) => {
   if (!pop || !pop.el.contains(e.target)) return;
   if (e.target.closest('[data-gravar]')) gravar();
-  if (e.target.closest('[data-audio-tirar]')) { pop.audio = null; itensDoPop(); }
   if (e.target.closest('[data-arquivo-tirar]')) { pop.arquivo = null; itensDoPop(); }
   if (e.target.closest('[data-pop-salvar]')) salvarPonto();
   if (e.target.closest('[data-pop-cancelar]')) fecharPop();
@@ -500,11 +528,11 @@ botaoSel.addEventListener('click', () => { if (!trechoSel) return; botaoSel.hidd
 
 async function enviarAjustes(cartao) {
   const pts = pontosDe(cartao); if (!pts.length) return;
-  const total = pts.reduce((n, p) => n + (p.audio?.size || 0) + (p.arquivo?.size || 0), 0);
+  const total = pts.reduce((n, p) => n + (p.arquivo?.size || 0), 0);
   if (total > 40 * 1048576) return alert('Os arquivos passam de 40 MB juntos. Tire alguns e mande de novo.');
   const fd = new FormData();
   fd.append('dados', JSON.stringify({ itens: pts.map(({ regiao, trecho, parte, texto }) => ({ regiao, trecho, parte, texto })) }));
-  pts.forEach((p, n) => { if (p.audio) fd.append('audio-' + n, p.audio, p.audioNome); if (p.arquivo) fd.append('arquivo-' + n, p.arquivo, p.arquivo.name); });
+  pts.forEach((p, n) => { if (p.arquivo) fd.append('arquivo-' + n, p.arquivo, p.arquivo.name); });
   cartao.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   try {
     const r = await fetch('/cliente/api/entrega/' + encodeURIComponent(cartao.dataset.entrega) + '/ajustes', { method: 'POST', body: fd });
