@@ -454,8 +454,8 @@ body:has(#painel:not([hidden])) { background: var(--bg); }
 
 /* Camada para circular no site: a tela trava e o traço aparece por cima */
 .cl-ent__tela { position: relative; }
-.cl-marca { position: absolute; inset: 0; z-index: 3; background: rgba(15, 17, 20, .08); }
-.cl-marca[hidden] { display: none; }
+.cl-ent__tela > .cl-marca { position: absolute; inset: 0; z-index: 3; background: rgba(15, 17, 20, .08); }
+.cl-ent__tela > .cl-marca[hidden] { display: none; }
 .cl-marca__svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .cl-marca__dica { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; background: var(--nv-tinta, #17191C); color: #fff; font-size: var(--t-small); font-weight: var(--w-semi); white-space: nowrap; }
 .cl-marca__dica button { border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
