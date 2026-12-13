@@ -4,7 +4,7 @@
    Também cuida dos arquivos guardados do cliente (aba Documentos). */
 
 import { ico } from '../../icones.js';
-import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS, concluir } from '/cliente/projeto.js?v=20261213a';
+import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS, concluir } from '/cliente/projeto.js?v=20261213b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

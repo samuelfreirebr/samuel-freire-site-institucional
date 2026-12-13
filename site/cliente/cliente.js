@@ -8,7 +8,7 @@
    ============================================================ */
 
 import { relatorio } from './relatorio.js?v=20261124b';
-import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213a';
+import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
 import { iniciarTour, abrirTour } from './tour.js?v=20261202c';
 
 const $ = (s) => document.querySelector(s);

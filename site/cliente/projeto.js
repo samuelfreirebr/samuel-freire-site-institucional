@@ -269,7 +269,7 @@ export function resumoDoProjeto(p, { hoje = iso(new Date()) } = {}) {
         <div class="pj-tile"><span>Etapas</span><b>${s.feitas}<small>/${s.total}</small></b><em class="pj-chip">concluídas</em></div>
         <div class="pj-tile"><span>1ª versão</span><b>${p.prazo ? dataBr(p.prazo) : 'A definir'}</b><em class="pj-chip${noPrazo ? '' : ' pj-chip--laranja'}">${noPrazo ? 'no prazo' : 'atenção'}</em></div>
       </div>
-      <p class="pj-faixa"><span aria-hidden="true">🔔</span>${s.comVoce.length ? `${s.comVoce.length} etapa${s.comVoce.length > 1 ? 's' : ''} com você agora` : 'Tudo certo do seu lado por enquanto'}</p>
+      ${s.comVoce.length ? `<p class="pj-faixa"><span aria-hidden="true">🔔</span>${s.comVoce.length} etapa${s.comVoce.length > 1 ? 's' : ''} com você agora</p>` : ''}
     </article>
   </div>`;
 }
