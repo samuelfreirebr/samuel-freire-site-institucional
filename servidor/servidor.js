@@ -979,18 +979,18 @@ const servidor = http.createServer(async (req, res) => {
       const aj = rota.match(/^entrega\/([a-z0-9]{1,20})\/ajustes$/);
       if (aj && req.method === 'POST' && a.crm) {
         let corpo;
-        try { corpo = await lerCorpo(req, 48 * 1024 * 1024); }
-        catch (e) { return json(res, { erro: 'Os arquivos passam de 45 MB. Mande menos de uma vez.' }, 413); }
+        try { corpo = await lerCorpo(req, 600 * 1024 * 1024); }
+        catch (e) { return json(res, { erro: 'Os arquivos passam de 590 MB. Mande em duas vezes.' }, 413); }
         const form = lerMultipart(corpo, req.headers['content-type']);
         let dado;
         try { dado = JSON.parse(form?.campos?.dados || ''); } catch { return json(res, { erro: 'Envio inválido.' }, 400); }
         try {
           const e = await crm.podeAjustar(a.crm, aj[1]);
           const itens = [];
-          for (const [n, item] of (Array.isArray(dado.itens) ? dado.itens : []).slice(0, 30).entries()) {
+          for (const [n, item] of (Array.isArray(dado.itens) ? dado.itens : []).slice(0, 300).entries()) {
             const novo = { ...item, arquivo: '' };
             const arq = form.arquivos[`arquivo-${n}`];
-            if (arq?.bytes?.length) novo.arquivo = (await crm.guardarDoc(a.crm, `Ajuste ${e.titulo} - ${arq.nome || 'arquivo'}`, arq.bytes, false, true)).id;
+            if (arq?.bytes?.length) novo.arquivo = (await crm.guardarDoc(a.crm, `Ajuste ${e.titulo} - ${arq.nome || 'arquivo'}`, arq.bytes, false, true, true)).id;
             itens.push(novo);
           }
           const { cliente, entrega } = await crm.responderEntrega(a.crm, aj[1], 'ajustes', dado.comentario, itens);

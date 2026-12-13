@@ -53,7 +53,7 @@ const PASSOS = [
   {
     titulo: 'Seus documentos guardados',
     texto: 'O contrato e o comprovante de cada aprovação ficam guardados no painel, para você consultar quando quiser.',
-    arte: `<div class="tr-palco"><div class="tr-docs">${['Contrato assinado', 'Aprovação: direção visual', 'Aprovação: layout da Home'].map((t, i) => `<span style="--i:${i}"><i></i><b>${t}</b></span>`).join('')}</div></div>`,
+    arte: `<div class="tr-palco"><div class="tr-docs"><p class="tr-docs__cab"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>Documentos <em>3</em></p>${[['Contrato assinado', 'PDF'], ['Aprovação: direção visual', 'Comprovante'], ['Aprovação: layout da Home', 'Comprovante']].map(([t, k], i) => `<span style="--i:${i}"><svg viewBox="0 0 16 20" width="18" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 1.5h8l4 4v13H2z"/><path d="M10 1.5v4h4M5 10h6M5 13.5h6"/></svg><b>${t}<small>${k}</small></b><em>Abrir</em></span>`).join('')}</div></div>`,
   },
 ];
 

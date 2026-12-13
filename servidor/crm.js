@@ -118,7 +118,7 @@ export const RODADAS_AJUSTE = 3;   // contrato, cláusula 1.3: 3 rodadas de revi
    nunca é guardado: só o texto da transcrição. */
 const frac = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 function limparItens(lista) {
-  return (Array.isArray(lista) ? lista : []).slice(0, 30).map((i) => ({
+  return (Array.isArray(lista) ? lista : []).slice(0, 300).map((i) => ({
     id: idDe(i.id),
     regiao: i.regiao && typeof i.regiao === 'object' ? { x: frac(i.regiao.x), y: frac(i.regiao.y), w: frac(i.regiao.w), h: frac(i.regiao.h), vw: Math.max(0, Math.min(5000, Number(i.regiao.vw) || 0)), vh: Math.max(0, Math.min(5000, Number(i.regiao.vh) || 0)) } : null,
     traco: Array.isArray(i.traco) ? i.traco.slice(0, 400).map((q) => [frac(q?.[0]), frac(q?.[1])]) : [], trecho: corte(i.trecho, 600), novo: corte(i.novo, 2000), parte: corte(i.parte, 200), texto: corte(i.texto, 2000),
@@ -153,14 +153,14 @@ export function caminhoDoc(clienteId, guardado) {
   return path.join(PASTA_DOCS, clienteId, guardado);
 }
 
-export function guardarDoc(clienteId, nomeOriginal, bytes, visivel = false, silencioso = false) {
+export function guardarDoc(clienteId, nomeOriginal, bytes, visivel = false, silencioso = false, semLimite = false) {
   return naFila(async () => {
     const lista = await listar();
     const c = lista.find((x) => x.id === clienteId);
     if (!c) throw new Error('Cliente não encontrado.');
     const nome = corte(String(nomeOriginal || 'arquivo').split(/[\\/]/).pop(), 200) || 'arquivo';
     if (!DOCS_OK.test(nome)) throw new Error('Tipo de arquivo não aceito. Mande PDF, imagem, documento, áudio, vídeo ou ZIP.');
-    if (bytes.length > LIMITE_DOC) throw new Error('Arquivo de ' + (bytes.length / 1048576).toFixed(1) + ' MB. O limite é 25 MB.');
+    if (!semLimite && bytes.length > LIMITE_DOC) throw new Error('Arquivo de ' + (bytes.length / 1048576).toFixed(1) + ' MB. O limite é 25 MB.');
     const limpo = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^[-.]+|-+$/g, '').slice(0, 90) || 'arquivo';
     const guardado = Date.now().toString(36) + '-' + limpo;
     await fs.mkdir(path.join(PASTA_DOCS, clienteId), { recursive: true });

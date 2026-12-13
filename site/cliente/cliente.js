@@ -9,7 +9,7 @@
 
 import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
-import { iniciarTour, abrirTour } from './tour.js?v=20261213b';
+import { iniciarTour, abrirTour } from './tour.js?v=20261213c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,7 +163,9 @@ const PASSOS_SITE = `<ol class="cl-passos">
     <li><span class="cl-passos__ico"><svg viewBox="0 0 72 52" width="72" height="52" fill="none" aria-hidden="true"><rect x="6" y="2" width="60" height="32" rx="6" fill="#fff" stroke="currentColor" stroke-opacity=".25"/><rect x="12" y="8" width="26" height="3" rx="1.5" fill="currentColor" opacity=".3"/><rect x="12" y="14" width="46" height="12" rx="3" fill="currentColor" opacity=".18"/><ellipse class="an-cir" cx="35" cy="20" rx="26" ry="9.5" pathLength="1" stroke="#E5322D" stroke-width="2" stroke-linecap="round"/><g class="an-barra"><rect x="12" y="37" width="48" height="13" rx="6.5" fill="#141517"/><rect class="an-pick" x="13.5" y="38.5" width="45" height="10" rx="5" fill="var(--brand)"/><text x="36" y="45.2" font-size="5.6" font-weight="700" fill="#fff" text-anchor="middle" font-family="Manrope,system-ui,sans-serif">Comentar</text></g><path class="an-dedo3" d="M0 0l0 11 3.2-2.8 2.4 5 2.6-1.2-2.4-4.8 4.2-.2z" fill="#141517" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></span><b>Circule a parte</b><small>Toque em <b>Circular uma parte</b>, desenhe em volta do que quer mudar e escolha <b>Comentar</b>.</small></li>
     <li><span class="cl-passos__ico"><svg viewBox="0 0 72 52" width="72" height="52" fill="none" aria-hidden="true"><rect x="6" y="2" width="60" height="30" rx="6" fill="#fff" stroke="currentColor" stroke-opacity=".25"/><rect class="an-d1" x="12" y="8" width="46" height="3" rx="1.5" fill="currentColor" opacity=".35"/><rect class="an-d2" x="12" y="15" width="38" height="3" rx="1.5" fill="currentColor" opacity=".35"/><rect class="an-d3" x="12" y="22" width="22" height="3" rx="1.5" fill="currentColor" opacity=".35"/><g class="an-env"><rect x="34" y="36" width="34" height="14" rx="7" fill="var(--brand)"/><text x="51" y="45.4" font-size="6.2" font-weight="700" fill="#fff" text-anchor="middle" font-family="Manrope,system-ui,sans-serif">Concluir</text></g><g class="an-ok"><circle cx="16" cy="43" r="7" fill="#1F9D63"/><path d="M12.5 43l2.5 2.5 4.5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path class="an-dedo2" d="M0 0l0 11 3.2-2.8 2.4 5 2.6-1.2-2.4-4.8 4.2-.2z" fill="#141517" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></span><b>Escreva</b><small>Digite o que quer mudar e clique em <b>Concluir</b> para enviar.</small></li>
   </ol>`;
-const rodapeRevisao = (e, quem) => `<label class="cl-copia__final"><span>Observações finais</span><textarea data-obs rows="3" maxlength="2000" placeholder="${quem === 'site' ? 'Algo sobre o site inteiro? Ex.: cores, ordem das seções, o que faltou.' : 'Algo sobre a copy inteira? Ex.: tom de voz, ordem das seções, o que faltou.'}"></textarea></label>
+const rodapeRevisao = (e, quem) => `<div class="cl-obs"><button type="button" class="cl-btn" data-obs-abrir>${ico('nota')}Adicionar observações finais</button>
+  <div class="cl-obs__campo" hidden><label class="cl-copia__final"><span>Observações finais</span><textarea data-obs rows="3" maxlength="2000" placeholder="${quem === 'site' ? 'Algo sobre o site inteiro? Ex.: cores, ordem das seções, o que faltou.' : 'Algo sobre a copy inteira? Ex.: tom de voz, ordem das seções, o que faltou.'}"></textarea></label>
+  <div class="cl-obs__arqs"><label class="cl-btn">${CLIPE}<span>Adicionar arquivos</span><input type="file" multiple hidden data-obs-arq></label><ul class="cl-obs__lista"></ul></div></div></div>
   <div class="cl-aj" data-passo="ajustes"><h4 class="cl-copia__lista-tit" data-lista-tit hidden>Seus ajustes</h4><ol class="cl-aj__lista"></ol></div>
   <div class="cl-ent__decisao cl-copia__barra">
     <span class="cl-copia__cont" data-cont></span>
@@ -487,7 +489,7 @@ async function restaurarRascunho(cartao) {
     if (i.arquivo) { try { const b = await (await fetch(i.arquivo.data)).blob(); arquivo = new File([b], i.arquivo.name, { type: i.arquivo.type }); } catch {} }
     pontosDe(cartao).push({ regiao: i.regiao, traco: i.traco, trecho: i.trecho, novo: i.novo, parte: i.parte, texto: i.texto, arquivo });
   }
-  const obs = cartao.querySelector('[data-obs]'); if (obs && r.obs) obs.value = r.obs;
+  const obs = cartao.querySelector('[data-obs]'); if (obs && r.obs) { obs.value = r.obs; abrirObs(cartao); }
   if (!cartao.classList.contains('cl-copia') && pontosDe(cartao).length) passo(cartao, 'ajustes');
   listaDePontos(cartao);
 }
@@ -508,8 +510,14 @@ function listaDePontos(cartao) {
 }
 
 /* Copy: o texto ganha as marcas dos trechos já comentados; o rodapé troca entre aprovar e enviar. */
+const arqsObs = (cartao) => (cartao._arqsObs ||= []);
+const temObs = (cartao) => Boolean(cartao.querySelector('[data-obs]')?.value.trim() || arqsObs(cartao).length);
+function listaArqsObs(cartao) {
+  cartao.querySelector('.cl-obs__lista').innerHTML = arqsObs(cartao).map((f, n) => `<li><span>${esc(f.name)}</span><button type="button" data-obs-tirar="${n}">Tirar</button></li>`).join('');
+  atualizarCopia(cartao);
+}
 function atualizarCopia(cartao) {
-  const l = pontosDe(cartao), obs = cartao.querySelector('[data-obs]').value.trim(), total = l.length + (obs ? 1 : 0);
+  const l = pontosDe(cartao), obs = temObs(cartao), total = l.length + (obs ? 1 : 0);
   const alvo = cartao.querySelector('[data-texto]');
   const t = textos.get(cartao.dataset.entrega) || '';
   const marcas = [];
@@ -707,10 +715,14 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-pop-salvar]')) salvarPonto();
   if (e.target.closest('[data-pop-cancelar]')) fecharPop();
 });
+function abrirObs(cartao) { cartao.querySelector('.cl-obs__campo').hidden = false; cartao.querySelector('[data-obs-abrir]').hidden = true; }
+$('#relatorio').addEventListener('change', (e) => {
+  if (!e.target.matches('[data-obs-arq]')) return;
+  const k = e.target.closest('.cl-copia'); arqsObs(k).push(...e.target.files); e.target.value = ''; listaArqsObs(k);
+});
 document.addEventListener('change', (e) => {
   if (!pop || !e.target.matches('.cl-pop input[type=file]')) return;
   const f = e.target.files[0]; if (!f) return;
-  if (f.size > 20 * 1048576) { e.target.value = ''; return alert('Esse arquivo passa de 20 MB. Mande um menor.'); }
   pop.arquivo = f; itensDoPop();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharPop(); });
@@ -770,7 +782,7 @@ barraSel.addEventListener('click', (e) => {
 /* Antes de mandar: confirmar uma vez, ciente de que fecha a rodada. */
 function confirmarEnvio(cartao) {
   const e = comprovantes.get(cartao.dataset.entrega) || {}, rodada = (e.ajustesUsados || 0) + 1, total = e.rodadas || 3, resta = total - rodada;
-  const n = pontosDe(cartao).length + (cartao.querySelector('[data-obs]')?.value.trim() ? 1 : 0);
+  const n = pontosDe(cartao).length + (temObs(cartao) ? 1 : 0);
   const d = document.createElement('dialog'); d.className = 'cl-assina';
   d.innerHTML = `<form method="dialog">
     <span class="cl-assina__selo cl-assina__selo--aviso">${ico('enviar')}</span>
@@ -786,11 +798,12 @@ function confirmarEnvio(cartao) {
 }
 
 async function enviarAjustes(cartao) {
-  const obs = cartao.querySelector('[data-obs]')?.value.trim();
-  const pts = [...pontosDe(cartao), ...(obs ? [{ regiao: null, trecho: '', parte: 'Observações finais', texto: obs, arquivo: null }] : [])];
+  const obs = cartao.querySelector('[data-obs]')?.value.trim(), fa = arqsObs(cartao);
+  const extras = obs || fa.length ? (fa.length ? fa : [null]).map((f, k) => ({ regiao: null, trecho: '', parte: 'Observações finais', texto: k ? '' : (obs || ''), arquivo: f })) : [];
+  const pts = [...pontosDe(cartao), ...extras];
   if (!pts.length) return;
   const total = pts.reduce((n, p) => n + (p.arquivo?.size || 0), 0);
-  if (total > 40 * 1048576) return alert('Os arquivos passam de 40 MB juntos. Tire alguns e mande de novo.');
+  if (total > 550 * 1048576) return alert('Os arquivos passam de 550 MB juntos. Mande em duas vezes.');
   const fd = new FormData();
   fd.append('dados', JSON.stringify({ itens: pts.map(({ regiao, traco, trecho, parte, texto, novo }) => ({ regiao, traco, trecho, parte, texto, novo })) }));
   pts.forEach((p, n) => { if (p.arquivo) fd.append('arquivo-' + n, p.arquivo, p.arquivo.name); });
@@ -816,6 +829,8 @@ $('#relatorio').addEventListener('click', (e) => {
   const md = e.target.closest('[data-modo]'); if (md) { if (md.dataset.modo === 'circular') abrirMarca(cartao); else fecharMarca(cartao); }
   if (e.target.closest('[data-marca-cancelar]')) fecharMarca(cartao);
   if (e.target.closest('[data-comentar-geral]')) abrirPop(cartao, {});
+  if (e.target.closest('[data-obs-abrir]')) { abrirObs(cartao); cartao.querySelector('[data-obs]').focus(); }
+  const ot = e.target.closest('[data-obs-tirar]'); if (ot) { arqsObs(cartao).splice(Number(ot.dataset.obsTirar), 1); listaArqsObs(cartao); }
   if (e.target.closest('[data-enviar-ajustes]')) confirmarEnvio(cartao);
   const x = e.target.closest('[data-remover-ponto]');
   if (x) { pontosDe(cartao).splice(Number(x.closest('li').dataset.n), 1); listaDePontos(cartao); }
