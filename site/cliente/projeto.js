@@ -248,7 +248,7 @@ export function resumoDoProjeto(p, { hoje = iso(new Date()) } = {}) {
   const noPrazo = !p.prazo || hoje <= p.prazo;
   return `<div class="pj-topo">
     <article class="pj-cartao pj-lavado">
-      <header class="pj-cab">${icone('fases')}<h3>Onde está o projeto</h3>${s.faseAtual ? `<span class="pj-pilula">Fase: ${esc(s.faseAtual)}</span>` : ''}</header>
+      <header class="pj-cab">${icone('fases')}<h3>Onde está o projeto</h3></header>
       <ol class="pj-fases" aria-label="Fases do projeto">${s.fases.map((f, i) => `<li${i < iAtual ? ' data-passou' : ''}${i === iAtual ? ' aria-current="step"' : ''} style="--cor:var(--fase-${(i % 6) + 1})"><i aria-hidden="true"></i>${esc(f)}</li>`).join('')}</ol>
       <div class="pj-duas">
         <section class="pj-mini">

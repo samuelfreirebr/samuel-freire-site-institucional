@@ -70,8 +70,8 @@
 .pj-semanas { left: var(--pj-col); right: 0; top: 0; bottom: 0; pointer-events: none; }
 .pj-semanas span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-left: var(--hair) dashed var(--line); color: var(--meta); font-size: 11px; line-height: 1.25; white-space: nowrap; }
 .pj-semanas span b { display: block; color: var(--muted); font-weight: var(--w-bold); }
-.pj-hoje { top: 34px; bottom: 0; width: 0; border-left: var(--hair-2) solid var(--brand); z-index: 2; }
-.pj-hoje b { position: absolute; top: -2px; left: 0; translate: -50% -100%; background: var(--brand); color: var(--brand-ink); font-size: 11px; padding: 1px 7px; border-radius: 6px; font-weight: var(--w-bold); }
+.pj-semanas .pj-hoje { top: 34px; bottom: 0; width: 0; padding: 0; border-left: var(--hair-2) solid var(--brand); z-index: 2; }
+.pj-semanas .pj-hoje b { position: absolute; top: -2px; left: 0; translate: -50% -100%; display: block; background: var(--brand); color: var(--brand-ink); font-size: 11px; padding: 1px 7px; border-radius: 6px; font-weight: var(--w-bold); }
 
 .pj-fase { display: grid; grid-template-columns: var(--pj-col) 1fr; padding: var(--sp-2xs) 0; border-top: var(--hair) solid var(--line); }
 .pj-fase:first-of-type { border-top: 0; }
