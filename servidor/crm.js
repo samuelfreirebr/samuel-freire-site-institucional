@@ -121,7 +121,7 @@ function limparItens(lista) {
   return (Array.isArray(lista) ? lista : []).slice(0, 30).map((i) => ({
     id: idDe(i.id),
     regiao: i.regiao && typeof i.regiao === 'object' ? { x: frac(i.regiao.x), y: frac(i.regiao.y), w: frac(i.regiao.w), h: frac(i.regiao.h), vw: Math.max(0, Math.min(5000, Number(i.regiao.vw) || 0)), vh: Math.max(0, Math.min(5000, Number(i.regiao.vh) || 0)) } : null,
-    trecho: corte(i.trecho, 600), parte: corte(i.parte, 200), texto: corte(i.texto, 2000),
+    traco: Array.isArray(i.traco) ? i.traco.slice(0, 400).map((q) => [frac(q?.[0]), frac(q?.[1])]) : [], trecho: corte(i.trecho, 600), novo: corte(i.novo, 2000), parte: corte(i.parte, 200), texto: corte(i.texto, 2000),
     arquivo: corte(i.arquivo, 20),
   })).filter((i) => i.regiao || i.trecho || i.texto || i.arquivo);
 }
@@ -132,6 +132,7 @@ function limparEntregas(lista) {
     url: link(e.url), texto: corte(e.texto, 8000), docId: corte(e.docId, 20),
     enviadaEm: e.enviadaEm || new Date().toISOString(), estado: umDe(ESTADOS_ENTREGA, e.estado, 'pendente'),
     comentario: corte(e.comentario, 2000), respondidaEm: e.respondidaEm || '',
+    assinatura: e.assinatura ? { tipo: e.assinatura.tipo === 'desenho' ? 'desenho' : 'texto', nome: corte(e.assinatura.nome, 120), imagem: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(e.assinatura.imagem || '') ? e.assinatura.imagem : '', em: e.assinatura.em || '' } : null,
     etapaId: corte(e.etapaId, 20),   // etapa que a aprovação finaliza (opcional)
     versao: Math.max(1, Math.min(50, Number(e.versao) || 1)),
     ajustesUsados: Math.max(0, Math.min(RODADAS_AJUSTE, Number(e.ajustesUsados) || 0)),
@@ -195,7 +196,7 @@ export function visaoDoCliente(c) {
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
-      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, parte: i.parte, texto: i.texto, temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
+      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, assinatura, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, assinatura: assinatura ? { tipo: assinatura.tipo, nome: assinatura.nome, imagem: assinatura.imagem, em: assinatura.em } : null, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, novo: i.novo, parte: i.parte, texto: i.texto, temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
     })),
     documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
   };
@@ -345,11 +346,18 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
 
 /* O cliente aprova ou pede ajustes. Aprovar finaliza a etapa ligada à
    entrega e não volta atrás. Ajustes gastam uma das 3 rodadas. */
-export function responderEntrega(clienteId, entregaId, estado, comentario, itens = []) {
+export function responderEntrega(clienteId, entregaId, estado, comentario, itens = [], assinatura = null) {
   return naFila(async () => {
     if (!['aprovada', 'ajustes'].includes(estado)) throw new Error('Resposta inválida.');
     const nota = corte(comentario, 2000);
     const pontos = limparItens(itens);
+    let ass = null;
+    if (estado === 'aprovada') {
+      const nome = corte(assinatura?.nome, 120), img = String(assinatura?.imagem || '');
+      if (assinatura?.tipo === 'desenho' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(img) && img.length < 150000) ass = { tipo: 'desenho', nome, imagem: img };
+      else if (nome) ass = { tipo: 'texto', nome, imagem: '' };
+      else throw new Error('Assine para aprovar.');
+    }
     if (estado === 'ajustes' && !nota && !pontos.length) throw new Error('Conte o que precisa mudar.');
     const lista = await listar();
     const c = lista.find((x) => x.id === clienteId);
@@ -363,6 +371,7 @@ export function responderEntrega(clienteId, entregaId, estado, comentario, itens
     if (estado === 'ajustes') e.ajustesUsados += 1;
     e.historico = [...(e.historico || []), { em: agora, tipo: estado, comentario: nota, versao: e.versao, itens: pontos }];
     Object.assign(e, { estado, comentario: nota, respondidaEm: agora });
+    if (ass) e.assinatura = { ...ass, em: agora };
     const etapa = p.etapas.find((x) => x.id === e.etapaId);
     if (etapa) etapa.estado = estado === 'aprovada' ? 'feita' : 'ajustes';
     const texto = estado === 'aprovada' ? `Cliente aprovou: ${e.titulo}.${etapa ? ' Etapa finalizada.' : ''}` : `Cliente pediu ajustes em ${e.titulo} (rodada ${e.ajustesUsados} de ${RODADAS_AJUSTE}, ${pontos.length} ponto${pontos.length === 1 ? '' : 's'}): ${nota || pontos[0]?.texto || 'veja os pontos marcados'}`;

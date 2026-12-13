@@ -17,7 +17,7 @@
 <script type="module" src="/admin/casca.js?v=20261207a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
 <link rel="stylesheet" href="/cliente/projeto.css?v=20261202b">
-<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261210h">
+<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261210t">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="stylesheet" href="/admin/visual.css?v=20261203a">
@@ -29,8 +29,8 @@
   <h1><a href="/admin/">Painel</a> <i>Samuel Freire</i><span class="sec"><a href="/admin/crm/#clientes">CRM</a></span><span class="sec" id="topo-nome">Cliente</span></h1>
   <button class="mini crm-buscar" type="button" id="buscar" title="Busca rápida (Ctrl+K ou /)">Buscar <kbd>Ctrl K</kbd></button>
   <a class="mini mini--whats" id="whats" target="_blank" rel="noopener" hidden>WhatsApp</a>
-  <a class="mini" id="ver-cliente" target="_blank" rel="noopener" title="Abre o painel deste cliente do jeito que ele vê">Painel do cliente</a>
-  <button class="mini" type="button" id="editar">Editar dados</button>
+  <a class="mini" id="ver-cliente" target="_blank" rel="noopener" title="Abre o painel deste cliente do jeito que ele vê"><span data-ico="abrir"></span>Painel do cliente</a>
+  <button class="mini" type="button" id="editar"><span data-ico="editar"></span>Editar dados</button>
 </header>
 
 <p class="aviso" id="aviso" role="status"></p>
@@ -61,7 +61,7 @@
   <section data-painel="projeto">
     <div class="fc-resumo">
       <div class="fc-col">
-        <article class="crm-card-box">
+        <article class="crm-card-box" hidden>
           <div class="crm-box__topo">
             <h3>Tarefas</h3>
             <div class="crm-cab__acoes">
@@ -88,38 +88,46 @@
 
   <!-- Arquivos: materiais do cliente, arquivos guardados, proposta, briefing e contrato -->
   <section data-painel="arquivos" hidden>
-    <article class="crm-card-box">
-      <div class="crm-box__topo">
-        <h3>Materiais do cliente</h3>
-        <div class="crm-cab__acoes">
-          <button class="mini mini--ativo" type="button" id="pedir-materiais" title="Copia uma mensagem pronta com o que falta">Pedir o que falta</button>
-          <a class="mini" href="/admin/formularios/" target="_blank" rel="noopener" title="Formulário com envio de arquivos de até 20 MB">Criar formulário</a>
+    <!-- 1. Contrato e briefing (o mais importante), 2. Materiais, 3. Arquivos guardados -->
+    <div class="fc-docs" id="briefing"></div>
+
+    <article class="crm-card-box fc-bloco">
+      <header class="fc-bloco__cab">
+        <span class="fc-ico" data-ico="caixa"></span>
+        <div class="fc-bloco__tit"><h3>Materiais do cliente</h3><p class="fc-dica" id="mat-resumo"></p></div>
+        <div class="fc-bloco__acoes">
+          <a class="mini" id="drive-abrir" target="_blank" rel="noopener" hidden><span data-ico="abrir"></span>Abrir a pasta</a>
+          <button class="mini mini--ativo" type="button" id="pedir-materiais" title="Copia uma mensagem pronta com o que falta" hidden><span data-ico="copiar"></span>Pedir o que falta</button>
         </div>
-      </div>
-      <form class="fc-drive" id="drive-form">
-        <label><span>Pasta do Drive com os materiais</span><input type="url" name="drive" placeholder="Cole o link da pasta do Google Drive" maxlength="2000"></label>
-        <button class="mini mini--ativo" type="submit">Salvar link</button>
-        <a class="mini" id="drive-abrir" target="_blank" rel="noopener" hidden>Abrir a pasta</a>
-      </form>
-      <p class="fc-dica">Marque o que já chegou. Cada item também aceita o link do arquivo. "Pedir o que falta" copia uma mensagem para mandar no WhatsApp.</p>
+      </header>
       <ul class="fc-materiais" id="materiais"></ul>
-      <div class="fc-sugestoes" id="sugestoes"></div>
       <form class="fc-add" id="add-material">
-        <input type="text" name="nome" placeholder="Outro material. Ex.: fotos da equipe" maxlength="200" aria-label="Nome do material" required>
-        <input type="text" name="link" placeholder="Link (opcional)" maxlength="2000" aria-label="Link do material">
-        <button class="mini mini--ativo" type="submit">Adicionar</button>
+        <input type="text" name="nome" placeholder="Adicionar material. Ex.: fotos da equipe" maxlength="200" aria-label="Nome do material" required>
+        <input type="hidden" name="link" value="">
+        <button class="mini mini--ativo" type="submit"><span data-ico="mais"></span>Adicionar</button>
       </form>
-      <button class="mini" type="button" id="examinar-materiais" title="O Claude lê a conversa do WhatsApp, separa o que serve para o projeto e baixa tudo na pasta do cliente">Examinar e baixar materiais do WhatsApp</button>
+      <div class="fc-sugestoes" id="sugestoes"></div>
+      <details class="fc-mais">
+        <summary>Pasta do Drive e outras opções</summary>
+        <form class="fc-drive" id="drive-form">
+          <label><span>Pasta do Drive com os materiais</span><input type="url" name="drive" placeholder="Cole o link da pasta do Google Drive" maxlength="2000"></label>
+          <button class="mini mini--ativo" type="submit"><span data-ico="salvar"></span>Salvar link</button>
+        </form>
+        <div class="fc-mais__acoes">
+          <a class="mini" href="/admin/formularios/" target="_blank" rel="noopener" title="Formulário com envio de arquivos de até 20 MB"><span data-ico="formulario"></span>Criar formulário de envio</a>
+          <button class="mini" type="button" id="examinar-materiais" title="O Claude lê a conversa do WhatsApp, separa o que serve para o projeto e baixa tudo na pasta do cliente"><span data-ico="seta"></span>Baixar materiais do WhatsApp</button>
+        </div>
+      </details>
     </article>
-    <article class="crm-card-box pa-docs">
-      <div class="crm-box__topo">
-        <h3>Arquivos do cliente <span id="n-arquivos"></span></h3>
-        <label class="mini mini--ativo pa-subir">Guardar arquivos<input type="file" id="subir-docs" multiple hidden></label>
-      </div>
-      <p class="fc-dica">Contrato assinado, briefing, transcrições, tudo num lugar só (até 25 MB cada). Marque "Cliente vê" para o arquivo aparecer no painel dele.</p>
+
+    <article class="crm-card-box fc-bloco pa-docs">
+      <header class="fc-bloco__cab">
+        <span class="fc-ico" data-ico="contrato"></span>
+        <div class="fc-bloco__tit"><h3>Arquivos guardados <span id="n-arquivos"></span></h3><p class="fc-dica">Até 25 MB cada. Marque "Cliente vê" para aparecer no painel dele.</p></div>
+        <div class="fc-bloco__acoes"><label class="mini mini--ativo pa-subir"><span data-ico="enviar"></span>Guardar arquivos<input type="file" id="subir-docs" multiple hidden></label></div>
+      </header>
       <ul class="pa-docs__lista" id="docs"></ul>
     </article>
-    <div class="fc-docs" id="briefing"></div>
   </section>
 
   <!-- Histórico: notas e linha do tempo juntas -->
@@ -137,33 +145,29 @@
 <dialog id="jan" aria-labelledby="jan-titulo">
   <header class="modal__topo">
     <b id="jan-titulo">Editar dados</b>
-    <button class="mini mini--ativo" type="submit" form="form">Salvar</button>
+    <button class="mini mini--ativo" type="submit" form="form"><span data-ico="salvar"></span>Salvar</button>
     <button class="mini" type="button" data-fechar>Fechar</button>
   </header>
   <div class="modal__corpo">
-    <form id="form">
-      <div class="linha linha--2">
-        <label><span>Nome</span><input type="text" name="nome" required maxlength="160"></label>
-        <label><span>O que quer ou contratou</span><input type="text" name="servico" maxlength="300"></label>
-      </div>
+    <form id="form" class="ed">
+      <label class="ed__2"><span>Nome</span><input type="text" name="nome" required maxlength="160"></label>
+      <label class="ed__2"><span>O que quer ou contratou</span><input type="text" name="servico" maxlength="300" placeholder="Ex.: site com SEO"></label>
       <label><span>Contato</span><input type="text" name="contato" maxlength="300" placeholder="Nome, WhatsApp, e-mail"></label>
-      <fieldset class="fc-grupo-campos">
-        <legend>Lead</legend>
-        <div class="linha linha--2">
-          <label><span>Origem</span><select name="origemLead" id="f-origem"></select></label>
-          <label><span>Próximo follow-up</span><input type="date" name="proximoContato"><small>Quando falar de novo.</small></label>
-        </div>
-        <label><span>Por que não fechou</span><input type="text" name="motivoPerda" maxlength="500" placeholder="Só se o lead não fechou"></label>
-      </fieldset>
-      <label><span>Tipo de cliente</span><select name="tipo"><option value="">Não definido</option><option value="recorrente">Recorrente (contrato mensal)</option><option value="pontual">Pontual (projeto com fim)</option></select></label>
+      <label><span>Tipo de cliente</span><select name="tipo"><option value="">Não definido</option><option value="recorrente">Recorrente (mensal)</option><option value="pontual">Pontual (projeto com fim)</option></select></label>
+      <div class="ed__2 ed__lead" id="ed-lead" hidden>
+        <label><span>Origem do lead</span><select name="origemLead" id="f-origem"></select></label>
+        <label><span>Próximo follow-up</span><input type="date" name="proximoContato"></label>
+        <label class="ed__3"><span>Por que não fechou</span><input type="text" name="motivoPerda" maxlength="500" placeholder="Só se o lead não fechou"></label>
+      </div>
     </form>
-    <div class="fc-perigo">
-      <p><b>Apagar este cliente</b><small>Some do CRM com tarefas, notas e linha do tempo. Propostas, briefings e contratos do painel continuam.</small></p>
-      <button class="mini mini--perigo" type="button" id="apagar">Apagar</button>
-    </div>
+    <details class="fc-mais fc-perigo">
+      <summary>Apagar este cliente</summary>
+      <p><small>Some do CRM com tarefas, notas e linha do tempo. Propostas, briefings e contratos do painel continuam.</small></p>
+      <button class="mini mini--perigo" type="button" id="apagar"><span data-ico="apagar"></span>Apagar cliente</button>
+    </details>
   </div>
 </dialog>
 
-<script type="module" src="/admin/crm/cliente/cliente.js?v=20261210h"></script>
+<script type="module" src="/admin/crm/cliente/cliente.js?v=20261210s"></script>
 </body>
 </html>

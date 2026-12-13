@@ -1000,10 +1000,10 @@ const servidor = http.createServer(async (req, res) => {
       }
       const resp = rota.match(/^entrega\/([a-z0-9]{1,20})$/);
       if (resp && req.method === 'POST' && a.crm) {
-        const dado = await lerJson(req, res, 8192);
+        const dado = await lerJson(req, res, 200000);
         if (dado === undefined) return;
         try {
-          const { cliente, entrega } = await crm.responderEntrega(a.crm, resp[1], dado.estado, dado.comentario);
+          const { cliente, entrega } = await crm.responderEntrega(a.crm, resp[1], dado.estado, dado.comentario, [], dado.assinatura);
           push.avisar({ titulo: entrega.estado === 'aprovada' ? '✅ Entrega aprovada' : '✏️ Ajustes pedidos', texto: `${cliente.nome}: ${entrega.titulo}`.slice(0, 300), url: `/admin/crm/cliente/#${cliente.id}` }).catch(() => {});
           return json(res, { ok: true });
         } catch (e) { return json(res, { erro: e.message }, 400); }

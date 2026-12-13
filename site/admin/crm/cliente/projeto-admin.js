@@ -3,6 +3,7 @@
    A prévia usa o mesmo desenho do painel do cliente (/cliente/projeto.js).
    Também cuida dos arquivos guardados do cliente (aba Documentos). */
 
+import { ico } from '../../icones.js';
 import { MODELOS, distribuir, maisUteis, iso, somar, dataBr, resumoDoProjeto, linhaDoTempo, QUEM, ESCOLHAS, concluir } from '/cliente/projeto.js?v=20261203a';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -74,7 +75,7 @@ export function desenharProjeto() {
     <article class="crm-card-box">
       <div class="crm-box__topo"><h3>Acesso do cliente</h3><span class="fc-dica">${acesso ? `Criado em ${new Date(acesso.criadoEm).toLocaleDateString('pt-BR')}${acesso.ativo ? '' : ' · desligado'}` : 'Ainda sem acesso'}</span></div>
       <form class="pa-acesso" id="pa-acesso">
-        <label><span>E-mail</span><input type="email" name="email" value="${esc(acesso?.email || emailDo(c))}" required></label>
+        <label><span>E-mail</span><input type="text" inputmode="email" name="email" value="${esc(acesso?.email || emailDo(c))}" required></label>
         <label><span>${acesso ? 'Nova senha (vazio mantém)' : 'Senha'}</span><input type="text" name="senha" minlength="6" autocomplete="off" placeholder="Mínimo 6 caracteres"${acesso ? '' : ' required'}></label>
         ${acesso ? `<label class="crm-check"><input type="checkbox" name="ativo"${acesso.ativo ? ' checked' : ''}> Ativo</label>` : ''}
         <button class="mini mini--ativo" type="submit">${acesso ? 'Salvar acesso' : 'Criar acesso'}</button>
@@ -232,8 +233,8 @@ function desenharDocs() {
   $('#docs').innerHTML = docs.map((d) => `<li data-doc="${d.id}">
       <a href="/api/crm/${c.id}/documento/${d.id}" target="_blank" rel="noopener"><b>${esc(d.nome)}</b><small>${new Date(d.em).toLocaleDateString('pt-BR')} · ${tamanho(d.tamanho)}</small></a>
       <label class="crm-check"><input type="checkbox" data-visivel${d.visivel ? ' checked' : ''}> Cliente vê</label>
-      <button class="mini mini--perigo" type="button" data-apagar-doc>Apagar</button>
-    </li>`).join('') || '<li class="vazio">Nenhum arquivo guardado ainda.</li>';
+      <button class="fc-ibtn" type="button" data-apagar-doc title="Apagar arquivo" aria-label="Apagar ${esc(d.nome)}">${ico('apagar').outerHTML}</button>
+    </li>`).join('') || `<li class="vazio">${ico('caixa').outerHTML}<span>Nenhum arquivo guardado ainda.</span></li>`;
 }
 
 /* ---------- ações ---------- */
@@ -258,7 +259,7 @@ const TIPO_ENTREGA = { link: 'Site ou link', texto: 'Texto (copy)', arquivo: 'Ar
 const arquivoDoc = (c, id) => `/api/crm/${c.id}/documento/${encodeURIComponent(id)}`;
 function pontosPedido(c, e, h) {
   return `<ol class="pa-pontos">${(h.itens || []).map((i, k) => `<li>
-      <span class="pa-pontos__txt">${i.trecho ? `<q>${esc(i.trecho)}</q> ` : ''}${i.parte ? `<small>${esc(i.parte)}</small> ` : ''}${esc(i.texto)}</span>
+      <span class="pa-pontos__txt">${i.trecho ? `<q>${esc(i.trecho)}</q> ` : ''}${i.parte ? `<small>${esc(i.parte)}</small> ` : ''}${i.novo ? `<b>Trocar por:</b> ${esc(i.novo)}` : esc(i.texto)}</span>
       ${i.arquivo ? `<a class="mini" href="${arquivoDoc(c, i.arquivo)}" target="_blank" rel="noopener">Arquivo dela</a>` : ''}
       ${i.regiao && e.tipo === 'link' ? `<button class="mini" type="button" data-ver-marca="${esc(e.id)}|${esc(h.em)}|${k}">Onde circulou</button>` : ''}</li>`).join('') || `<li><span class="pa-pontos__txt">${esc(h.comentario)}</span></li>`}</ol>`;
 }
@@ -282,7 +283,7 @@ function verMarca(chave) {
     <p class="fc-dica">${item.parte ? 'Ela disse: ' + esc(item.parte) + '. ' : ''}Se ela rolou a página antes de circular, a marca fica mais acima ou abaixo do que aparece aqui.</p>
     <div class="pa-marca__quadro" style="width:${vw * fator}px;height:${vh * fator}px">
       <iframe src="${esc(e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>
-      <i style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></i>
+      ${item.traco?.length > 1 ? `<svg viewBox="0 0 1 1" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><polyline points="${item.traco.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#E5322D" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<i style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></i>`}
     </div>`;
   dlg.querySelector('[data-fechar-marca]').onclick = () => dlg.close();
   dlg.showModal();
@@ -295,22 +296,28 @@ function entregasHtml(c, p) {
   const docs = c.documentos || [];
   const lista = [...(p.entregas || [])].sort((a, b) => ORDEM_ENTREGA[a.estado] - ORDEM_ENTREGA[b.estado] || b.enviadaEm.localeCompare(a.enviadaEm)).map((e) => `<li data-estado="${e.estado}">
       <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span></div>
-      <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}</small>
+      <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Enviar para aprovação</h3></div>
     <form class="pa-envio" id="pa-entrega">
-      <select name="etapaId" required aria-label="Etapa da linha do tempo"><option value="">De qual etapa?</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select>
-      <select name="tipo" aria-label="O que você vai enviar">${opcoes(TIPO_ENTREGA, 'link')}</select>
-      <input data-so="link" type="url" name="url" maxlength="2000" placeholder="Cole o link do site" aria-label="Link">
-      <select data-so="arquivo" name="docId" hidden aria-label="Arquivo">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select>
-      <button class="mini mini--ativo" type="submit">Enviar para aprovação</button>
-      <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar</button>
-      <textarea data-so="texto" name="texto" rows="6" maxlength="8000" hidden placeholder="Cole a copy aqui" aria-label="Texto"></textarea>
+      <label class="pa-campo"><span>1. Qual etapa da linha do tempo?</span>
+        <select name="etapaId" required><option value="">Escolha a etapa</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select></label>
+      <fieldset class="pa-campo pa-tipos"><legend>2. O que você vai enviar?</legend>
+        <div class="pa-tipos__op">${Object.entries(TIPO_ENTREGA).map(([k, v]) => `<label><input type="radio" name="tipo" value="${k}"${k === 'link' ? ' checked' : ''}><span>${v}</span></label>`).join('')}</div>
+      </fieldset>
+      <label class="pa-campo" data-so="link"><span>3. Link do site</span><input type="url" name="url" maxlength="2000" placeholder="https://"></label>
+      <label class="pa-campo" data-so="arquivo" hidden><span>3. Arquivo</span>
+        <select name="docId">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select></label>
+      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui"></textarea></label>
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
+      <div class="pa-envio__rodape">
+        <button class="pa-enviar" type="submit">Enviar para aprovação</button>
+        <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar</button>
+        <p class="fc-dica">Ela vê no painel dela e aprova ou pede ajustes (3 rodadas). Aprovar finaliza a etapa.${p.visivel ? '' : ' <b>Este projeto está escondido dela: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
+      </div>
     </form>
-    <p class="fc-dica">Ela vê no painel dela e aprova ou pede ajustes (3 rodadas por entrega). Aprovar finaliza a etapa.${p.visivel ? '' : ' <b>Este projeto está escondido dela: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
     ${lista ? `<ul class="pa-aprovs">${lista}</ul>` : ''}
   </article>`;
 }
@@ -322,10 +329,10 @@ function modoEntrega(f, e) {
   // e: entrega a reenviar (tipo e etapa travados) ou null para uma nova.
   f.reenviar.value = e?.id || '';
   f.titulo.value = e?.titulo || '';
-  f.tipo.value = e?.tipo || 'link'; f.tipo.disabled = Boolean(e); f.etapaId.disabled = Boolean(e);
+  f.tipo.value = e?.tipo || 'link'; f.querySelector('.pa-tipos').disabled = Boolean(e); f.etapaId.disabled = Boolean(e);
   f.url.value = ''; f.texto.value = e?.tipo === 'texto' ? e.texto : '';
   mostrarCampo(f);
-  f.querySelector('[type=submit]').textContent = e ? `Reenviar versão ${(e.versao || 1) + 1}` : 'Enviar para aprovação';
+  f.querySelector('.pa-enviar').textContent = e ? `Reenviar versão ${(e.versao || 1) + 1}` : 'Enviar para aprovação';
   f.querySelector('[data-cancelar-reenvio]').hidden = !e;
 }
 

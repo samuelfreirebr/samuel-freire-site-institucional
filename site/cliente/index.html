@@ -16,8 +16,8 @@
 <link rel="stylesheet" href="/styles/base.css?v=20260911a">
 <link rel="stylesheet" href="./relatorio.css?v=20261124b">
 <link rel="stylesheet" href="./projeto.css?v=20261202d">
-<link rel="stylesheet" href="./cliente.css?v=20261210g">
-<script type="module" src="./cliente.js?v=20261210i"></script>
+<link rel="stylesheet" href="./cliente.css?v=20261212a">
+<script type="module" src="./cliente.js?v=20261212a"></script>
 </head>
 <body>
 
@@ -40,10 +40,11 @@
 <div class="cl-painel" id="painel" hidden>
   <!-- Menu lateral (mesmo desenho do painel do Samuel) -->
   <aside class="cl-lado" aria-label="Menu do painel">
+    <button class="cl-lado__fechar" type="button" id="fechar-menu" aria-label="Fechar o menu"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
     <div class="cl-lado__cab"><img src="/img/favicon.png" alt=""><span><b>Samuel <i>Freire</i></b><small><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7V5.5a3.5 3.5 0 0 1 7 0V7 M3.5 7h9v6.5h-9z"/></svg>Painel do cliente</small></span></div>
     <div class="cl-lado__ola">
       <p class="cl-trilha">Painel › <span id="trilha">Projeto</span></p>
-      <p class="cl-boas">Olá,<br><span id="ola-nome"></span> <span aria-hidden="true">👋</span></p>
+      <p class="cl-boas">Olá, <span id="ola-nome"></span> <span aria-hidden="true">👋</span></p>
     </div>
     <p class="cl-lado__titulo">Menu</p>
     <nav class="cl-lado__nav" id="menu"></nav>
@@ -67,6 +68,7 @@
       </a>
       <button class="cl-preta" type="button" id="topo-tour" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>Como funciona</button>
     </div>
+    <a class="cl-voltar-topo" id="voltar-topo" hidden></a>
   </header>
 
   <main class="cl-palco">

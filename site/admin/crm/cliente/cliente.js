@@ -2,12 +2,13 @@
    (ou #<id>&<aba> para abrir direto numa aba). Tudo salva na hora;
    os dados de cadastro, pelo "Editar dados". */
 
+import { ico } from '../../icones.js';
 import {
   $, $$, esc, avisar, salvarCliente, anotar, carregarCrm, normalizar, documentos, mesmoCliente, NOMES, LEADS,
   dataCurta, quando, prazoTexto, iniciais, selo, whatsapp, abertas, atrasadas, proximaTarefa,
   diasNaEtapa, situacaoLead, ordenarTarefas, linhaTarefa, tarefasClickup, ligarLista, abrirTarefa, ligarBusca, copiar, salvarTarefa,
 } from '../comum.js?v=20261113c';
-import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261210h';
+import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261211c';
 
 const [id, abaInicial] = decodeURIComponent(location.hash.slice(1)).split('&');
 let c = null, todos = [], etapas = [], origens = [], docs = { propostas: [], formularios: [] };
@@ -30,7 +31,7 @@ const nova = (extra = {}) => abrirTarefa({ cliente: c, clientes: todos, aoSalvar
 function desenharCabecalho() {
   document.title = `${c.nome} | CRM Samuel Freire`;
   $('#topo-nome').textContent = c.nome;
-  $('#avatar').textContent = iniciais(c.nome);
+  $('#avatar').innerHTML = '<img src="/img/painel-192.png" alt="">';
   $('#nome').innerHTML = esc(c.nome) + selo(c);
   const zap = whatsapp(c);
   $('#whats').hidden = !zap;
@@ -67,10 +68,10 @@ function desenharResumo() {
     ...c.materiais.filter((m) => m.estado === 'falta').map((m) => ({ txt: `Material: ${m.nome}`, apoio: 'Ainda não chegou' })),
     ...forms.filter((f) => !f.respondidoEm).map((f) => ({ txt: 'Briefing sem resposta', apoio: f.titulo || 'Formulário enviado' })),
   ];
-  if (!abertas(c).length && !doClickup().length && !LEADS.includes(c.etapa) && c.etapa !== 'encerrado') falta.push({ txt: 'Nenhuma tarefa aberta', apoio: 'Crie a próxima tarefa deste cliente' });
   $('#falta').innerHTML = falta.slice(0, 8).map((f) => `<li><span class="fc-falta${f.alerta ? ' atraso' : ''}">
       <span class="crm-lista__txt"><b>${esc(f.txt)}</b><small>${esc(f.apoio || '')}</small></span></span></li>`).join('')
-    || '<li class="vazio">Nada pendente. Tudo em dia.</li>';
+    ;
+  $('#falta').closest('article').hidden = !falta.length;
 }
 
 /* ---------- Tarefas ---------- */
@@ -108,12 +109,15 @@ function desenharMateriais() {
   if (document.activeElement !== campo) campo.value = c.drive || '';
   $('#drive-abrir').hidden = !c.drive;
   if (c.drive) $('#drive-abrir').href = c.drive;
+  const falta = c.materiais.filter((m) => m.estado === 'falta').length;
+  $('#mat-resumo').textContent = c.materiais.length ? (falta ? `${c.materiais.length - falta} de ${c.materiais.length} recebidos` : 'Tudo recebido') : 'Nada pedido ainda';
+  $('#pedir-materiais').hidden = !falta;
   $('#materiais').innerHTML = c.materiais.map((m, i) => `<li data-i="${i}" data-estado="${m.estado}">
       <label class="fc-mat__check"><input type="checkbox" data-campo="recebido"${m.estado === 'recebido' ? ' checked' : ''}> <span>${esc(m.nome)}</span></label>
-      <span class="fc-mat__estado">${m.estado === 'recebido' ? 'Recebido' : 'Falta'}</span>
-      <input type="text" data-campo="link" value="${esc(m.link)}" placeholder="Link do Drive ou do arquivo" aria-label="Link de ${esc(m.nome)}">
-      ${m.link ? `<a class="mini" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir</a>` : '<span></span>'}
-    </li>`).join('') || '<li class="vazio">Nenhum material na lista. Use as sugestões abaixo ou escreva um.</li>';
+      ${m.estado === 'recebido' ? '' : '<span class="fc-mat__estado">Falta</span>'}
+      <input type="text" data-campo="link" value="${esc(m.link)}" placeholder="Link do arquivo" aria-label="Link de ${esc(m.nome)}">
+      ${m.link ? `<a class="fc-ibtn" href="${esc(m.link)}" target="_blank" rel="noopener" title="Abrir" aria-label="Abrir ${esc(m.nome)}">${ico('abrir').outerHTML}</a>` : ''}
+    </li>`).join('');
   const tem = new Set(c.materiais.map((m) => m.nome.toLowerCase()));
   const faltam = SUGESTOES.filter((s) => !tem.has(s.toLowerCase()));
   $('#sugestoes').innerHTML = faltam.length ? '<span>Sugestões:</span>' + faltam.map((s) => `<button class="mini" type="button" data-sugestao="${esc(s)}">+ ${esc(s)}</button>`).join('') : '';
@@ -147,8 +151,11 @@ function desenharBriefing() {
     const k = contratos[p.id];
     const temContrato = Boolean(k?.texto);
     return `<article class="crm-card-box fc-prop">
-      <div class="crm-box__topo"><h3>${esc(p.cliente || p.titulo)}</h3>${p.fase ? `<span class="crm-etapa" data-etapa="${p.fase === 'aprovada' || p.fase === 'assinado' ? 'andamento' : 'proposta'}">${FASE[p.fase] || p.fase}</span>` : ''}</div>
-      <p class="fc-dica">${esc(p.titulo || '')}</p>
+      <header class="fc-bloco__cab">
+        <span class="fc-ico">${ico('proposta').outerHTML}</span>
+        <div class="fc-bloco__tit"><h3>Contrato e briefing</h3><p class="fc-dica">${esc(p.cliente || p.titulo || '')}${p.titulo && p.cliente ? ' · ' + esc(p.titulo) : ''}</p></div>
+        ${p.fase ? `<span class="crm-etapa" data-etapa="${p.fase === 'aprovada' || p.fase === 'assinado' ? 'andamento' : 'proposta'}">${FASE[p.fase] || p.fase}</span>` : ''}
+      </header>
       <ol class="fc-trilha">
         <li>${estado(p.publicada, 'Proposta no ar', 'Proposta em rascunho')}
           <span><a class="mini" href="/admin/propostas/#${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Editar</a>${p.publicada ? `<a class="mini" href="/propostas/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Ver</a>` : ''}</span></li>
@@ -161,13 +168,15 @@ function desenharBriefing() {
     </article>`;
   };
   const livres = docs.propostas.filter((p) => !props.includes(p));
-  $('#briefing').innerHTML = (props.map(cartao).join('') || '<p class="vazio">Nenhuma proposta ligada a este cliente.</p>') + `
-    <article class="crm-card-box fc-ligar">
-      <h3>Ligar uma proposta</h3>
-      <p class="fc-dica">A proposta traz junto o briefing e o contrato dela.</p>
-      <div class="fc-add"><select id="ligar-proposta" aria-label="Proposta para ligar"><option value="">Escolha a proposta</option>${livres.map((p) => `<option value="${esc(p.id)}">${esc(p.cliente || p.id)}: ${esc((p.titulo || '').replace(/\s+/g, ' ').slice(0, 50))}</option>`).join('')}</select>
-      <button class="mini mini--ativo" type="button" data-ligar-escolhida>Ligar</button></div>
-    </article>`;
+  const escolher = `<div class="fc-add"><select id="ligar-proposta" aria-label="Proposta para ligar"><option value="">${livres.length ? 'Escolha a proposta' : 'Nenhuma proposta disponível'}</option>${livres.map((p) => `<option value="${esc(p.id)}">${esc(p.cliente || p.id)}: ${esc((p.titulo || '').replace(/\s+/g, ' ').slice(0, 50))}</option>`).join('')}</select>
+      <button class="mini mini--ativo" type="button" data-ligar-escolhida><span class="mini__ico">${ico('elo').outerHTML}</span>Ligar</button></div>`;
+  $('#briefing').innerHTML = props.map(cartao).join('') + (props.length
+    ? `<details class="crm-card-box fc-ligar fc-mais"><summary>Ligar outra proposta</summary>${escolher}</details>`
+    : `<article class="crm-card-box fc-bloco fc-ligar">
+      <header class="fc-bloco__cab">
+        <span class="fc-ico">${ico('proposta').outerHTML}</span>
+        <div class="fc-bloco__tit"><h3>Contrato e briefing</h3><p class="fc-dica">Ligue a proposta deste cliente. O briefing e o contrato vêm junto.</p></div>
+      </header>${escolher}</article>`);
 }
 
 /* ---------- Notas e linha do tempo ---------- */
@@ -195,6 +204,7 @@ function irPara(aba) {
 }
 
 function ligar() {
+  $$('[data-ico]').forEach((e) => e.replaceChildren(ico(e.dataset.ico)));
   $$('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.aba)));
   $('#ficha').addEventListener('click', (e) => {
     const ir = e.target.closest('[data-ir]');
@@ -286,6 +296,7 @@ $('#editar').onclick = () => {
   if (!c) return;
   const f = $('#form').elements;
   for (const k of CAMPOS) f[k].value = c[k] ?? '';
+  $('#ed-lead').hidden = !LEADS.includes(c.etapa);
   $('#jan').showModal();
 };
 $('#jan [data-fechar]').onclick = () => $('#jan').close();
