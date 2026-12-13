@@ -837,3 +837,24 @@ body.cl-revisando .cl-voltar-topo:not([hidden]) { display: inline-flex; }
 .cl-pop__rodape .cl-ent__acoes { margin: 0; }
 .cl-pop__rodape .cl-btn { min-height: 40px; white-space: nowrap; }
 @media (max-width: 420px) { .cl-pop__rodape .cl-btn { padding: .5em .8em; } }
+
+/* Janela de navegador em volta do site embutido */
+.cl-nav { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--bg); box-shadow: 0 10px 30px -18px rgba(15,17,20,.35); }
+.cl-nav__barra { display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: #ECEDEF; border-bottom: 1px solid var(--line-2); }
+.cl-nav__bolas { display: inline-flex; gap: 6px; flex: none; }
+.cl-nav__bolas i { width: 11px; height: 11px; border-radius: 50%; background: #FF5F57; }
+.cl-nav__bolas i:nth-child(2) { background: #FEBC2E; }
+.cl-nav__bolas i:nth-child(3) { background: #28C840; }
+.cl-nav__url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; background: #fff; color: var(--ink-2); font-size: .8rem; line-height: 1.2; }
+.cl-nav__url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-nav__url .cl-ico { width: .8rem; height: .8rem; flex: none; color: var(--muted); }
+.cl-nav .cl-ent__tela { border: 0; border-radius: 0; }
+
+/* Moldura de papel (tipo ticket) em volta do texto da copy */
+.cl-folha { max-width: 72ch; margin-inline: auto; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 10px 30px -18px rgba(15,17,20,.35); overflow: hidden; }
+.cl-folha__topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: #F7F5F0; border-bottom: 2px dashed var(--line-2); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cl-folha__topo > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cl-folha__topo > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-folha__topo .cl-ico { width: .95rem; height: .95rem; flex: none; }
+.cl-folha .cl-copia__texto { max-width: none; border: 0; border-radius: 0; background: #fff; box-shadow: none; margin: 0; padding: clamp(18px, 5vw, 32px); }
+.cl-folha__topo > span:first-child { white-space: nowrap; flex: none; }

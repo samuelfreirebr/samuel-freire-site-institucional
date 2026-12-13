@@ -204,7 +204,7 @@ function irPara(aba) {
 }
 
 function ligar() {
-  $$('[data-ico]').forEach((e) => e.replaceChildren(ico(e.dataset.ico)));
+  $$('main [data-ico]').forEach((e) => e.replaceChildren(ico(e.dataset.ico)));
   $$('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.aba)));
   $('#ficha').addEventListener('click', (e) => {
     const ir = e.target.closest('[data-ir]');

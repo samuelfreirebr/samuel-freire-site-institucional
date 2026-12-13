@@ -85,10 +85,17 @@ const comprovantes = new Map();
 const CHECK = '<svg class="cl-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cl-check__anel" cx="26" cy="26" r="23"/><path class="cl-check__tick" d="M15 27l8 8 15-17"/></svg>';
 const ROTULO = { pendente: 'Esperando sua aprovação', aprovada: 'Etapa finalizada', ajustes: 'Ajustes em andamento' };
 
+/* O site embutido dentro de uma "janela de navegador": bolinhas e endereço, para ela entender que é o site. */
+function telaDoSite(e) {
+  let end = e.url; try { const u = new URL(e.url); end = u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch {}
+  return `<div class="cl-nav"><div class="cl-nav__barra"><span class="cl-nav__bolas"><i></i><i></i><i></i></span><span class="cl-nav__url">${ico('cadeado')}<span>${esc(end)}</span></span></div>
+  <div class="cl-ent__tela"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>`;
+}
+
 function corpoDaEntrega(e) {
   if (e.tipo === 'texto') return `<div class="cl-ent__papel">${esc(e.texto)}</div>`;
   if (e.tipo === 'arquivo') return `<a class="cl-ent__arquivo" href="/cliente/api/documento/${encodeURIComponent(e.docId)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">${ico('doc')}<span><b>${esc(e.docNome || 'Arquivo')}</b><small>Toque para abrir e conferir</small></span><em>Abrir</em></a>`;
-  return `<div class="cl-ent__tela"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar <button type="button" data-marca-cancelar>Cancelar</button></p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe></div>
+  return `${telaDoSite(e)}
     <p class="cl-ent__apoio"><a class="cl-btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ico('abrir')}Abrir em outra aba</a><span>Em outra aba é só para visualizar. Para enviar seus ajustes, use os botões aqui no painel.</span></p>`;
 }
 
@@ -174,7 +181,8 @@ const copiaHtml = (e) => {
   return `<article class="cl-cartao cl-entrega cl-copia" data-entrega="${esc(e.id)}" data-estado="pendente">
   ${cabRevisao(e, 'doc')}
   ${PASSOS_TEXTO}
-  <div class="cl-ent__papel cl-copia__texto" data-texto></div>
+  <div class="cl-folha"><div class="cl-folha__topo"><span>${ico('nota')}Copy</span><span>${esc(e.titulo)}</span></div>
+  <div class="cl-ent__papel cl-copia__texto" data-texto></div></div>
   ${rodapeRevisao(e, 'copy')}
 </article>`;
 };
@@ -188,7 +196,7 @@ const siteHtml = (e) => {
     <div class="cl-modo" role="group" aria-label="Modo"><button type="button" data-modo="navegar" aria-pressed="true">${ico('olho')}Navegar</button><button type="button" data-modo="circular" aria-pressed="false">${ico('editar')}Circular uma parte</button></div>
     <a class="cl-site__fora" href="${esc(e.url)}" target="_blank" rel="noopener">${ico('abrir')}Abrir em outra aba</a>
   </div>
-  <div class="cl-ent__tela"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div>
+  ${telaDoSite(e)}
   <p class="cl-site__aviso">${ico('cadeado')}<span>Aqui os botões de contato (ligar, WhatsApp, e-mail) ficam desativados, mas formulários por etapas funcionam. Para abrir o site inteiro, use <b>Abrir em outra aba</b>. Os ajustes são sempre enviados por esta tela.</span></p>
   ${rodapeRevisao(e, 'site')}
 </article>`;
@@ -215,7 +223,7 @@ const projetoHtml = (p, sozinho, i) => `<section class="cl-projeto" id="${i ? 'p
   </article>
 </section>`;
 
-const documentosHtml = (docs) => `<section class="cl-cartao cl-bloco" id="docs">
+const documentosHtml = (docs) => `<section class="cl-cartao" id="docs">
   ${cab('doc', `Documentos <span>(${docs.length})</span>`)}
   <ul class="cl-docs">${docs.map((x) => `<li><a href="/cliente/api/documento/${encodeURIComponent(x.id)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}" target="_blank" rel="noopener">
     ${ico('doc')}<span><b>${esc(x.nome)}</b><small>${new Date(x.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })} · ${tamanho(x.tamanho)}</small></span><em>Abrir</em></a></li>`).join('')}</ul>

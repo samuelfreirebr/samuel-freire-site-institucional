@@ -205,7 +205,7 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-marca__quadro i { position: absolute; border: 3px solid var(--brand); border-radius: 50%; background: rgba(255, 91, 31, .12); }
 
 /* Aprovações, versão enxuta: um formulário de uma linha e uma lista que mostra o que precisa de você */
-.pa-envio { display: grid; gap: var(--sp-md); max-width: 44rem; }
+.pa-envio { display: grid; gap: var(--sp-md); }
 .pa-campo { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .pa-campo > span, .pa-tipos > legend { padding: 0; font-size: var(--t-eyebrow); font-weight: var(--w-semi); color: var(--ink-2); }
 .pa-campo select, .pa-campo input[type=url], .pa-campo textarea { width: 100%; box-sizing: border-box; }
