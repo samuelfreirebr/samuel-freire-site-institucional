@@ -299,8 +299,8 @@ function entregasHtml(c, p) {
       <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
-    <div class="crm-box__topo"><h3>Enviar para aprovação</h3></div>
-    <form class="pa-envio" id="pa-entrega">
+    <div class="crm-box__topo"><h3>Aprovações</h3><button class="mini mini--ativo" type="button" data-abrir-envio${envioAberto ? ' hidden' : ''}>${ico('enviar').outerHTML}Enviar para aprovação</button></div>
+    <form class="pa-envio" id="pa-entrega"${envioAberto ? '' : ' hidden'}>
       <label class="pa-campo"><span>1. Qual etapa da linha do tempo?</span>
         <select name="etapaId" required><option value="">Escolha a etapa</option>${p.etapas.filter((x) => x.quem !== 'marco').map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('')}</select></label>
       <fieldset class="pa-campo pa-tipos"><legend>2. O que você vai enviar?</legend>
@@ -314,7 +314,8 @@ function entregasHtml(c, p) {
       <input type="hidden" name="reenviar" value="">
       <div class="pa-envio__rodape">
         <button class="pa-enviar" type="submit">Enviar para aprovação</button>
-        <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar</button>
+        <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar reenvio</button>
+        <button class="mini" type="button" data-fechar-envio>Fechar</button>
         <p class="fc-dica">Ela vê no painel dela e aprova ou pede ajustes (3 rodadas). Aprovar finaliza a etapa.${p.visivel ? '' : ' <b>Este projeto está escondido dela: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
       </div>
     </form>
@@ -324,6 +325,13 @@ function entregasHtml(c, p) {
 
 function mostrarCampo(f) {
   f.querySelectorAll('[data-so]').forEach((x) => { x.hidden = x.dataset.so !== f.tipo.value; });
+}
+let envioAberto = false;
+function abrirEnvio(f, abrir) {
+  envioAberto = abrir;
+  f.hidden = !abrir;
+  f.closest('article').querySelector('[data-abrir-envio]').hidden = abrir;
+  if (abrir) f.etapaId.focus();
 }
 function modoEntrega(f, e) {
   // e: entrega a reenviar (tipo e etapa travados) ou null para uma nova.
@@ -344,12 +352,15 @@ function ligarEntregas(raiz) {
   });
   raiz.addEventListener('click', (e) => {
     const f = $('#pa-entrega');
+    if (e.target.closest('[data-abrir-envio]')) { modoEntrega(f, null); return abrirEnvio(f, true); }
+    if (e.target.closest('[data-fechar-envio]')) { modoEntrega(f, null); return abrirEnvio(f, false); }
     if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
     const vm = e.target.closest('[data-ver-marca]');
     if (vm) return verMarca(vm.dataset.verMarca);
     const b = e.target.closest('[data-reenviar]');
     if (!b) return;
     modoEntrega(f, atual().entregas.find((x) => x.id === b.dataset.reenviar));
+    abrirEnvio(f, true);
     f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     (f.tipo.value === 'texto' ? f.texto : f.url).focus();
   });
@@ -362,6 +373,7 @@ function ligarEntregas(raiz) {
       const r = await fetch(`/api/crm/${c.id}/entregas${reenvio ? '/' + reenvio + '/reenviar' : ''}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'Não deu para enviar.');
+      envioAberto = false;
       ctx.guardar(j.cliente);
       ctx.avisar(p.visivel ? 'Enviada. O cliente já vê no painel dele.' : 'Enviada, mas o projeto está escondido do cliente. Libere para ele ver.');
     } catch (err) { erro(err); }
