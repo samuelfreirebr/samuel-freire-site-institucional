@@ -864,3 +864,4 @@ a.cl-entrega--resumo:not([data-estado="pendente"]) { box-shadow: none; }
 a.cl-entrega--resumo[data-estado="aprovada"] { box-shadow: inset 0 0 0 2px var(--cl-ok); }
 a.cl-entrega--resumo:not([data-estado="pendente"]):hover { box-shadow: none; transform: none; }
 a.cl-entrega--resumo[data-estado="aprovada"]:hover { box-shadow: inset 0 0 0 2px var(--cl-ok); }
+.cl-entregas { gap: 10px; } .cl-entregas__intro { margin-bottom: 4px; } a.cl-entrega--resumo { margin: 0; }
