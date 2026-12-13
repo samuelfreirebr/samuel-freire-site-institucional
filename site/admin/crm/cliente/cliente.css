@@ -441,3 +441,11 @@ body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selec
 .crm-card-box:has(> .crm-box__topo > [data-abrir-envio]) { padding-block: 10px; }
 .crm-card-box:has(> .crm-box__topo > [data-abrir-envio]) > .crm-box__topo { margin: 0; padding: 0; min-height: 0; align-items: center; }
 .crm-card-box:has(> .crm-box__topo > [data-abrir-envio]) > .pa-aprovs:empty { display: none; }
+.pa-envio__rodape { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pa-envio__rodape .mini { flex: none; width: auto; }
+.pa-envio__rodape .fc-dica { flex: 1 0 100%; grid-column: auto; margin: 0; }
+.crm-box__topo + .fc-dica { margin-top: -6px; }
+.crm-box__topo:has(+ .fc-dica) { margin-bottom: 0; }
+.crm-box__topo + .fc-dica { margin-top: 0; margin-bottom: var(--sp-sm); }
+.crm-card-box:has(> .crm-box__topo + .fc-dica) { row-gap: var(--sp-sm); }
+.crm-card-box > .crm-box__topo + .fc-dica { margin-bottom: 0; }

@@ -442,3 +442,10 @@ body.com-casca .topo .crm-buscar { margin-left: 0; margin-right: auto; }
 .casca__x { display: none; place-items: center; flex: none; margin-left: auto; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--nv-claro); color: var(--ink); }
 .casca__x:hover { background: #E4E6EA; }
 @media (max-width: 900px) { .casca__x { display: grid; } }
+
+/* Menu recolhido: ao passar o mouse ele abre empurrando a página, em vez de cobrir */
+@media (min-width: 901px) {
+  body.com-casca { transition: padding-left .35s var(--ease-out); }
+  body.casca-recolhida:has(.casca:is(:hover, :has(:focus-visible))) { --casca-largura: 292px; }
+  body.casca-recolhida .casca:is(:hover, :has(:focus-visible)) { box-shadow: none; }
+}
