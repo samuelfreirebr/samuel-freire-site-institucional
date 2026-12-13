@@ -858,3 +858,9 @@ body.cl-revisando .cl-voltar-topo:not([hidden]) { display: inline-flex; }
 .cl-folha__topo .cl-ico { width: .95rem; height: .95rem; flex: none; }
 .cl-folha .cl-copia__texto { max-width: none; border: 0; border-radius: 0; background: #fff; box-shadow: none; margin: 0; padding: clamp(18px, 5vw, 32px); }
 .cl-folha__topo > span:first-child { white-space: nowrap; flex: none; }
+
+/* Sombra só nas entregas que esperam aprovação */
+a.cl-entrega--resumo:not([data-estado="pendente"]) { box-shadow: none; }
+a.cl-entrega--resumo[data-estado="aprovada"] { box-shadow: inset 0 0 0 2px var(--cl-ok); }
+a.cl-entrega--resumo:not([data-estado="pendente"]):hover { box-shadow: none; transform: none; }
+a.cl-entrega--resumo[data-estado="aprovada"]:hover { box-shadow: inset 0 0 0 2px var(--cl-ok); }
