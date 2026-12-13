@@ -17,7 +17,7 @@
 <script type="module" src="/admin/casca.js?v=20261207a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
 <link rel="stylesheet" href="/cliente/projeto.css?v=20261213b">
-<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261213n">
+<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261213o">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="stylesheet" href="/admin/visual.css?v=20261213a">
@@ -47,19 +47,19 @@
   </header>
 
     <div class="fc-barra">
-      <label class="fc-etapa"><span>Etapa</span><select id="etapa"></select></label>
-      <div class="fc-acoes">
-        <a class="fc-acao fc-acao--whats" id="whats" target="_blank" rel="noopener" title="Chamar no WhatsApp" aria-label="Chamar no WhatsApp" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.34A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15.04l-.3-.18-3.02.8.8-2.95-.2-.31A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.6c-.2 0-.5.07-.75.35-.26.28-.98.96-.98 2.34s1 2.7 1.15 2.9c.14.18 1.95 3.1 4.8 4.22 2.37.93 2.85.75 3.36.7.5-.05 1.65-.67 1.88-1.32.23-.65.23-1.2.16-1.32-.07-.12-.26-.2-.54-.33-.28-.14-1.65-.82-1.9-.9-.26-.1-.45-.14-.63.14-.19.28-.72.9-.88 1.1-.16.18-.33.2-.6.07-.28-.14-1.18-.44-2.25-1.4-.83-.74-1.4-1.65-1.55-1.93-.16-.28-.02-.43.12-.57.12-.13.28-.33.42-.5.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.5-.07-.14-.63-1.52-.86-2.08-.23-.54-.46-.47-.63-.48h-.54z"/></svg></a>
-        <a class="fc-acao" id="ver-cliente" target="_blank" rel="noopener" title="Abre o painel deste cliente do jeito que ele vê"><span data-ico="olho"></span>Painel do cliente</a>
-        <button class="fc-acao" type="button" id="editar"><span data-ico="editar"></span>Editar dados</button>
-      </div>
-    </div>
-
-  <nav class="grupo fc-abas" aria-label="Partes da ficha">
+      <nav class="grupo fc-abas" aria-label="Partes da ficha">
     <button type="button" data-aba="projeto" aria-selected="true"><i data-ico="bandeira"></i>Projeto <span id="n-tarefas"></span></button>
     <button type="button" data-aba="arquivos" aria-selected="false"><i data-ico="caixa"></i>Arquivos <span id="n-materiais"></span></button>
     <button type="button" data-aba="historico" aria-selected="false"><i data-ico="pulso"></i>Histórico</button>
   </nav>
+      <label class="fc-etapa"><span>Etapa</span><select id="etapa"></select></label>
+      <div class="fc-acoes">
+        <a class="fc-acao fc-acao--whats" id="whats" target="_blank" rel="noopener" title="Chamar no WhatsApp" aria-label="Chamar no WhatsApp" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+        <a class="fc-acao" id="ver-cliente" target="_blank" rel="noopener" title="Abre o painel deste cliente do jeito que ele vê"><span data-ico="olho"></span><span class="fc-t">Painel do cliente</span></a>
+        <button class="fc-acao" type="button" id="editar"><span data-ico="editar"></span><span class="fc-t">Editar dados</span></button>
+      </div>
+    </div>
+
 
   <!-- Projeto: tarefas, o que falta e as etapas que o cliente acompanha em /cliente -->
   <section data-painel="projeto">
@@ -172,6 +172,6 @@
   </div>
 </dialog>
 
-<script type="module" src="/admin/crm/cliente/cliente.js?v=20261213d"></script>
+<script type="module" src="/admin/crm/cliente/cliente.js?v=20261213e"></script>
 </body>
 </html>

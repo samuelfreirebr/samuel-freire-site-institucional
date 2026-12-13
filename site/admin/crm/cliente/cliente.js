@@ -67,9 +67,6 @@ function desenharCabecalho() {
   const dias = diasNaEtapa(c);
   const parte = (txt, icone, alerta = false, classe = '') => `<span class="fc-chip${alerta ? ' fc-chip--alerta' : ''}${classe ? ' ' + classe : ''}">${ico(icone).outerHTML}${txt}</span>`;
   $('#meta').innerHTML = [
-    parte(`<b>${esc(etapas.find((e) => e.id === c.etapa)?.nome || '')}</b> há ${dias} dia${dias === 1 ? '' : 's'}`, 'situacao', false, 'fc-chip--etapa'),
-    lead ? parte(c.proximoContato ? `Follow-up ${esc(prazoTexto(c.proximoContato))}` : 'Sem follow-up marcado', 'calendario', Boolean(s?.alerta))
-      : parte(prox ? `Próxima: ${esc(prox.titulo)}${prox.prazo ? ' (' + esc(prazoTexto(prox.prazo)) + ')' : ''}` : 'Sem tarefa aberta', 'tarefas'),
     atraso ? parte(`${atraso} atrasada${atraso > 1 ? 's' : ''}`, 'bandeira', true) : '',
     !lead && faltam ? parte(`${faltam} material${faltam > 1 ? 'is' : ''} faltando`, 'caixa', true) : '',
   ].filter(Boolean).join('');
