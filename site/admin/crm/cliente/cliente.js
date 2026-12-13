@@ -28,10 +28,31 @@ const nova = (extra = {}) => abrirTarefa({ cliente: c, clientes: todos, aoSalvar
 
 /* ---------- cabeçalho ---------- */
 
+/* Foto ou logo do cliente: reduz no navegador (círculo de 256 px) e guarda na ficha. */
+function ligarFoto() {
+  const campo = $('#foto-arq');
+  $('#trocar-foto').addEventListener('click', () => campo.click());
+  campo.addEventListener('change', async () => {
+    const f = campo.files[0]; campo.value = '';
+    if (!f) return;
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+      const k = document.createElement('canvas'); k.width = k.height = 256;
+      const x = k.getContext('2d'), lado = Math.min(img.width, img.height);
+      x.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 256, 256);
+      let foto = k.toDataURL('image/png');
+      if (foto.length > 110000) foto = k.toDataURL('image/webp', .85);
+      if (foto.length > 110000) return avisar('A imagem ficou pesada. Use uma mais simples.', 'erro');
+      await salvar({ foto });
+      avisar('Foto atualizada.');
+    } catch { avisar('Não consegui ler essa imagem.', 'erro'); }
+  });
+}
+
 function desenharCabecalho() {
   document.title = `${c.nome} | CRM Samuel Freire`;
   $('#topo-nome').textContent = c.nome;
-  $('#avatar').innerHTML = '<img src="/img/painel-192.png" alt="">';
+  $('#avatar').innerHTML = c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc(iniciais(c.nome));
   $('#nome').innerHTML = esc(c.nome) + selo(c);
   const zap = whatsapp(c);
   $('#whats').hidden = !zap;
@@ -44,13 +65,13 @@ function desenharCabecalho() {
   const lead = LEADS.includes(c.etapa), s = situacaoLead(c), prox = proximaTarefa(c);
   const faltam = c.materiais.filter((m) => m.estado === 'falta').length, atraso = atrasadas(c).length;
   const dias = diasNaEtapa(c);
-  const parte = (txt, alerta = false) => `<span${alerta ? ' class="alerta"' : ''}>${txt}</span>`;
+  const parte = (txt, icone, alerta = false, classe = '') => `<span class="fc-chip${alerta ? ' fc-chip--alerta' : ''}${classe ? ' ' + classe : ''}">${ico(icone).outerHTML}${txt}</span>`;
   $('#meta').innerHTML = [
-    parte(`<b>${esc(etapas.find((e) => e.id === c.etapa)?.nome || '')}</b> há ${dias} dia${dias === 1 ? '' : 's'}`),
-    lead ? parte(c.proximoContato ? `Follow-up ${esc(prazoTexto(c.proximoContato))}` : 'Sem follow-up marcado', Boolean(s?.alerta))
-      : parte(prox ? `Próxima: ${esc(prox.titulo)}${prox.prazo ? ' (' + esc(prazoTexto(prox.prazo)) + ')' : ''}` : 'Sem tarefa aberta'),
-    atraso ? parte(`${atraso} atrasada${atraso > 1 ? 's' : ''}`, true) : '',
-    !lead && faltam ? parte(`${faltam} material${faltam > 1 ? 'is' : ''} faltando`, true) : '',
+    parte(`<b>${esc(etapas.find((e) => e.id === c.etapa)?.nome || '')}</b> há ${dias} dia${dias === 1 ? '' : 's'}`, 'situacao', false, 'fc-chip--etapa'),
+    lead ? parte(c.proximoContato ? `Follow-up ${esc(prazoTexto(c.proximoContato))}` : 'Sem follow-up marcado', 'calendario', Boolean(s?.alerta))
+      : parte(prox ? `Próxima: ${esc(prox.titulo)}${prox.prazo ? ' (' + esc(prazoTexto(prox.prazo)) + ')' : ''}` : 'Sem tarefa aberta', 'tarefas'),
+    atraso ? parte(`${atraso} atrasada${atraso > 1 ? 's' : ''}`, 'bandeira', true) : '',
+    !lead && faltam ? parte(`${faltam} material${faltam > 1 ? 'is' : ''} faltando`, 'caixa', true) : '',
   ].filter(Boolean).join('');
 
   const contar = (sel, n) => { $(sel).textContent = n || ''; };
@@ -204,6 +225,7 @@ function irPara(aba) {
 }
 
 function ligar() {
+  ligarFoto();
   $$('main [data-ico]').forEach((e) => e.replaceChildren(ico(e.dataset.ico)));
   $$('[data-aba]').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.aba)));
   $('#ficha').addEventListener('click', (e) => {
@@ -292,13 +314,14 @@ function ligar() {
   });
 }
 
-$('#editar').onclick = () => {
+const editarClique = () => {
   if (!c) return;
   const f = $('#form').elements;
   for (const k of CAMPOS) f[k].value = c[k] ?? '';
   $('#ed-lead').hidden = !LEADS.includes(c.etapa);
   $('#jan').showModal();
 };
+document.addEventListener('click', (e) => { if (e.target.closest('#editar')) editarClique(); });
 $('#jan [data-fechar]').onclick = () => $('#jan').close();
 $('#apagar').onclick = async () => {
   if (!c || !confirm(`Apagar ${c.nome} do CRM? Não dá para desfazer.`)) return;
@@ -320,7 +343,6 @@ async function carregar() {
   const achado = todos.find((x) => x.id === id);
   if (!achado) {
     $('#ficha').innerHTML = '<p class="vazio">Cliente não encontrado. <a href="/admin/crm/#clientes">Voltar para a lista</a>.</p>';
-    $('#editar').hidden = true;
     return;
   }
   const primeira = !c;

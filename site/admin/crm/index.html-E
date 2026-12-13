@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM | Painel Samuel Freire</title>
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/img/painel-180.png">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles/tokens.css?v=20260909h">
+<link rel="stylesheet" href="/styles/base.css?v=20260911a">
+<link rel="stylesheet" href="/admin/painel.css?v=20261029i">
+<link rel="stylesheet" href="/admin/casca.css?v=20261202a">
+<script type="module" src="/admin/casca.js?v=20261207a"></script>
+<link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
+<link rel="stylesheet" href="/admin/crm/leads.css?v=20261113a">
+<link rel="modulepreload" href="/admin/icones.js">
+<link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
+<link rel="modulepreload" href="/admin/crm/graficos.js?v=20261113c">
+<link rel="stylesheet" href="/admin/visual.css?v=20261213a">
+<link rel="stylesheet" href="/admin/sistema.css?v=20261207c">
+</head>
+<body>
+
+<header class="topo">
+  <h1><a href="/admin/">Painel</a> <i>Samuel Freire</i><span class="sec">CRM</span></h1>
+  <nav class="grupo crm-abas" aria-label="Telas do CRM">
+    <button type="button" data-aba="geral" aria-selected="true">Visão geral</button>
+    <button type="button" data-aba="tarefas" aria-selected="false">Tarefas</button>
+    <button type="button" data-aba="calendario" aria-selected="false">Calendário</button>
+    <button type="button" data-aba="leads" aria-selected="false">Leads</button>
+    <button type="button" data-aba="clientes" aria-selected="false">Clientes</button>
+  </nav>
+  <button class="mini crm-buscar" type="button" id="buscar" title="Busca rápida (Ctrl+K ou /)">Buscar <kbd>Ctrl K</kbd></button>
+  <button class="mini mini--ativo" type="button" id="nova-tarefa">Nova tarefa</button>
+  <button class="mini" type="button" id="novo">Novo cliente ou lead</button>
+</header>
+
+<p class="aviso" id="aviso" role="status"></p>
+
+<main class="crm-pagina">
+
+  <!-- ===================== Visão geral ===================== -->
+  <section id="aba-geral" class="crm-aba" aria-labelledby="t-geral">
+    <h2 class="sr" id="t-geral">Visão geral</h2>
+    <div id="boas"></div>
+
+    <div class="crm-kpis" id="kpis"><p class="vazio">Carregando…</p></div>
+
+    <div class="crm-grade crm-grade--2">
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Visitas do site</h3><span class="crm-box__dica">Pessoas por dia, sem contar você logado</span></header>
+        <div class="nv-numeros" id="nv-visitas"></div>
+        <div id="nv-barras"></div>
+      </article>
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Propostas e formulários</h3><span class="crm-box__dica">Últimos 30 dias</span></header>
+        <div class="nv-numeros" id="nv-clientes"></div>
+        <ul class="crm-lista" id="nv-eventos"></ul>
+      </article>
+    </div>
+
+    <div class="crm-grade crm-grade--2">
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Ritmo</h3><span class="crm-box__dica">Tarefas concluídas nos últimos 14 dias</span></header>
+        <div id="ritmo"></div>
+      </article>
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Abertas por prioridade</h3><a class="crm-box__link" href="#tarefas">Tarefas</a></header>
+        <div id="rosca"></div>
+      </article>
+    </div>
+
+    <article class="crm-card-box">
+      <header class="crm-box__topo"><h3>Próximos 14 dias</h3><a class="crm-box__link" href="#calendario">Calendário</a></header>
+      <div id="faixa"></div>
+      <p class="g-faixa-legenda"><span><i></i>Tarefa</span><span><i class="forte"></i>Entrega ou urgente</span><span><i class="lead"></i>Follow-up de lead</span></p>
+    </article>
+
+    <div class="crm-grade crm-grade--2">
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Para hoje e atrasadas</h3><a class="crm-box__link" href="#tarefas">Central de tarefas</a></header>
+        <ul class="tf-lista" id="hoje-lista"></ul>
+      </article>
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Funil</h3><span class="crm-box__dica">Clientes e leads por etapa</span></header>
+        <ul class="crm-barras" id="barras"></ul>
+      </article>
+    </div>
+
+    <div class="crm-grade crm-grade--3">
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Próximas entregas</h3><span class="crm-box__dica" id="dica-entregas"></span></header>
+        <ul class="crm-lista" id="entregas"></ul>
+      </article>
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Leads para falar</h3><a class="crm-box__link" href="#leads">Leads</a></header>
+        <ul class="crm-lista" id="leads-atencao"></ul>
+      </article>
+      <article class="crm-card-box">
+        <header class="crm-box__topo"><h3>Clientes ativos</h3><span class="crm-box__dica">Próxima tarefa de cada um</span></header>
+        <ul class="crm-lista" id="ativos"></ul>
+      </article>
+    </div>
+
+    <article class="crm-card-box">
+      <header class="crm-box__topo"><h3>Últimas mudanças</h3></header>
+      <ul class="crm-lista crm-lista--2col" id="mudancas"></ul>
+    </article>
+  </section>
+
+  <!-- ===================== Tarefas ===================== -->
+  <section id="aba-tarefas" class="crm-aba" aria-labelledby="t-tarefas" hidden>
+    <div class="crm-cab">
+      <div>
+        <h2 class="crm-titulo" id="t-tarefas">Tarefas</h2>
+        <p class="crm-sub">Tudo o que precisa ser feito, de todos os clientes e da empresa. Clique numa tarefa para ver e editar; tudo salva sozinho.</p>
+      </div>
+      <div class="grupo" role="group" aria-label="Formato">
+        <button type="button" data-formato="tarefas:lista" aria-selected="true">Lista</button>
+        <button type="button" data-formato="tarefas:quadro" aria-selected="false">Quadro</button>
+      </div>
+    </div>
+
+    <div class="tf-dias" id="tf-dia" role="group" aria-label="Meu dia: clique para filtrar"></div>
+
+    <div class="tf-barra">
+      <input type="search" id="tf-busca" class="crm-busca" placeholder="Buscar tarefa, cliente ou etiqueta" aria-label="Buscar tarefa">
+      <label class="crm-campo"><span>Responsável</span><select id="filtro-resp"></select></label>
+      <label class="crm-campo"><span>Cliente</span><select id="filtro-cliente"><option value="">Todos</option></select></label>
+      <label class="crm-campo"><span>Etiqueta</span><select id="filtro-etq"><option value="">Todas</option></select></label>
+      <label class="crm-campo"><span>Agrupar por</span>
+        <select id="agrupar">
+          <option value="prazo">Prazo</option>
+          <option value="estado">Situação</option>
+          <option value="responsavel">Responsável</option>
+          <option value="cliente">Cliente</option>
+          <option value="prioridade">Prioridade</option>
+        </select>
+      </label>
+      <label class="crm-check"><input type="checkbox" id="mostrar-feitas"> Mostrar feitas</label>
+    </div>
+
+    <div id="grupos"></div>
+    <div class="crm-quadro" id="tf-quadro" hidden></div>
+  </section>
+
+  <!-- ===================== Calendário ===================== -->
+  <section id="aba-calendario" class="crm-aba" aria-labelledby="t-cal" hidden>
+    <div class="crm-cab">
+      <div>
+        <h2 class="crm-titulo" id="t-cal">Calendário</h2>
+        <p class="crm-sub">Prazos de tarefas e entregas e follow-ups de leads.</p>
+      </div>
+      <div class="crm-cab__acoes">
+        <button class="mini" type="button" id="mes-ant" aria-label="Mês anterior">←</button>
+        <b class="crm-mes" id="mes-nome"></b>
+        <button class="mini" type="button" id="mes-prox" aria-label="Próximo mês">→</button>
+        <button class="mini" type="button" id="mes-hoje">Hoje</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <p class="crm-legenda"><span class="cal-ev cal-ev--entrega">Entrega</span><span class="cal-ev">Tarefa</span><span class="cal-ev cal-ev--lead">Follow-up</span>Clique num dia vazio para criar uma tarefa nele.</p>
+  </section>
+
+  <!-- ===================== Leads ===================== -->
+  <section id="aba-leads" class="crm-aba" aria-labelledby="t-leads" hidden>
+    <div class="crm-cab">
+      <div>
+        <h2 class="crm-titulo" id="t-leads">Leads</h2>
+        <p class="crm-sub" id="leads-sub">Quem ainda não fechou: quando falar de novo e quem está parado.</p>
+      </div>
+      <div class="crm-cab__acoes">
+        <button class="mini mini--ativo" type="button" id="atualizar-conversa">Atualizar pela conversa</button>
+        <div class="grupo" role="group" aria-label="Formato">
+          <button type="button" data-formato="leads:tabela" aria-selected="true">Tabela</button>
+          <button type="button" data-formato="leads:funil" aria-selected="false">Funil</button>
+        </div>
+      </div>
+    </div>
+    <div class="crm-card-box lh">
+      <header class="crm-box__topo"><h3>Falar hoje</h3><span class="crm-box__dica" id="hoje-total"></span></header>
+      <ul class="crm-lista lh-lista" id="hoje-leads"></ul>
+    </div>
+    <div class="crm-pilulas crm-pilulas--filtro" id="leads-filtros" role="group" aria-label="Filtrar leads"></div>
+    <div class="crm-quadro" id="leads-funil" hidden></div>
+    <div class="crm-card-box crm-tabela-caixa" id="leads-tabela">
+      <table class="crm-tabela">
+        <thead><tr><th>Lead</th><th>Etapa</th><th>Origem</th><th>Follow-up</th><th>Na etapa</th><th>Último movimento</th><th><span class="sr">Ações</span></th></tr></thead>
+        <tbody id="leads-linhas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== Clientes ===================== -->
+  <section id="aba-clientes" class="crm-aba" aria-labelledby="t-clientes" hidden>
+    <div class="crm-cab">
+      <div>
+        <h2 class="crm-titulo" id="t-clientes">Clientes</h2>
+        <p class="crm-sub">Só quem já fechou: contrato assinado ou pago. Quem ainda não fechou fica em Leads. O nome abre a ficha em outra aba.</p>
+      </div>
+      <div class="crm-cab__acoes">
+        <input class="crm-busca" type="search" id="busca" placeholder="Buscar cliente" autocomplete="off" aria-label="Filtrar clientes por nome">
+        <div class="grupo" role="group" aria-label="Formato">
+          <button type="button" data-vista="tabela" aria-selected="true">Tabela</button>
+          <button type="button" data-vista="funil" aria-selected="false">Funil</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="crm-kpis crm-kpis--4" id="cli-numeros"></div>
+
+    <div class="crm-pilulas crm-pilulas--filtro" id="filtros" role="group" aria-label="Filtrar por etapa"></div>
+
+    <div class="crm-card-box crm-tabela-caixa" id="vista-tabela">
+      <header class="crm-tabela-topo"><h3>Todos os clientes</h3><span class="crm-box__dica">Mude a etapa direto na linha. Clique na linha para a prévia.</span></header>
+      <div class="crm-tabela-rola">
+        <table class="crm-tabela">
+          <thead><tr><th>Cliente</th><th>Etapa</th><th>Próxima tarefa</th><th>Tarefas</th><th>Último movimento</th><th><span class="sr">Abrir</span></th></tr></thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+      <footer class="crm-tabela-pe" id="paginacao"></footer>
+    </div>
+
+    <div class="crm-quadro" id="funil" hidden></div>
+  </section>
+
+</main>
+
+<!-- Prévia lateral do cliente -->
+<dialog id="previa" class="lateral" aria-labelledby="pv-nome">
+  <header class="modal__topo"><b id="pv-nome">Cliente</b>
+    <a class="mini mini--ativo" id="pv-abrir" target="_blank" rel="noopener">Abrir ficha</a>
+    <button class="mini mini--perigo" type="button" id="pv-apagar">Apagar</button>
+    <button class="mini" type="button" data-fechar>Fechar</button></header>
+  <div class="modal__corpo" id="pv-corpo"></div>
+</dialog>
+
+<!-- Novo cliente ou lead -->
+<dialog id="novo-jan" aria-labelledby="novo-titulo">
+  <header class="modal__topo">
+    <b id="novo-titulo">Novo cliente ou lead</b>
+    <button class="mini mini--ativo" type="submit" form="novo-form">Criar e abrir a ficha</button>
+    <button class="mini" type="button" data-fechar>Fechar</button>
+  </header>
+  <div class="modal__corpo">
+    <!-- Cadastro pela IA: solta ou cola qualquer material e ela preenche o formulário abaixo. -->
+    <div class="ia-solta" id="ia-solta">
+      <div class="ia-solta__topo">
+        <span class="ia-solta__ico" aria-hidden="true">✦</span>
+        <div><b>Preencher com IA</b><small>Solte aqui uma conversa, print, foto, PDF, proposta ou documento. Ou cole o texto. A IA lê e preenche a ficha para você conferir.</small></div>
+      </div>
+      <textarea id="ia-texto" rows="3" placeholder="Cole aqui a conversa do WhatsApp, o e-mail ou as anotações"></textarea>
+      <div class="ia-solta__acoes">
+        <label class="mini ia-solta__arquivo">Escolher arquivos<input type="file" id="ia-arquivos" multiple hidden></label>
+        <span class="ia-solta__lista" id="ia-lista"></span>
+        <button class="mini mini--ativo" type="button" id="ia-ler">Ler com IA</button>
+      </div>
+      <p class="ia-solta__res" id="ia-res" hidden></p>
+    </div>
+    <form id="novo-form">
+      <label><span>Nome</span><input type="text" name="nome" required maxlength="160"></label>
+      <div class="linha linha--2">
+        <label><span>Etapa</span><select name="etapa" id="novo-etapa"></select></label>
+        <label><span>O que quer ou contratou</span><input type="text" name="servico" maxlength="300" placeholder="Ex.: site institucional"></label>
+      </div>
+      <div class="linha linha--2">
+        <label><span>Origem</span><select name="origemLead" id="novo-origem"></select></label>
+        <label><span>Falar de novo em</span><input type="date" name="proximoContato"><small>Para lead: a data do próximo follow-up.</small></label>
+      </div>
+      <div class="linha linha--2">
+        <label><span>Contato</span><input type="text" name="contato" maxlength="300" placeholder="Nome, WhatsApp, e-mail"></label>
+        <label><span>Tipo</span><select name="tipo"><option value="">Não definido</option><option value="recorrente">Recorrente (com contrato)</option><option value="pontual">Pontual (projeto)</option></select></label>
+      </div>
+      <label><span>Primeira tarefa</span><input type="text" name="primeiraTarefa" maxlength="300" placeholder="Ex.: mandar a proposta"><small>Vira uma tarefa do cliente.</small></label>
+      <label><span>Nota</span><textarea name="nota" rows="4" maxlength="4000" placeholder="Contexto, dores, prazos, país, Instagram, site"></textarea><small>Vai para a aba Notas da ficha.</small></label>
+    </form>
+  </div>
+</dialog>
+
+<!-- Registrar contato com um lead -->
+<dialog id="contato-jan" aria-labelledby="contato-titulo">
+  <header class="modal__topo">
+    <b id="contato-titulo">Registrar contato</b>
+    <button class="mini mini--ativo" type="submit" form="contato-form">Salvar</button>
+    <button class="mini" type="button" data-fechar>Fechar</button>
+  </header>
+  <div class="modal__corpo">
+    <form id="contato-form">
+      <label><span>O que conversaram</span><textarea name="texto" rows="3" maxlength="4000" required placeholder="Ex.: pediu para retomar depois do feriado"></textarea></label>
+      <div class="linha linha--2">
+        <label><span>Próximo follow-up</span><input type="date" name="proximoContato"><small>Vazio: sem data marcada.</small></label>
+        <label><span>Etapa</span><select name="etapa" id="contato-etapa"></select></label>
+      </div>
+      <div class="crm-atalhos" id="contato-atalhos">
+        <span>Atalhos:</span>
+        <button class="mini" type="button" data-dias="2">Em 2 dias</button>
+        <button class="mini" type="button" data-dias="7">Em 1 semana</button>
+        <button class="mini" type="button" data-dias="30">Em 1 mês</button>
+      </div>
+      <label id="contato-perda" hidden><span>Por que não fechou</span><input type="text" name="motivoPerda" maxlength="500" placeholder="Ex.: achou caro, fechou com outro"></label>
+    </form>
+  </div>
+</dialog>
+
+<!-- Atualizar um lead pela conversa (leads.js) -->
+<dialog id="conversa-jan" aria-labelledby="conversa-titulo">
+  <header class="modal__topo">
+    <b id="conversa-titulo">Atualizar pela conversa</b>
+    <button class="mini mini--ativo" type="submit" form="conversa-form" id="conversa-salvar" hidden>Salvar</button>
+    <button class="mini" type="button" data-fechar>Fechar</button>
+  </header>
+  <div class="modal__corpo">
+    <div class="ia-solta" id="conversa-solta">
+      <div class="ia-solta__topo">
+        <span class="ia-solta__ico" aria-hidden="true">✦</span>
+        <div><b>Solte a conversa ou dite o que aconteceu</b><small>No WhatsApp: abra a conversa, Mais, Exportar conversa, Sem mídia, e solte o arquivo aqui. Também vale print ou texto colado. No celular, toque no microfone do teclado e fale, por exemplo: "O João da Prime disse que manda as fotos amanhã".</small></div>
+      </div>
+      <textarea id="conversa-texto" rows="4" placeholder="Cole a conversa ou dite o recado"></textarea>
+      <div class="ia-solta__acoes">
+        <label class="mini ia-solta__arquivo">Escolher arquivos<input type="file" id="conversa-arquivos" multiple hidden></label>
+        <span class="ia-solta__lista" id="conversa-lista"></span>
+        <button class="mini mini--ativo" type="button" id="conversa-ler">Ler com IA</button>
+      </div>
+      <p class="ia-solta__res" id="conversa-res" hidden></p>
+    </div>
+    <form id="conversa-form" hidden>
+      <label><span>Lead</span><select name="quem" id="conversa-quem"></select></label>
+      <div class="linha linha--2" id="conversa-novo" hidden>
+        <label><span>Nome do lead novo</span><input type="text" name="nome" maxlength="160"></label>
+        <label><span>Origem</span><select name="origemLead"></select></label>
+      </div>
+      <div class="linha linha--2">
+        <label><span>Etapa</span><select name="etapa" id="conversa-etapa"></select></label>
+        <label><span>Falar de novo em</span><input type="date" name="proximoContato"></label>
+      </div>
+      <div class="crm-atalhos" id="conversa-atalhos">
+        <span>Atalhos:</span>
+        <button class="mini" type="button" data-dias="0">Hoje</button>
+        <button class="mini" type="button" data-dias="1">Amanhã</button>
+        <button class="mini" type="button" data-dias="2">Em 2 dias</button>
+        <button class="mini" type="button" data-dias="7">Em 1 semana</button>
+      </div>
+      <label id="conversa-perda" hidden><span>Por que não fechou</span><input type="text" name="motivoPerda" maxlength="500"></label>
+      <label><span>Próximo passo</span><input type="text" name="proximoPasso" maxlength="500" placeholder="Ex.: cobrar as fotos e o logo"></label>
+      <label><span>O que aconteceu</span><textarea name="resumo" rows="3" maxlength="1000"></textarea><small>Vai para a linha do tempo da ficha.</small></label>
+      <div class="linha linha--2">
+        <label><span>Contato</span><input type="text" name="contato" maxlength="300" placeholder="Telefone, e-mail"><small id="conversa-contato-dica"></small></label>
+        <label><span>O que quer</span><input type="text" name="servico" maxlength="300"><small>Vazio: fica o que a ficha já tem.</small></label>
+      </div>
+      <label id="conversa-mapa" hidden><span>Mapa de Preço do Lead</span><textarea name="mapaPreco" rows="7" maxlength="2000"></textarea><small>Vai para as notas da ficha. O que tem ⚠️ não apareceu na conversa: pergunte na próxima.</small></label>
+    </form>
+  </div>
+</dialog>
+
+<script type="module" src="/admin/crm/crm.js?v=20261113c"></script>
+</body>
+</html>

@@ -308,3 +308,60 @@ dialog#jan[open] { width: min(94vw, 600px); height: fit-content !important; max-
 #jan .fc-perigo { display: block; margin-top: var(--sp-md); }
 #jan .fc-perigo p { margin: 0 0 var(--sp-xs); }
 @media (max-width: 560px) { .ed, .ed__lead { grid-template-columns: 1fr; } }
+
+/* ===== Ficha do cliente: cabeçalho com cor, chips com ícone, abas e formulário enxuto ===== */
+.fc-cab { position: relative; padding: var(--sp-md); border-radius: 24px; overflow: hidden; background: linear-gradient(120deg, var(--etapa-fundo) -40%, var(--bg) 55%); box-shadow: inset 0 0 0 var(--hair) var(--line); }
+.fc-cab::after { content: ""; position: absolute; inset: 0 0 auto auto; width: 14rem; height: 14rem; translate: 35% -45%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--etapa-cor) 28%, transparent), transparent 70%); pointer-events: none; }
+.fc-cab > * { position: relative; z-index: 1; }
+.fc-foto-wrap { position: relative; flex: none; }
+.fc-avatar { --fc-avatar: 4.5rem; overflow: hidden; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--etapa-cor); background: var(--bg); font-size: 1.2rem; font-weight: var(--w-bold); }
+.fc-avatar img { object-fit: contain; padding: 0; }
+.fc-foto { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; box-shadow: 0 0 0 2px var(--bg); opacity: 0; transition: opacity var(--d-fast); }
+.fc-foto-wrap:hover .fc-foto, .fc-foto:focus-visible { opacity: 1; }
+.fc-foto .ico { width: .8rem; height: .8rem; }
+.fc-etapa { padding: 8px 12px; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 var(--hair) var(--line), 0 8px 20px -14px rgba(15,17,20,.4); min-width: 15rem; }
+.fc-etapa span { display: flex; align-items: center; gap: 6px; }
+.fc-etapa span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--etapa-cor); box-shadow: 0 0 0 3px color-mix(in srgb, var(--etapa-cor) 25%, transparent); }
+.fc-etapa select { border: 0; background-color: transparent; padding-left: 0; font-weight: var(--w-semi); box-shadow: none; }
+
+.fc-linha-meta { gap: 8px; }
+.fc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--bg); box-shadow: inset 0 0 0 var(--hair) var(--line); color: var(--ink-2); font-size: var(--t-small); }
+.fc-chip .ico { width: 14px; height: 14px; flex: none; color: var(--meta); }
+.fc-chip--etapa { background: var(--etapa-fundo); color: var(--etapa-texto); box-shadow: none; }
+.fc-chip--etapa .ico, .fc-chip--etapa b { color: inherit; }
+.fc-chip--alerta { background: var(--brand-wash); color: var(--brand); box-shadow: none; font-weight: var(--w-semi); }
+.fc-chip--alerta .ico { color: var(--brand); }
+
+.fc-abas { padding: 5px; gap: 4px; background: var(--bg); box-shadow: inset 0 0 0 var(--hair) var(--line); border-radius: 99px; }
+.fc-abas button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 99px; font-weight: var(--w-semi); }
+.fc-abas button i { display: grid; }
+.fc-abas button .ico { width: 15px; height: 15px; }
+.fc-abas button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: 0 8px 18px -10px rgba(15,17,20,.6); }
+.fc-abas button[aria-selected="true"] span { color: rgba(255,255,255,.7); }
+
+/* Formulário "Enviar para aprovação": etapa e tipo lado a lado, sem espaço sobrando */
+.pa-envio { gap: var(--sp-sm); }
+@media (min-width: 760px) {
+  .pa-envio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; }
+  .pa-envio > .pa-campo[data-so], .pa-envio > .pa-envio__rodape { grid-column: 1 / -1; }
+  .pa-envio__rodape { grid-template-columns: auto 1fr; align-items: center; gap: var(--sp-sm); }
+  .pa-envio__rodape .fc-dica { grid-column: 2; }
+  .pa-envio__rodape .pa-enviar { width: auto; padding-inline: 1.8em; }
+}
+.pa-tipos label > span { padding: 10px 8px; }
+
+/* Ações do cliente, perto do perfil: WhatsApp só com a logo, Painel do cliente e Editar dados com ícone */
+.fc-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-acao { display: inline-flex; align-items: center; gap: 8px; height: 2.6rem; padding: 0 1.05rem; border: 0; border-radius: 99px; background: var(--bg); box-shadow: inset 0 0 0 var(--hair) var(--line), 0 8px 20px -14px rgba(15,17,20,.4); color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: var(--w-semi); text-decoration: none; cursor: pointer; transition: background var(--d-fast), transform var(--d-fast); }
+.fc-acao:hover { background: var(--bg-2); transform: translateY(-1px); }
+.fc-acao .ico { width: 1rem; height: 1rem; }
+.fc-acao[hidden] { display: none; }
+.fc-acao--whats { width: 2.6rem; padding: 0; justify-content: center; background: #25D366; color: #fff; box-shadow: 0 10px 22px -12px rgba(37,211,102,.8); }
+.fc-acao--whats:hover { background: #1FBE5B; }
+.fc-acoes { margin-top: 10px; }
+.fc-cab { background: linear-gradient(120deg, color-mix(in srgb, var(--etapa-cor) 14%, var(--bg)) -30%, var(--bg) 60%); }
+.fc-avatar { color: var(--ink); background: var(--bg-2); }
+.fc-cab { background: linear-gradient(120deg, var(--brand-wash) -20%, var(--bg) 62%); }
+.fc-cab::after { background: radial-gradient(circle, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%); }
+body .fc-abas button[aria-selected="true"] { background: var(--ink); color: #fff; }
+body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selected="true"] .ico { color: rgba(255,255,255,.85); }

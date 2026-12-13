@@ -132,8 +132,8 @@ function montar() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('casca-aberta'); });
 }
 
-/* Barra de cima, fixa: botão do menu (celular), a busca no meio em
-   formato de pílula e, na ponta, o sino e "Nova tarefa". */
+/* Barra de cima, fixa: botão do menu (celular), a busca em
+   formato de pílula, colada à esquerda, e, na ponta, o sino. */
 function montarTopo() {
   const topo = document.querySelector('.topo');
   if (!topo) return;
@@ -213,16 +213,6 @@ function ligarNotificacoes() {
   sino.append(ico('sino'));
   sino.insertAdjacentHTML('beforeend', '<b class="sino__n" hidden></b>');
   topo.append(sino);
-  // "Nova tarefa" na ponta da barra, em pílula preta (como o "Invite" da referência).
-  // A página que já tem o próprio "Nova tarefa" (CRM) não ganha outro.
-  const jaTem = [...topo.querySelectorAll('a, button')].some((b) => /nova tarefa/i.test(b.textContent));
-  const nova = document.createElement('a');
-  nova.hidden = jaTem;
-  nova.className = 'topo__criar';
-  nova.href = '/admin/crm/?nova=tarefa';
-  nova.innerHTML = '<span>Nova tarefa</span>';
-  nova.prepend(ico('tarefas'));
-  topo.append(nova);
   const n = sino.querySelector('.sino__n');
 
   const caixa = document.createElement('div');

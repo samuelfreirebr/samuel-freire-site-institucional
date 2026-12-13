@@ -40,7 +40,7 @@ export function desenharHoje() {
     const s = situacaoLead(c);
     return `<li data-id="${c.id}">
       <div class="lh-linha">
-        <a class="crm-cli" href="${ficha(c)}" target="_blank" rel="noopener"><span class="crm-avatar" aria-hidden="true">${esc(iniciais(c.nome))}</span>
+        <a class="crm-cli" href="${ficha(c)}" target="_blank" rel="noopener"><span class="crm-avatar" aria-hidden="true">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc(iniciais(c.nome))}</span>
           <span><b>${esc(c.nome)}</b><small>${esc(c.proximoPasso || c.servico || 'Sem próximo passo')}</small></span></a>
         <span class="crm-situacao alerta">${esc(s.texto)}</span>
         <div class="lh-acoes">

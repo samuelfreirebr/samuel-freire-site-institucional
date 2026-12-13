@@ -242,6 +242,8 @@ function limpar(d) {
     // Propostas do painel ligadas a este cliente (id da proposta = id do briefing e do contrato).
     propostas: [...new Set((Array.isArray(d.propostas) ? d.propostas : []).map((x) => corte(x, 61)).filter((x) => /^[a-z0-9][a-z0-9-]{1,60}$/.test(x)))].slice(0, 30),
     drive: link(d.drive),   // pasta do Drive com os materiais do cliente
+    // Foto ou logo do cliente, já reduzida pelo navegador (círculo do painel). Só imagem em base64, até ~120 KB.
+    foto: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.foto || '') && d.foto.length < 120000 ? d.foto : '',
     materiais: (Array.isArray(d.materiais) ? d.materiais : []).slice(0, 100).map((m) => ({
       id: idDe(m.id), nome: corte(m.nome, 200), estado: m.estado === 'recebido' ? 'recebido' : 'falta', link: link(m.link),
     })).filter((m) => m.nome),

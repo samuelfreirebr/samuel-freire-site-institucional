@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Propostas | Painel Samuel Freire</title>
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/img/painel-180.png">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles/tokens.css?v=20260909h">
+<link rel="stylesheet" href="/styles/base.css?v=20260911a">
+<link rel="stylesheet" href="/admin/painel.css?v=20261029i">
+<link rel="stylesheet" href="/admin/casca.css?v=20261202a">
+<script type="module" src="/admin/casca.js?v=20261207a"></script>
+<link rel="stylesheet" href="./editor.css">
+<link rel="stylesheet" href="/admin/visual.css?v=20261213a">
+<link rel="stylesheet" href="/admin/sistema.css?v=20261207c">
+</head>
+<body class="ed">
+
+<header class="topo">
+  <h1><a href="/admin/">Painel</a> <i>Samuel Freire</i><span class="sec" id="topo-sec">Propostas</span></h1>
+  <a class="mini atalho-cofre" href="/admin/cofre/" title="Cofre: guardar ou achar um link" aria-label="Abrir o Cofre"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v9h-11z M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M4.5 12.5V14 M11.5 12.5V14"/></svg></a>
+  <div class="ed-topo__acoes" id="topo-acoes"></div>
+</header>
+
+<p class="aviso" id="aviso" role="status"></p>
+
+<main class="ed-raiz" id="app">
+  <p class="ed-vazio" style="padding:var(--sp-xl)">Carregando…</p>
+</main>
+
+<dialog id="escolher">
+  <div class="modal__topo">
+    <b>Escolher imagem</b>
+    <button class="mini" type="button" id="escolher-fechar">Fechar</button>
+  </div>
+  <div class="modal__corpo">
+    <div class="solta" id="solta">
+      <b>Arraste a foto aqui</b>
+      <span>ou clique para escolher. JPG, PNG, WebP ou AVIF, até 6 MB.</span>
+    </div>
+    <input type="file" id="arquivo" accept="image/*" hidden>
+    <div class="galeria-adm" id="galeria"></div>
+    <p class="vazio" id="galeria-vazia" hidden>Nenhuma imagem enviada ainda.</p>
+  </div>
+</dialog>
+
+<dialog id="contrato" class="jan jan--larga">
+  <header class="jan__topo">
+    <div>
+      <p class="eyebrow" id="ct-olho">Contrato</p>
+      <p class="jan__titulo" id="ct-titulo">Contrato</p>
+    </div>
+    <button class="jan__fechar" type="button" id="ct-fechar" aria-label="Fechar">&times;</button>
+  </header>
+  <div class="jan__corpo">
+    <p class="jan__dica" id="ct-dica"></p>
+    <p class="jan__aviso" id="ct-aviso" hidden></p>
+
+    <section class="jan__secao" id="ct-conta-campo" hidden>
+      <p class="eyebrow">Sua conta para receber em reais</p>
+      <input class="jan__campo" type="text" id="ct-conta" placeholder="Banco, agência, conta e chave PIX">
+    </section>
+
+    <section class="jan__secao">
+      <p class="eyebrow" id="ct-rotulo">Texto do contrato</p>
+      <textarea class="jan__doc" id="ct-texto" rows="20" spellcheck="false"></textarea>
+    </section>
+  </div>
+  <footer class="jan__pe">
+    <button class="btn btn--brand" type="button" id="ct-salvar">Salvar</button>
+    <button class="mini" type="button" id="ct-gerar">Gerar de novo</button>
+    <a class="mini" id="ct-pdf" target="_blank" rel="noopener">Abrir para PDF</a>
+    <button class="mini" type="button" id="ct-padrao">Voltar ao padrão</button>
+    <span class="jan__meta" id="ct-meta"></span>
+  </footer>
+</dialog>
+
+<dialog id="ia" class="jan">
+  <header class="jan__topo">
+    <div>
+      <p class="eyebrow">Inteligência artificial</p>
+      <p class="jan__titulo">Preencher com IA</p>
+    </div>
+    <button class="jan__fechar" type="button" id="ia-fechar" aria-label="Fechar">&times;</button>
+  </header>
+  <div class="jan__corpo">
+    <p class="jan__dica">
+      Cole a conversa com o cliente, a transcrição da reunião ou o que combinaram, e anexe prints, PDF, Word ou um ZIP com tudo.
+      A IA preenche <b>só</b>: nome do cliente, frase de impacto, data, valor e parcelas, entregáveis, o que cada entregável inclui, prazo, a condição de hospedagem (se o material falar disso) e as perguntas do fim.
+      Processo, Sobre mim, Ecossistema e as outras condições não mudam.
+    </p>
+    <label class="jan__secao">
+      <span class="eyebrow">Texto</span>
+      <textarea class="jan__campo" id="ia-texto" rows="8" placeholder="Cole aqui a conversa, a transcrição ou o resumo do que foi combinado."></textarea>
+    </label>
+    <div class="solta" id="ia-solta">
+      <b>Arraste os arquivos aqui</b>
+      <span>ou clique para escolher. Prints (PNG, JPG), PDF, Word, texto ou ZIP. Até 30 MB no total.</span>
+    </div>
+    <input type="file" id="ia-arquivos" multiple accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.zip,.srt,.vtt" hidden>
+    <ul class="jan__anexos" id="ia-lista"></ul>
+    <p class="jan__aviso" id="ia-aviso" hidden></p>
+  </div>
+  <footer class="jan__pe">
+    <button class="btn btn--brand" type="button" id="ia-enviar">Preencher a proposta</button>
+    <span class="jan__meta" id="ia-meta"></span>
+  </footer>
+</dialog>
+
+<script type="module" src="./editor.js"></script>
+</body>
+</html>

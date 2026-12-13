@@ -178,3 +178,11 @@
 #c-semana { display: flex; flex-direction: column; }
 #c-semana .hm-aviso { margin-top: auto; }
 #c-semana .hm-duplas { margin-bottom: 12px; }
+
+/* Balão com os nomes: só aparece ao passar o mouse (ou focar) numa barra */
+.hm-balao { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-fast, .15s), visibility var(--d-fast, .15s); }
+.hm-barra:hover .hm-balao, .hm-barra:focus-visible .hm-balao { opacity: 1; visibility: visible; }
+.hm-barra:hover, .hm-barra:focus-visible { z-index: 3; }
+.hm-barra .hm-barra__pilar .hm-balao { left: 50%; right: auto; translate: -50% 0; }
+.hm-barra:nth-last-child(-n+2) .hm-barra__pilar .hm-balao { left: auto; right: 0; translate: 0 0; }
+.hm-barra:first-child .hm-barra__pilar .hm-balao { left: 0; translate: 0 0; }

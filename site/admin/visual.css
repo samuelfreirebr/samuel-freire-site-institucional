@@ -424,3 +424,18 @@ svg.ico * { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) {
   .hm-pasta i, .hm-pasta b, .hm-mini, .hm-mini__lista, .hm-arvore { transition: none; animation: none; }
 }
+
+/* Topo do menu: marca, "Painel interno" e Admin sempre numa linha; botão de recolher encostado à direita */
+.casca__cab { gap: .5rem; }
+.casca__marca { gap: .6rem; }
+.casca__marca img { width: 2.6rem; height: 2.6rem; flex: none; }
+.casca__marca > span { overflow: visible; }
+.casca__marca b { font-size: 1rem; }
+.casca__marca small { flex-wrap: nowrap; white-space: nowrap; font-size: 12px; gap: 4px; }
+.casca__marca small em { margin-left: 2px; flex: none; }
+.casca__recolher { flex: none; margin-left: auto; width: 2rem; height: 2rem; }
+.casca__recolher .ico { width: 1rem; height: 1rem; }
+
+/* Busca colada à esquerda (sem "Nova tarefa" na ponta, o meio não fica vazio) */
+body.com-casca .topo .crm-buscar { flex: 1 1 38rem; max-width: 42rem; margin-inline: 0 auto; }
+body.com-casca .topo .crm-buscar { margin-left: 0; margin-right: auto; }

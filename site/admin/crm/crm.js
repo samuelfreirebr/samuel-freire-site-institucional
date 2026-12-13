@@ -13,7 +13,7 @@ import {
 } from './comum.js?v=20261113c';
 import { boasVindas, barrasRitmo, ritmo, roscaPrioridade, faixaPrazos } from './graficos.js?v=20261113c';
 import { ico } from '../icones.js';
-import { ligarLeads, desenharHoje } from './leads.js?v=20261113c';
+import { ligarLeads, desenharHoje } from './leads.js?v=20261213a';
 
 let clientes = [], etapas = [], origens = [];
 let clickup = [];   // tarefas do ClickUp, só leitura (chegam depois do CRM)
@@ -301,7 +301,7 @@ function desenharLeads() {
     const s = situacaoLead(c);
     const ultima = (c.linha || []).at(-1);
     return `<tr data-id="${c.id}">
-      <td><a class="crm-cli" href="${ficha(c)}" target="_blank" rel="noopener"><span class="crm-avatar" aria-hidden="true">${esc(iniciais(c.nome))}</span>
+      <td><a class="crm-cli" href="${ficha(c)}" target="_blank" rel="noopener"><span class="crm-avatar" aria-hidden="true">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc(iniciais(c.nome))}</span>
         <span><b>${esc(c.nome)}</b><small>${esc(c.servico || c.contato || 'Sem detalhes')}</small></span></a></td>
       <td>${etiqueta(c.etapa)}</td>
       <td><small class="forte">${c.origemLead ? NOMES.origem[c.origemLead] : 'Não informada'}</small></td>
@@ -408,7 +408,7 @@ function desenharClientes() {
     const ultima = (c.linha || []).at(-1);
     return `<tr data-id="${c.id}" class="clicavel">
       <td><a class="crm-cli" href="${ficha(c)}" target="_blank" rel="noopener">
-        <span class="crm-avatar" data-etapa="${c.etapa}" aria-hidden="true">${esc(iniciais(c.nome))}</span>
+        <span class="crm-avatar" data-etapa="${c.etapa}" aria-hidden="true">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc(iniciais(c.nome))}</span>
         <span><b>${esc(c.nome)}${selo(c)}</b><small>${esc(c.servico || 'Sem serviço na ficha')}</small></span></a></td>
       <td>${seletorEtapa(c)}<small class="crm-dias">há ${plural(diasNaEtapa(c), 'dia', 'dias')}</small></td>
       <td>${prox ? `<b>${esc(prox.titulo)}</b><small>${prox.prazo ? prazoTexto(prox.prazo) : 'Sem prazo'}</small>` : '<small>Nenhuma tarefa aberta</small>'}</td>

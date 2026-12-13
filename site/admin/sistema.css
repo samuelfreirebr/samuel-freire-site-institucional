@@ -434,7 +434,7 @@ body.com-casca .topo > .topo__acoes { flex: 0 1 auto; min-width: 0; }
 @media (min-width: 901px) { body.com-casca .topo > .crm-buscar { min-width: min(14rem, 30vw); } }
 body.com-casca .topo > * { flex: none; }
 body.com-casca .topo > .crm-buscar {
-  flex: 1 1 18rem; max-width: 30rem; min-width: var(--ds-botao); margin-inline: auto; overflow: hidden;
+  flex: 1 1 24rem; max-width: 42rem; min-width: var(--ds-botao); margin-inline: 0 auto; overflow: hidden;
 }
 body.com-casca .topo .crm-buscar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.com-casca .topo :is(.mini, .grupo button) { white-space: nowrap; }

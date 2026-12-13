@@ -16,11 +16,11 @@
 <link rel="stylesheet" href="/admin/casca.css?v=20261202a">
 <script type="module" src="/admin/casca.js?v=20261207a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
-<link rel="stylesheet" href="/admin/inicio.css?v=20261202b">
+<link rel="stylesheet" href="/admin/inicio.css?v=20261213a">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="modulepreload" href="/admin/crm/graficos.js?v=20261113c">
-<link rel="stylesheet" href="/admin/visual.css?v=20261207b">
+<link rel="stylesheet" href="/admin/visual.css?v=20261213a">
 <link rel="stylesheet" href="/admin/sistema.css?v=20261207c">
 </head>
 <body>
@@ -131,7 +131,7 @@ function desenharFunil() {
   $('#f-barras').innerHTML = `<div class="hm-barras__eixo">${[4, 3, 2, 1, 0].map((i) => `<span>${Math.round(i * passo)}</span>`).join('')}</div>
     <div class="hm-barras__area">${etapas.map((e) => {
       const alt = Math.max(6, (e.n / topo) * 100), destaque = e === forte && e.n > 0;
-      const balao = destaque ? `<div class="hm-balao"><b>${esc(e.longo)}</b>${e.daqui.slice(0, 3).map((c) => `<p><i data-c="verde"></i>${esc(c.nome)}</p>`).join('')}${e.n > 3 ? `<p><i data-c="azul"></i>e mais ${e.n - 3}</p>` : ''}</div>` : '';
+      const balao = e.n ? `<div class="hm-balao"><b>${esc(e.longo)}</b>${e.daqui.slice(0, 3).map((c) => `<p><i data-c="verde"></i>${esc(c.nome)}</p>`).join('')}${e.n > 3 ? `<p><i data-c="azul"></i>e mais ${e.n - 3}</p>` : ''}</div>` : '';
       return `<a class="hm-barra${destaque ? ' hm-barra--hoje' : ''}" href="/admin/crm/#${['lead', 'proposta', 'followup', 'assinatura'].includes(e.id) ? 'leads' : 'clientes'}" title="${esc(e.nome)}: ${e.n}">
         <span class="hm-barra__pilar" style="--alt:${alt}%">${balao}${e.n ? chip(e.n, destaque ? 'verde' : 'cinza') : ''}</span>
         <span class="hm-barra__dia">${e.nome}</span>
