@@ -365,3 +365,42 @@ dialog#jan[open] { width: min(94vw, 600px); height: fit-content !important; max-
 .fc-cab::after { background: radial-gradient(circle, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%); }
 body .fc-abas button[aria-selected="true"] { background: var(--ink); color: #fff; }
 body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selected="true"] .ico { color: rgba(255,255,255,.85); }
+
+/* Cabeçalho em duas colunas: perfil e chips à esquerda; etapa e ações à direita */
+.fc-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-md); }
+.fc-cab__txt { min-width: 0; display: grid; gap: 4px; }
+.fc-cab__txt .fc-linha-meta { margin-top: 6px; }
+.fc-lado { display: grid; justify-items: end; gap: 10px; }
+.fc-lado .fc-acoes { margin: 0; justify-content: flex-end; }
+.fc-etapa { min-width: 12.5rem; padding: 4px 12px 6px; border-radius: 14px; }
+.fc-etapa span { font-size: 10px; }
+.fc-etapa select { height: 1.9rem; min-height: 0; padding-block: 0; font-size: var(--t-small); }
+.fc-acao { background: var(--bg-2); box-shadow: none; height: 2.4rem; }
+.fc-acao:hover { background: #E4E6EA; }
+.fc-acao--whats { background: #25D366; }
+@media (max-width: 900px) {
+  .fc-cab { grid-template-columns: auto minmax(0, 1fr); }
+  .fc-lado { grid-column: 1 / -1; grid-template-columns: 1fr auto; justify-items: stretch; align-items: center; }
+  .fc-lado .fc-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 560px) { .fc-avatar { --fc-avatar: 3.6rem; } }
+
+/* Respiros: ficha mais compacta */
+.crm-ficha { gap: var(--sp-sm); }
+.fc-cab { padding: var(--sp-sm) var(--sp-md); }
+.fc-abas { margin-block: 0; }
+.fc-abas button { padding: 8px 16px; }
+.fc-cab__txt .fc-linha-meta { margin-top: 4px; }
+[data-painel] { margin-top: 0; }
+.crm-ficha { --crm-respiro: 14px; } .crm-ficha > .fc-abas { margin-top: 14px; }
+.fc-etapa { display: flex; align-items: center; gap: 10px; padding: 4px 12px; min-width: 0; }
+.fc-etapa span { flex: none; }
+.fc-etapa select { flex: 1; min-width: 9rem; }
+.fc-acao { background: #ECEEF1; }
+.fc-acao:hover { background: #E1E4E8; }
+.fc-acao--whats { background: #25D366; }
+@media (max-width: 900px) { .fc-lado { grid-template-columns: 1fr; } .fc-lado .fc-acoes { grid-column: auto; } .fc-etapa { width: 100%; box-sizing: border-box; } }
+.fc-acoes .fc-acao { background-color: #E9EBEF; }
+.fc-acoes .fc-acao:hover { background-color: #DDE0E5; }
+.fc-acoes .fc-acao--whats { background-color: #25D366; }
+.fc-etapa span { align-items: center; line-height: 1; }

@@ -17,7 +17,7 @@
 <script type="module" src="/admin/casca.js?v=20261207a"></script>
 <link rel="stylesheet" href="/admin/crm/crm.css?v=20261112t">
 <link rel="stylesheet" href="/cliente/projeto.css?v=20261213b">
-<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261213f">
+<link rel="stylesheet" href="/admin/crm/cliente/cliente.css?v=20261213k">
 <link rel="modulepreload" href="/admin/icones.js">
 <link rel="modulepreload" href="/admin/crm/comum.js?v=20261113c">
 <link rel="stylesheet" href="/admin/visual.css?v=20261213a">
@@ -42,21 +42,22 @@
     <div class="fc-cab__txt">
       <h2 class="crm-titulo" id="nome"></h2>
       <p class="crm-sub" id="servico"></p>
+      <p class="fc-linha-meta" id="meta"></p>
+    </div>
+    <div class="fc-lado">
+      <label class="fc-etapa"><span>Etapa</span><select id="etapa"></select></label>
       <div class="fc-acoes">
         <a class="fc-acao fc-acao--whats" id="whats" target="_blank" rel="noopener" title="Chamar no WhatsApp" aria-label="Chamar no WhatsApp" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.34A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15.04l-.3-.18-3.02.8.8-2.95-.2-.31A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.6c-.2 0-.5.07-.75.35-.26.28-.98.96-.98 2.34s1 2.7 1.15 2.9c.14.18 1.95 3.1 4.8 4.22 2.37.93 2.85.75 3.36.7.5-.05 1.65-.67 1.88-1.32.23-.65.23-1.2.16-1.32-.07-.12-.26-.2-.54-.33-.28-.14-1.65-.82-1.9-.9-.26-.1-.45-.14-.63.14-.19.28-.72.9-.88 1.1-.16.18-.33.2-.6.07-.28-.14-1.18-.44-2.25-1.4-.83-.74-1.4-1.65-1.55-1.93-.16-.28-.02-.43.12-.57.12-.13.28-.33.42-.5.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.5-.07-.14-.63-1.52-.86-2.08-.23-.54-.46-.47-.63-.48h-.54z"/></svg></a>
         <a class="fc-acao" id="ver-cliente" target="_blank" rel="noopener" title="Abre o painel deste cliente do jeito que ele vê"><span data-ico="olho"></span>Painel do cliente</a>
         <button class="fc-acao" type="button" id="editar"><span data-ico="editar"></span>Editar dados</button>
       </div>
     </div>
-    <label class="fc-etapa"><span>Etapa do cliente</span><select id="etapa"></select></label>
   </header>
 
-  <p class="fc-linha-meta" id="meta"></p>
-
   <nav class="grupo fc-abas" aria-label="Partes da ficha">
-    <button type="button" data-aba="projeto" aria-selected="true"><i data-ico="painel"></i>Projeto <span id="n-tarefas"></span></button>
+    <button type="button" data-aba="projeto" aria-selected="true"><i data-ico="bandeira"></i>Projeto <span id="n-tarefas"></span></button>
     <button type="button" data-aba="arquivos" aria-selected="false"><i data-ico="caixa"></i>Arquivos <span id="n-materiais"></span></button>
-    <button type="button" data-aba="historico" aria-selected="false"><i data-ico="situacao"></i>Histórico</button>
+    <button type="button" data-aba="historico" aria-selected="false"><i data-ico="pulso"></i>Histórico</button>
   </nav>
 
   <!-- Projeto: tarefas, o que falta e as etapas que o cliente acompanha em /cliente -->
