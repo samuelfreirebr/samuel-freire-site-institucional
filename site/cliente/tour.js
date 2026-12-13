@@ -63,6 +63,7 @@ function mostrar() {
   const p = PASSOS[i], ultimo = i === PASSOS.length - 1;
   const tour = $('#tour');
   tour.classList.toggle('cl-tour--serio', Boolean(p.serio));
+  tour.classList.toggle('cl-tour--primeiro', i === 0);
   $('#tour-passo').textContent = `Passo ${i + 1} de ${PASSOS.length}`;
   $('#tour-titulo').textContent = p.titulo;
   $('#tour-txt').textContent = p.texto;
@@ -70,7 +71,7 @@ function mostrar() {
   $('#tour-arte').innerHTML = p.arte;
   $('#tour-pontos').innerHTML = PASSOS.map((_, j) => `<li${j === i ? ' data-agora' : ''}${j < i ? ' data-passou' : ''}></li>`).join('');
   $('#tour-acoes').innerHTML = ultimo
-    ? `<button class="cl-btn" type="button" data-tour="rever">Não entendi, me mostra de novo</button><button class="cl-btn cl-btn--cheio" type="button" data-tour="fechar">Entendi tudo</button>`
+    ? `<button class="cl-btn" type="button" data-tour="voltar">Voltar</button><button class="cl-btn cl-btn--cheio" type="button" data-tour="fechar">Entendi tudo</button>`
     : `${i ? '<button class="cl-btn" type="button" data-tour="voltar">Voltar</button>' : '<span></span>'}<button class="cl-btn cl-btn--cheio" type="button" data-tour="seguir">${i ? 'Entendi, continuar' : 'Começar'}</button>`;
   $('#tour-acoes .cl-btn--cheio').focus();
 }

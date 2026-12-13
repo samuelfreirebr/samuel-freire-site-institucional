@@ -9,7 +9,7 @@
 
 import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
-import { iniciarTour, abrirTour } from './tour.js?v=20261202c';
+import { iniciarTour, abrirTour } from './tour.js?v=20261213b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

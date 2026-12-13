@@ -865,3 +865,11 @@ a.cl-entrega--resumo[data-estado="aprovada"] { box-shadow: inset 0 0 0 2px var(-
 a.cl-entrega--resumo:not([data-estado="pendente"]):hover { box-shadow: none; transform: none; }
 a.cl-entrega--resumo[data-estado="aprovada"]:hover { box-shadow: inset 0 0 0 2px var(--cl-ok); }
 .cl-entregas { gap: 10px; } .cl-entregas__intro { margin-bottom: 4px; } a.cl-entrega--resumo { margin: 0; }
+
+/* Primeira tela do passo a passo: bolinhas na mesma linha do botão Começar */
+.cl-tour--primeiro .cl-tour__corpo { grid-template-columns: 1fr auto; align-items: center; }
+.cl-tour--primeiro .cl-tour__corpo > * { grid-column: 1 / -1; }
+.cl-tour--primeiro .cl-tour__pontos { grid-column: 1; grid-row: 5; margin: 0; padding-top: var(--sp-md); align-self: end; }
+.cl-tour--primeiro .cl-tour__acoes { grid-column: 2; grid-row: 5; margin-top: 0; }
+.cl-tour--primeiro .cl-tour__acoes > span { display: none; }
+.cl-tour--primeiro .cl-tour__pontos { padding-top: 0; align-self: center; margin-top: var(--sp-md); }
