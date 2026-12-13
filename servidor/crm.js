@@ -193,6 +193,7 @@ export function apagarDoc(clienteId, docId) {
 export function visaoDoCliente(c) {
   return {
     nome: c.nome,
+    foto: c.foto || '',
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
