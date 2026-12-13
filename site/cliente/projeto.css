@@ -140,3 +140,4 @@
 .pj-ico svg { stroke-width: 1.3px; }
 .pj-ico svg * { vector-effect: non-scaling-stroke; }
 .pj-tile span { padding-right: 78px; }
+.pj-mini small, .pj-lista small, .pj-nota { line-height: 1.4; }
