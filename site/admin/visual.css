@@ -439,3 +439,6 @@ svg.ico * { vector-effect: non-scaling-stroke; }
 /* Busca colada à esquerda (sem "Nova tarefa" na ponta, o meio não fica vazio) */
 body.com-casca .topo .crm-buscar { flex: 1 1 38rem; max-width: 42rem; margin-inline: 0 auto; }
 body.com-casca .topo .crm-buscar { margin-left: 0; margin-right: auto; }
+.casca__x { display: none; place-items: center; flex: none; margin-left: auto; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--nv-claro); color: var(--ink); }
+.casca__x:hover { background: #E4E6EA; }
+@media (max-width: 900px) { .casca__x { display: grid; } }

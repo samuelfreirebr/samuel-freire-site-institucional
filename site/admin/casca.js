@@ -54,6 +54,7 @@ function montar() {
     <div class="casca__cab">
       <a class="casca__marca" href="/admin/"><img src="/img/favicon.png" alt=""><span><b>Samuel <i>Freire</i></b><small data-ico="cadeado">Painel interno <em>Admin</em></small></span></a>
       <button class="casca__recolher" type="button" data-recolher aria-label="Recolher o menu" title="Recolher o menu"></button>
+      <button class="casca__x" type="button" aria-label="Fechar o menu" title="Fechar o menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="casca__ola">
       <p class="casca__trilha"><a href="/admin/">Painel</a><span data-trilha></span></p>
@@ -129,6 +130,9 @@ function montar() {
   avisosNoCelular(nav.querySelector('[data-avisos]'));
   contadores(nav);
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('casca-aberta'); });
+  nav.querySelector('.casca__x').onclick = () => document.body.classList.remove('casca-aberta');
+  // Clique fora do menu (na área escurecida) fecha.
+  document.addEventListener('click', (e) => { if (!e.target.closest('.casca, .casca__abrir')) document.body.classList.remove('casca-aberta'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('casca-aberta'); });
 }
 
