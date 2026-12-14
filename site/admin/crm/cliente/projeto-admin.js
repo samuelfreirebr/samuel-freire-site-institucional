@@ -299,6 +299,7 @@ function entregasHtml(c, p) {
       <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span><button class="fc-ibtn" type="button" data-apagar-entrega="${esc(e.id)}" title="Tirar da aprovação" aria-label="Tirar ${esc(e.titulo)} da aprovação">${ico('apagar').outerHTML}</button></div>
       <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
       ${e.estado === 'rascunho' ? `<div class="pa-rascunho"><span>Só você vê. Ela ainda não recebeu.</span><a class="mini" href="/cliente/?crm=${c.id}&revisar=${esc(e.id)}" target="_blank" rel="noopener">Ver como ela vê</a>${e.tipo === 'texto' ? `<button class="mini" type="button" data-editar-rascunho="${esc(e.id)}">Editar texto</button>` : ''}<button class="mini mini--ativo" type="button" data-publicar-entrega="${esc(e.id)}">Enviar para ela</button></div>` : ''}
+      ${e.estado === 'pendente' && e.tipo === 'texto' ? `<div class="pa-rascunho"><span>Ela ainda não respondeu: dá para corrigir o texto.</span><button class="mini" type="button" data-editar-rascunho="${esc(e.id)}">Editar texto</button></div>` : ''}
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Aprovações</h3><button class="mini mini--ativo" type="button" data-abrir-envio${envioAberto ? ' hidden' : ''}>${ico('enviar').outerHTML}Enviar para aprovação</button></div>
@@ -370,7 +371,7 @@ function ligarEntregas(raiz) {
       f.editarRascunho.value = en.id; f.tipo.value = 'texto'; f.querySelector('.pa-tipos').disabled = true; f.etapaId.disabled = true;
       f.texto.value = en.texto || ''; f.titulo.value = en.titulo;
       mostrarCampo(f); abrirEnvio(f, true);
-      f.querySelector('.pa-enviar').textContent = 'Salvar texto do rascunho';
+      f.querySelector('.pa-enviar').textContent = en.estado === 'rascunho' ? 'Salvar texto do rascunho' : 'Salvar texto';
       f.querySelector('[value=rascunho]').hidden = true;
       f.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -444,7 +445,7 @@ function ligarEntregas(raiz) {
         const r = await fetch(`/api/crm/${c.id}/entregas/${f.editarRascunho.value}/rascunho`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto: f.texto.value }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.erro || 'Não deu para salvar.');
-        envioAberto = false; ctx.guardar(j.cliente); ctx.avisar('Texto do rascunho salvo.');
+        envioAberto = false; ctx.guardar(j.cliente); ctx.avisar('Texto salvo.');
       } catch (err) { erro(err); }
       return;
     }

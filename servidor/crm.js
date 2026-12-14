@@ -371,13 +371,13 @@ export function publicarEntrega(clienteId, entregaId) {
   });
 }
 
-/* Rascunho ainda pode mudar de texto ou de título antes de ir para ela. */
+/* Rascunho, ou entrega que ela ainda não respondeu, pode mudar de texto ou de título. */
 export function editarRascunho(clienteId, entregaId, dado) {
   return naFila(async () => {
     const lista = await listar();
     const c = lista.find((x) => x.id === clienteId);
     const e = c?.projetos?.flatMap((p) => p.entregas || []).find((x) => x.id === entregaId);
-    if (!e || e.estado !== 'rascunho') throw new Error('Só rascunho pode ser editado.');
+    if (!e || !['rascunho', 'pendente'].includes(e.estado)) throw new Error('Só dá para editar rascunho ou entrega que ela ainda não respondeu.');
     if (e.tipo === 'texto' && corte(dado.texto, 60000)) e.texto = corte(dado.texto, 60000);
     if (corte(dado.titulo, 200)) e.titulo = corte(dado.titulo, 200);
     c.atualizadoEm = new Date().toISOString();
