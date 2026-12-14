@@ -312,7 +312,7 @@ function entregasHtml(c, p) {
         <input type="file" name="arq" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
         ${docs.length ? `<label class="pa-campo"><span>Ou use um que já está guardado</span><select name="docId"><option value="">Escolher um guardado</option>${docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('')}</select></label>` : '<input type="hidden" name="docId" value="">'}
       </div>
-      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui ou arraste o arquivo para cá (PDF, Word ou texto)"></textarea>
+      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="60000" placeholder="Cole a copy aqui ou arraste o arquivo para cá (PDF, Word ou texto)"></textarea>
         <span class="pa-copia-pdf"><input type="file" name="copiaPdf" accept=".pdf,.docx,.txt,.md,image/*" hidden><button class="mini" type="button" data-copia-pdf>${ico('doc').outerHTML}Escolher arquivo da copy</button><small class="fc-dica" data-copia-estado></small></span></label>
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
@@ -394,8 +394,8 @@ function ligarEntregas(raiz) {
         if (!r.ok) throw new Error(j.erro || 'Não deu para ler o arquivo.');
         texto = j.texto;
       }
-      f.texto.value = texto.trim().slice(0, 8000);
-      est.textContent = texto.length > 8000 ? 'O texto passa de 8.000 letras: veio só o começo. Divida em duas aprovações.' : 'Texto trazido. Confira abaixo antes de enviar.';
+      f.texto.value = texto.trim().slice(0, 60000);
+      est.textContent = texto.length > 60000 ? 'O texto passa de 60.000 letras: veio só o começo. Divida em duas aprovações.' : 'Texto trazido. Confira abaixo antes de enviar.';
     } catch (err) { est.textContent = ''; erro(err); }
   }
   raiz.addEventListener('change', async (e) => {

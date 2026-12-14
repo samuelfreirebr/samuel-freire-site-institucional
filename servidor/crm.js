@@ -129,7 +129,7 @@ function limparItens(lista) {
 function limparEntregas(lista) {
   return (Array.isArray(lista) ? lista : []).slice(0, 100).map((e) => ({
     id: idDe(e.id), titulo: corte(e.titulo, 200), tipo: umDe(TIPOS_ENTREGA, e.tipo, 'link'),
-    url: link(e.url), texto: corte(e.texto, 8000), docId: corte(e.docId, 20),
+    url: link(e.url), texto: corte(e.texto, 60000), docId: corte(e.docId, 20),
     enviadaEm: e.enviadaEm || new Date().toISOString(), estado: umDe(ESTADOS_ENTREGA, e.estado, 'pendente'),
     comentario: corte(e.comentario, 2000), respondidaEm: e.respondidaEm || '',
     assinatura: e.assinatura ? { tipo: e.assinatura.tipo === 'desenho' ? 'desenho' : 'texto', nome: corte(e.assinatura.nome, 120), imagem: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(e.assinatura.imagem || '') ? e.assinatura.imagem : '', em: e.assinatura.em || '' } : null,
@@ -331,7 +331,7 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
     const titulo = corte(dado.titulo, 200) || etapaLigada?.titulo || '';
     if (!titulo) throw new Error('Escolha a etapa ou dê um nome à entrega.');
     if (tipo === 'link' && !link(dado.url)) throw new Error('O link precisa começar com http:// ou https://.');
-    if (tipo === 'texto' && !corte(dado.texto, 8000)) throw new Error('Escreva o texto que ela vai aprovar.');
+    if (tipo === 'texto' && !corte(dado.texto, 60000)) throw new Error('Escreva o texto que ela vai aprovar.');
     const doc = tipo === 'arquivo' ? c.documentos?.find((d) => d.id === dado.docId) : null;
     if (tipo === 'arquivo' && !doc) throw new Error('Escolha um arquivo guardado deste cliente.');
     if (doc) doc.visivel = true;
@@ -427,7 +427,7 @@ export function reenviarEntrega(clienteId, entregaId, dado, origem = 'painel') {
     if (e.estado !== 'ajustes') throw new Error('Só dá para reenviar uma entrega em que o cliente pediu ajustes.');
     e.ajustesUsados ||= 0; e.versao ||= 1;
     if (e.tipo === 'link' && dado.url) { if (!link(dado.url)) throw new Error('O link precisa começar com http:// ou https://.'); e.url = link(dado.url); }
-    if (e.tipo === 'texto' && corte(dado.texto, 8000)) e.texto = corte(dado.texto, 8000);
+    if (e.tipo === 'texto' && corte(dado.texto, 60000)) e.texto = corte(dado.texto, 60000);
     if (e.tipo === 'arquivo' && dado.docId) {
       const doc = c.documentos?.find((d) => d.id === dado.docId);
       if (!doc) throw new Error('Escolha um arquivo guardado deste cliente.');
@@ -530,11 +530,11 @@ export async function copiaDoPdf({ arquivos }) {
   try { anexos = prepararAnexos(arquivos || []); }
   catch (e) { return { erro: e.message }; }
   if (!anexos.partes.length) return { erro: 'Nenhum PDF pôde ser lido. Use PDF, Word ou imagem.' };
-  const sistema = 'Você transcreve uma copy (texto de marketing) de um arquivo. Devolva o texto COMPLETO, na ordem original, sem resumir, sem corrigir e sem comentar. Mantenha as quebras de linha e os parágrafos. Mantenha os títulos e subtítulos exatamente como estão, em caixa alta quando estiverem em caixa alta. Itens de lista começam com "• ". Não use markdown, asteriscos nem travessão novo.';
+  const sistema = 'Você transcreve uma copy (texto de marketing) de um arquivo. Devolva o texto COMPLETO, na ordem original, sem resumir, sem corrigir e sem comentar. Mantenha as quebras de linha e os parágrafos. Mantenha os títulos e subtítulos exatamente como estão, em caixa alta quando estiverem em caixa alta. Itens de lista começam com "• ". Não use markdown, asteriscos nem travessão novo. Ignore marcadores técnicos do arquivo, como "<PARSED TEXT FOR PAGE>" ou "<IMAGE FOR PAGE>": não os copie.';
   let ia;
-  try { ({ ia } = await pedirJsonIa(anexos.partes, { sistema, esquema: { type: 'object', additionalProperties: false, required: ['texto'], properties: { texto: { type: 'string' } } }, nome: 'copy_transcrita', tokens: 8000 })); }
+  try { ({ ia } = await pedirJsonIa(anexos.partes, { sistema, esquema: { type: 'object', additionalProperties: false, required: ['texto'], properties: { texto: { type: 'string' } } }, nome: 'copy_transcrita', tokens: 16000 })); }
   catch (e) { return { erro: 'A IA não respondeu: ' + e.message }; }
-  return { texto: String(ia.texto || '').trim().slice(0, 8000) };
+  return { texto: String(ia.texto || '').replace(/^.*<\s*(?:PARSED TEXT|IMAGE)[^>]*>.*$/gim, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 60000) };
 }
 
 /* ---------- Atualizar lead pela conversa ----------

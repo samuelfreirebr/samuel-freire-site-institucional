@@ -347,7 +347,7 @@ async function apiCrm(req, res, rota, origem) {
   // Entrega para o cliente aprovar: POST crm/<id>/entregas {projeto, titulo, tipo, url|texto|docId}.
   const en = rota.match(/^crm\/([a-f0-9]{12})\/entregas$/);
   if (en && req.method === 'POST') {
-    const dado = await lerJson(req, res, 65536);
+    const dado = await lerJson(req, res, 262144);
     if (dado === undefined) return;
     try { return json(res, await crm.enviarEntrega(en[1], String(dado.projeto || ''), dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
@@ -359,7 +359,7 @@ async function apiCrm(req, res, rota, origem) {
   }
   const re = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})\/reenviar$/);
   if (re && req.method === 'POST') {
-    const dado = await lerJson(req, res, 65536);
+    const dado = await lerJson(req, res, 262144);
     if (dado === undefined) return;
     try { return json(res, await crm.reenviarEntrega(re[1], re[2], dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
