@@ -314,6 +314,15 @@ async function apiCrm(req, res, rota, origem) {
     const d = await crm.lerComIa({ texto: form.campos.texto || '', arquivos: form.lista || [] });
     return json(res, d, d.erro ? (d.semChave ? 503 : 502) : 200);
   }
+  if (rota === 'crm/copia-pdf' && req.method === 'POST') {
+    let corpo;
+    try { corpo = await lerCorpo(req, 32 * 1024 * 1024); }
+    catch (e) { return json(res, { erro: 'O arquivo passa de 30 MB.' }, 413); }
+    const form = lerMultipart(corpo, req.headers['content-type']);
+    if (!form) return json(res, { erro: 'Envio inválido.' }, 400);
+    const d = await crm.copiaDoPdf({ arquivos: form.lista || [] });
+    return json(res, d, d.erro ? (d.semChave ? 503 : 502) : 200);
+  }
   // Atualizar lead pela conversa: mesmo envio do cadastro pela IA, outra resposta.
   if (rota === 'crm/ia-atualizar' && req.method === 'POST') {
     let corpo;

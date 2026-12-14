@@ -261,7 +261,7 @@ function pontosPedido(c, e, h) {
   return `<ol class="pa-pontos">${(h.itens || []).map((i, k) => `<li>
       <span class="pa-pontos__txt">${i.trecho ? `<q>${esc(i.trecho)}</q> ` : ''}${i.parte ? `<small>${esc(i.parte)}</small> ` : ''}${i.novo ? `<b>Trocar por:</b> ${esc(i.novo)}` : esc(i.texto)}</span>
       ${i.arquivo ? `<a class="mini" href="${arquivoDoc(c, i.arquivo)}" target="_blank" rel="noopener">Arquivo dela</a>` : ''}
-      ${i.regiao && e.tipo === 'link' ? `<button class="mini" type="button" data-ver-marca="${esc(e.id)}|${esc(h.em)}|${k}">Onde circulou</button>` : ''}</li>`).join('') || `<li><span class="pa-pontos__txt">${esc(h.comentario)}</span></li>`}</ol>`;
+      ${i.regiao && (e.tipo === 'link' || e.tipo === 'arquivo') ? `<button class="mini" type="button" data-ver-marca="${esc(e.id)}|${esc(h.em)}|${k}">Onde circulou</button>` : ''}</li>`).join('') || `<li><span class="pa-pontos__txt">${esc(h.comentario)}</span></li>`}</ol>`;
 }
 function ajustesHtml(c, e) {
   const rodadas = (e.historico || []).filter((h) => h.tipo === 'ajustes');
@@ -282,7 +282,7 @@ function verMarca(chave) {
   dlg.innerHTML = `<header class="pa-marca__topo"><b>Onde ela circulou</b><button class="mini" type="button" data-fechar-marca>Fechar</button></header>
     <p class="fc-dica">${item.parte ? 'Ela disse: ' + esc(item.parte) + '. ' : ''}Se ela rolou a página antes de circular, a marca fica mais acima ou abaixo do que aparece aqui.</p>
     <div class="pa-marca__quadro" style="width:${vw * fator}px;height:${vh * fator}px">
-      <iframe src="${esc(e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>
+      <iframe src="${esc(e.tipo === 'arquivo' ? arquivoDoc(ctx.cliente(), e.docId) : e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>
       ${item.traco?.length > 1 ? `<svg viewBox="0 0 1 1" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><polyline points="${item.traco.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#E5322D" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<i style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></i>`}
     </div>`;
   dlg.querySelector('[data-fechar-marca]').onclick = () => dlg.close();
@@ -307,9 +307,12 @@ function entregasHtml(c, p) {
         <div class="pa-tipos__op">${Object.entries(TIPO_ENTREGA).map(([k, v]) => `<label><input type="radio" name="tipo" value="${k}"${k === 'link' ? ' checked' : ''}><span>${v}</span></label>`).join('')}</div>
       </fieldset>
       <label class="pa-campo" data-so="link"><span>3. Link do site</span><input type="url" name="url" maxlength="2000" placeholder="https://"></label>
-      <label class="pa-campo" data-so="arquivo" hidden><span>3. Arquivo</span>
-        <select name="docId">${docs.length ? docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhum arquivo guardado (suba em Arquivos)</option>'}</select></label>
-      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui"></textarea></label>
+      <div class="pa-campo" data-so="arquivo" hidden><span>3. Arquivo (PDF ou imagem)</span>
+        <input type="file" name="arq" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
+        ${docs.length ? `<label class="pa-campo"><span>Ou use um que já está guardado</span><select name="docId"><option value="">Escolher um guardado</option>${docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('')}</select></label>` : '<input type="hidden" name="docId" value="">'}
+      </div>
+      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui ou carregue o PDF abaixo"></textarea>
+        <span class="pa-copia-pdf"><input type="file" name="copiaPdf" accept=".pdf,.docx,image/*" hidden><button class="mini" type="button" data-copia-pdf>${ico('doc').outerHTML}Carregar PDF da copy</button><small class="fc-dica" data-copia-estado></small></span></label>
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
       <div class="pa-envio__rodape">
@@ -364,12 +367,38 @@ function ligarEntregas(raiz) {
     f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     (f.tipo.value === 'texto' ? f.texto : f.url).focus();
   });
+  raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-copia-pdf]'); if (b) b.previousElementSibling.click(); });
+  raiz.addEventListener('change', async (e) => {
+    if (e.target.name !== 'copiaPdf' || !e.target.files[0]) return;
+    const f = e.target.form, arq = e.target.files[0], est = f.querySelector('[data-copia-estado]');
+    est.textContent = `Lendo ${arq.name}…`;
+    const fd = new FormData(); fd.append('arquivo', arq, arq.name);
+    try {
+      const r = await fetch('/api/crm/copia-pdf', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Não deu para ler o arquivo.');
+      f.texto.value = j.texto; est.textContent = 'Texto trazido. Confira abaixo antes de enviar.';
+    } catch (err) { est.textContent = ''; erro(err); }
+    e.target.value = '';
+  });
   raiz.addEventListener('submit', async (e) => {
     if (e.target.id !== 'pa-entrega') return;
     e.preventDefault();
     const f = e.target.elements, c = ctx.cliente(), p = atual(), reenvio = f.reenviar.value;
     const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, etapaId: f.etapaId.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value };
     try {
+      const arq = f.tipo.value === 'arquivo' && f.arq.files[0];
+      if (arq) {
+        ctx.avisar(`Guardando ${arq.name}…`);
+        const fd = new FormData();
+        fd.append('arquivo', arq, arq.name); fd.append('visivel', '1');
+        const u = await fetch(`/api/crm/${c.id}/documentos`, { method: 'POST', body: fd });
+        const uj = await u.json().catch(() => ({}));
+        if (!u.ok) throw new Error(uj.erro || 'Não deu para guardar o arquivo.');
+        const antes = new Set((c.documentos || []).map((d) => d.id));
+        corpo.docId = (uj.documentos || []).find((d) => !antes.has(d.id))?.id || '';
+        ctx.guardar(uj);
+      }
       const r = await fetch(`/api/crm/${c.id}/entregas${reenvio ? '/' + reenvio + '/reenviar' : ''}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'Não deu para enviar.');

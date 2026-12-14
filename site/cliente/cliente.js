@@ -86,7 +86,11 @@ const CHECK = '<svg class="cl-check" viewBox="0 0 52 52" aria-hidden="true"><cir
 const ROTULO = { pendente: 'Esperando sua aprovação', aprovada: 'Etapa finalizada', ajustes: 'Ajustes em andamento' };
 
 /* O site embutido dentro de uma "janela de navegador": bolinhas e endereço, para ela entender que é o site. */
+const urlDoc = (e) => `/cliente/api/documento/${encodeURIComponent(e.docId)}${verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''}`;
+const verNaTela = (e) => e.tipo === 'link' || (e.tipo === 'arquivo' && /\.(pdf|jpe?g|png|webp|gif)$/i.test(e.docNome || ''));
 function telaDoSite(e) {
+  if (e.tipo === 'arquivo') return `<div class="cl-nav"><div class="cl-nav__barra"><span class="cl-nav__bolas"><i></i><i></i><i></i></span><span class="cl-nav__url">${ico('doc')}<span>${esc(e.docNome)}</span></span></div>
+  <div class="cl-ent__tela cl-ent__tela--doc"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(urlDoc(e))}" title="${esc(e.titulo)}" loading="lazy"></iframe></div></div>`;
   let end = e.url; try { const u = new URL(e.url); end = u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch {}
   return `<div class="cl-nav"><div class="cl-nav__barra"><span class="cl-nav__bolas"><i></i><i></i><i></i></span><span class="cl-nav__url">${ico('cadeado')}<span>${esc(end)}</span></span></div>
   <div class="cl-ent__tela"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>`;
@@ -129,7 +133,7 @@ function decisaoHtml(e) {
     <div class="cl-ent__passo cl-aj" data-passo="ajustes" hidden>
       <p class="cl-aj__ajuda">${{ link: 'Toque em <b>Marcar no site</b>: a tela trava, circule o que quer mudar e conte o ajuste.', texto: 'Selecione um trecho do texto acima para comentar. Para um recado geral, use <b>Comentário geral</b>.', arquivo: 'Use <b>Comentário geral</b> para contar o que precisa mudar. Você pode falar (vira texto) ou anexar um arquivo.' }[e.tipo]}</p>
       <div class="cl-ent__acoes">
-        ${e.tipo === 'link' ? `<button type="button" class="cl-btn cl-btn--cheio" data-marcar>${MAIS}Marcar no site</button>` : ''}
+        ${verNaTela(e) ? `<button type="button" class="cl-btn cl-btn--cheio" data-marcar>${MAIS}Marcar no site</button>` : ''}
         <button type="button" class="cl-btn" data-comentar-geral>${MAIS}Comentário geral</button>
       </div>
       <ol class="cl-aj__lista"></ol>
@@ -169,7 +173,7 @@ const rodapeRevisao = (e, quem) => `<div class="cl-obs"><button type="button" cl
   <div class="cl-aj" data-passo="ajustes"><h4 class="cl-copia__lista-tit" data-lista-tit hidden>Seus ajustes</h4><ol class="cl-aj__lista"></ol></div>
   <div class="cl-ent__decisao cl-copia__barra">
     <span class="cl-copia__cont" data-cont></span>
-    <button type="button" class="cl-btn cl-btn--suave" data-aprovar-copia>${ico('check')}${quem === 'site' ? 'Aprovar o site' : 'Aprovar a copy'}</button>
+    <button type="button" class="cl-btn cl-btn--suave" data-aprovar-copia>${ico('check')}${quem === 'site' ? (e.tipo === 'arquivo' ? 'Aprovar o arquivo' : 'Aprovar o site') : 'Aprovar a copy'}</button>
     <button type="button" class="cl-btn cl-btn--cheio" data-enviar-ajustes disabled>Enviar ajustes</button>
     <small class="cl-copia__rod">${e.rodadas - e.ajustesUsados} de ${e.rodadas} rodadas de ajuste restantes</small>
   </div>`;
@@ -193,13 +197,13 @@ const siteHtml = (e) => {
   comprovantes.set(e.id, e);
   return `<article class="cl-cartao cl-entrega cl-copia cl-site" data-entrega="${esc(e.id)}" data-estado="pendente">
   ${cabRevisao(e, 'projeto')}
-  ${PASSOS_SITE}
+  ${e.tipo === 'arquivo' ? PASSOS_SITE.replace('Navegue com calma', 'Veja com calma').replace('Role o site como faria normalmente. Botões de contato ficam desativados.', 'Role o arquivo e leia com calma, página por página.') : PASSOS_SITE}
   <div class="cl-site__barra">
     <div class="cl-modo" role="group" aria-label="Modo"><button type="button" data-modo="navegar" aria-pressed="true">${ico('olho')}Navegar</button><button type="button" data-modo="circular" aria-pressed="false">${ico('editar')}Circular uma parte</button></div>
-    <a class="cl-site__fora" href="${esc(e.url)}" target="_blank" rel="noopener">${ico('abrir')}Abrir em outra aba</a>
+    <a class="cl-site__fora" href="${esc(e.tipo === 'arquivo' ? urlDoc(e) : e.url)}" target="_blank" rel="noopener">${ico('abrir')}Abrir em outra aba</a>
   </div>
   ${telaDoSite(e)}
-  <p class="cl-site__aviso">${ico('cadeado')}<span>Aqui os botões de contato (ligar, WhatsApp, e-mail) ficam desativados, mas formulários por etapas funcionam. Para abrir o site inteiro, use <b>Abrir em outra aba</b>. Os ajustes são sempre enviados por esta tela.</span></p>
+  <p class="cl-site__aviso">${ico('cadeado')}<span>${e.tipo === 'arquivo' ? 'Role o arquivo até a parte que quer mudar, toque em <b>Circular uma parte</b> e desenhe em volta. Os ajustes são sempre enviados por esta tela.' : 'Aqui os botões de contato (ligar, WhatsApp, e-mail) ficam desativados, mas formulários por etapas funcionam. Para abrir o site inteiro, use <b>Abrir em outra aba</b>. Os ajustes são sempre enviados por esta tela.'}</span></p>
   ${rodapeRevisao(e, 'site')}
 </article>`;
 };
@@ -274,7 +278,7 @@ function render(d) {
   if (revisar) {
     const e = projetos.flatMap((p) => p.entregas || []).find((x) => x.id === revisar);
     const vt = $('#voltar-topo'); vt.href = '/cliente/' + (verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''); vt.innerHTML = ico('voltar') + '<span>Voltar ao painel</span>'; vt.hidden = false;
-    $('#relatorio').innerHTML = (e ? (e.estado === 'pendente' && e.tipo === 'texto' ? copiaHtml(e) : e.estado === 'pendente' && e.tipo === 'link' ? siteHtml(e) : entregaHtml(e)) : '<p class="cl-vazio">Esta entrega não está mais disponível.</p>');
+    $('#relatorio').innerHTML = (e ? (e.estado === 'pendente' && e.tipo === 'texto' ? copiaHtml(e) : e.estado === 'pendente' && verNaTela(e) ? siteHtml(e) : entregaHtml(e)) : '<p class="cl-vazio">Esta entrega não está mais disponível.</p>');
     const copia = $('#relatorio .cl-copia'); if (copia) atualizarCopia(copia);
     const cartaoRev = $('#relatorio .cl-entrega[data-entrega]'); if (cartaoRev && e?.estado === 'pendente') restaurarRascunho(cartaoRev);
     return;

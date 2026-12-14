@@ -208,6 +208,8 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-envio { display: grid; gap: var(--sp-md); }
 .pa-campo { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .pa-campo > span, .pa-tipos > legend { padding: 0; font-size: var(--t-eyebrow); font-weight: var(--w-semi); color: var(--ink-2); }
+.pa-campo input[type=file] { width: 100%; box-sizing: border-box; padding: var(--sp-md); border: 1.5px dashed var(--line, #cfd2d8); border-radius: var(--r-md, 12px); background: var(--surface, #fff); font: inherit; cursor: pointer; }
+.pa-campo input[type=file]::file-selector-button { margin-right: var(--sp-md); padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink, #111); color: #fff; font: inherit; font-weight: var(--w-semi); cursor: pointer; }
 .pa-campo select, .pa-campo input[type=url], .pa-campo textarea { width: 100%; box-sizing: border-box; }
 .pa-tipos__op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pa-tipos > legend { margin-bottom: 6px; border: 0; }
@@ -449,3 +451,4 @@ body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selec
 .crm-box__topo + .fc-dica { margin-top: 0; margin-bottom: var(--sp-sm); }
 .crm-card-box:has(> .crm-box__topo + .fc-dica) { row-gap: var(--sp-sm); }
 .crm-card-box > .crm-box__topo + .fc-dica { margin-bottom: 0; }
+.pa-copia-pdf { display: flex; align-items: center; gap: var(--sp-sm); flex-wrap: wrap; }

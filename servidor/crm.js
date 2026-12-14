@@ -502,6 +502,21 @@ export async function lerComIa({ texto, arquivos }) {
   };
 }
 
+/* Copy que já está pronta em PDF: a IA só transcreve o texto inteiro, na ordem,
+   com as quebras de linha e os títulos como estão (caixa alta continua alta). */
+export async function copiaDoPdf({ arquivos }) {
+  if (!temChaveIa()) return { erro: 'A leitura do PDF precisa da OPENROUTER_API_KEY na stack.', semChave: true };
+  let anexos;
+  try { anexos = prepararAnexos(arquivos || []); }
+  catch (e) { return { erro: e.message }; }
+  if (!anexos.partes.length) return { erro: 'Nenhum PDF pôde ser lido. Use PDF, Word ou imagem.' };
+  const sistema = 'Você transcreve uma copy (texto de marketing) de um arquivo. Devolva o texto COMPLETO, na ordem original, sem resumir, sem corrigir e sem comentar. Mantenha as quebras de linha e os parágrafos. Mantenha os títulos e subtítulos exatamente como estão, em caixa alta quando estiverem em caixa alta. Itens de lista começam com "• ". Não use markdown, asteriscos nem travessão novo.';
+  let ia;
+  try { ({ ia } = await pedirJsonIa(anexos.partes, { sistema, esquema: { type: 'object', additionalProperties: false, required: ['texto'], properties: { texto: { type: 'string' } } }, nome: 'copy_transcrita', tokens: 8000 })); }
+  catch (e) { return { erro: 'A IA não respondeu: ' + e.message }; }
+  return { texto: String(ia.texto || '').trim().slice(0, 8000) };
+}
+
 /* ---------- Atualizar lead pela conversa ----------
    O Samuel solta a conversa exportada do WhatsApp (.txt ou .zip),
    um print, ou dita o que aconteceu. A IA acha o lead na lista e
