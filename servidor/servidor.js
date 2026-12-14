@@ -352,6 +352,11 @@ async function apiCrm(req, res, rota, origem) {
     try { return json(res, await crm.enviarEntrega(en[1], String(dado.projeto || ''), dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
+  const ap = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})$/);
+  if (ap && req.method === 'DELETE') {
+    try { return json(res, { cliente: await crm.apagarEntrega(ap[1], ap[2]) }); }
+    catch (e) { return json(res, { erro: e.message }, 404); }
+  }
   const re = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})\/reenviar$/);
   if (re && req.method === 'POST') {
     const dado = await lerJson(req, res, 65536);

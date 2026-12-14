@@ -8,7 +8,7 @@ import {
   dataCurta, quando, prazoTexto, iniciais, selo, whatsapp, abertas, atrasadas, proximaTarefa,
   diasNaEtapa, situacaoLead, ordenarTarefas, linhaTarefa, tarefasClickup, ligarLista, abrirTarefa, ligarBusca, copiar, salvarTarefa,
 } from '../comum.js?v=20261113c';
-import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261214b';
+import { iniciarProjeto, desenharProjeto } from './projeto-admin.js?v=20261214d';
 
 const [id, abaInicial] = decodeURIComponent(location.hash.slice(1)).split('&');
 let c = null, todos = [], etapas = [], origens = [], docs = { propostas: [], formularios: [] };
@@ -86,10 +86,6 @@ function desenharResumo() {
     ...c.materiais.filter((m) => m.estado === 'falta').map((m) => ({ txt: `Material: ${m.nome}`, apoio: 'Ainda não chegou' })),
     ...forms.filter((f) => !f.respondidoEm).map((f) => ({ txt: 'Briefing sem resposta', apoio: f.titulo || 'Formulário enviado' })),
   ];
-  $('#falta').innerHTML = falta.slice(0, 8).map((f) => `<li><span class="fc-falta${f.alerta ? ' atraso' : ''}">
-      <span class="crm-lista__txt"><b>${esc(f.txt)}</b><small>${esc(f.apoio || '')}</small></span></span></li>`).join('')
-    ;
-  $('#falta').closest('article').hidden = !falta.length;
 }
 
 /* ---------- Tarefas ---------- */

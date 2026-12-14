@@ -456,3 +456,5 @@ body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selec
 .cl-doc canvas, .cl-doc img { display: block; width: 100%; height: auto; background: #fff; }
 .cl-doc[data-estado=lendo]::before { content: 'Abrindo o arquivo…'; color: #fff; padding: 16px; }
 .cl-doc[data-estado=erro] { color: #fff; padding: 20px; }
+.pa-solta textarea { outline: 2px dashed var(--brand); background: var(--brand-wash, #fff4ee); }
+.pa-aprov__cab .pa-chip { margin-left: auto; }

@@ -347,6 +347,26 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
   });
 }
 
+/* Tira uma entrega da aprovação. Se era a única esperando aquela etapa, a etapa
+   volta ao normal. O arquivo guardado continua na ficha. */
+export function apagarEntrega(clienteId, entregaId) {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const p = c?.projetos?.find((x) => (x.entregas || []).some((e) => e.id === entregaId));
+    const e = p?.entregas.find((x) => x.id === entregaId);
+    if (!e) throw new Error('Entrega não encontrada.');
+    p.entregas = p.entregas.filter((x) => x.id !== entregaId);
+    const etapa = p.etapas.find((x) => x.id === e.etapaId);
+    if (etapa?.estado === 'aprovacao' && e.estado !== 'aprovada' && !p.entregas.some((x) => x.etapaId === etapa.id && x.estado !== 'aprovada')) etapa.estado = 'auto';
+    const agora = new Date().toISOString();
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega tirada da aprovação: ${e.titulo}.`, origem: 'painel', tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = agora;
+    await gravar(lista);
+    return c;
+  });
+}
+
 /* O cliente aprova ou pede ajustes. Aprovar finaliza a etapa ligada à
    entrega e não volta atrás. Ajustes gastam uma das 3 rodadas. */
 export function responderEntrega(clienteId, entregaId, estado, comentario, itens = [], assinatura = null) {

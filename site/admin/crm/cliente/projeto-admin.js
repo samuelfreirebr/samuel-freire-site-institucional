@@ -296,7 +296,7 @@ const CHIP_ENTREGA = { ajustes: 'Pediu ajustes', pendente: 'Esperando ela', apro
 function entregasHtml(c, p) {
   const docs = c.documentos || [];
   const lista = [...(p.entregas || [])].sort((a, b) => ORDEM_ENTREGA[a.estado] - ORDEM_ENTREGA[b.estado] || b.enviadaEm.localeCompare(a.enviadaEm)).map((e) => `<li data-estado="${e.estado}">
-      <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span></div>
+      <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span><button class="fc-ibtn" type="button" data-apagar-entrega="${esc(e.id)}" title="Tirar da aprovação" aria-label="Tirar ${esc(e.titulo)} da aprovação">${ico('apagar').outerHTML}</button></div>
       <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
@@ -312,8 +312,8 @@ function entregasHtml(c, p) {
         <input type="file" name="arq" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
         ${docs.length ? `<label class="pa-campo"><span>Ou use um que já está guardado</span><select name="docId"><option value="">Escolher um guardado</option>${docs.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('')}</select></label>` : '<input type="hidden" name="docId" value="">'}
       </div>
-      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui ou carregue o PDF abaixo"></textarea>
-        <span class="pa-copia-pdf"><input type="file" name="copiaPdf" accept=".pdf,.docx,image/*" hidden><button class="mini" type="button" data-copia-pdf>${ico('doc').outerHTML}Carregar PDF da copy</button><small class="fc-dica" data-copia-estado></small></span></label>
+      <label class="pa-campo" data-so="texto" hidden><span>3. Texto (copy)</span><textarea name="texto" rows="6" maxlength="8000" placeholder="Cole a copy aqui ou arraste o arquivo para cá (PDF, Word ou texto)"></textarea>
+        <span class="pa-copia-pdf"><input type="file" name="copiaPdf" accept=".pdf,.docx,.txt,.md,image/*" hidden><button class="mini" type="button" data-copia-pdf>${ico('doc').outerHTML}Escolher arquivo da copy</button><small class="fc-dica" data-copia-estado></small></span></label>
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
       <div class="pa-envio__rodape">
@@ -354,11 +354,21 @@ function ligarEntregas(raiz) {
     if (f?.id !== 'pa-entrega' || e.target.name !== 'tipo') return;
     mostrarCampo(f);
   });
-  raiz.addEventListener('click', (e) => {
+  raiz.addEventListener('click', async (e) => {
     const f = $('#pa-entrega');
     if (e.target.closest('[data-abrir-envio]')) { modoEntrega(f, null); return abrirEnvio(f, true); }
     if (e.target.closest('[data-fechar-envio]')) { modoEntrega(f, null); return abrirEnvio(f, false); }
     if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
+    const ap = e.target.closest('[data-apagar-entrega]');
+    if (ap) {
+      const en = atual().entregas.find((x) => x.id === ap.dataset.apagarEntrega);
+      if (!confirm(`Tirar "${en?.titulo}" da aprovação? Ela deixa de ver no painel dela.${en?.estado === 'aprovada' ? ' Esta já foi aprovada.' : ''}`)) return;
+      const r = await fetch(`/api/crm/${ctx.cliente().id}/entregas/${en.id}`, { method: 'DELETE' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return erro(new Error(j.erro || 'Não deu para apagar.'));
+      ctx.guardar(j.cliente); ctx.avisar('Entrega retirada da aprovação.');
+      return;
+    }
     const vm = e.target.closest('[data-ver-marca]');
     if (vm) return verMarca(vm.dataset.verMarca);
     const b = e.target.closest('[data-reenviar]');
@@ -369,18 +379,37 @@ function ligarEntregas(raiz) {
     (f.tipo.value === 'texto' ? f.texto : f.url).focus();
   });
   raiz.addEventListener('click', (e) => { const b = e.target.closest('[data-copia-pdf]'); if (b) b.previousElementSibling.click(); });
-  raiz.addEventListener('change', async (e) => {
-    if (e.target.name !== 'copiaPdf' || !e.target.files[0]) return;
-    const f = e.target.form, arq = e.target.files[0], est = f.querySelector('[data-copia-estado]');
+  // Copy pronta em arquivo: .txt e .md leem aqui mesmo; PDF, Word e imagem passam pela IA.
+  async function trazerCopia(f, arq) {
+    const est = f.querySelector('[data-copia-estado]');
+    if (!arq) return;
     est.textContent = `Lendo ${arq.name}…`;
-    const fd = new FormData(); fd.append('arquivo', arq, arq.name);
     try {
-      const r = await fetch('/api/crm/copia-pdf', { method: 'POST', body: fd });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.erro || 'Não deu para ler o arquivo.');
-      f.texto.value = j.texto; est.textContent = 'Texto trazido. Confira abaixo antes de enviar.';
+      let texto;
+      if (/\.(txt|md)$/i.test(arq.name)) texto = await arq.text();
+      else {
+        const fd = new FormData(); fd.append('arquivo', arq, arq.name);
+        const r = await fetch('/api/crm/copia-pdf', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.erro || 'Não deu para ler o arquivo.');
+        texto = j.texto;
+      }
+      f.texto.value = texto.trim().slice(0, 8000);
+      est.textContent = texto.length > 8000 ? 'O texto passa de 8.000 letras: veio só o começo. Divida em duas aprovações.' : 'Texto trazido. Confira abaixo antes de enviar.';
     } catch (err) { est.textContent = ''; erro(err); }
+  }
+  raiz.addEventListener('change', async (e) => {
+    if (e.target.name !== 'copiaPdf') return;
+    await trazerCopia(e.target.form, e.target.files[0]);
     e.target.value = '';
+  });
+  // Arrastar o arquivo para a caixa da copy (sem isso o navegador abria o arquivo e perdia o formulário).
+  raiz.addEventListener('dragover', (e) => { if (e.target.closest('[data-so=texto]')) { e.preventDefault(); e.target.closest('[data-so=texto]').classList.add('pa-solta'); } });
+  raiz.addEventListener('dragleave', (e) => e.target.closest('[data-so=texto]')?.classList.remove('pa-solta'));
+  raiz.addEventListener('drop', (e) => {
+    const z = e.target.closest('[data-so=texto]'); if (!z) return;
+    e.preventDefault(); z.classList.remove('pa-solta');
+    trazerCopia(z.closest('form'), e.dataTransfer.files[0]);
   });
   raiz.addEventListener('submit', async (e) => {
     if (e.target.id !== 'pa-entrega') return;
