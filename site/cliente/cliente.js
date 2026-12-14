@@ -526,21 +526,30 @@ function atualizarCopia(cartao) {
   const l = pontosDe(cartao), obs = temObs(cartao), total = l.length + (obs ? 1 : 0);
   const alvo = cartao.querySelector('[data-texto]');
   const t = textos.get(cartao.dataset.entrega) || '';
+  // Marcas de destaque (**) não aparecem na tela: busca o trecho no texto sem elas e volta para as posições originais.
+  const plano = []; let tp = '';
+  for (let i = 0; i < t.length; i++) { if (t[i] === '*' && t[i + 1] === '*') { i++; continue; } plano.push(i); tp += t[i]; }
   const marcas = [];
-  l.forEach((p, n) => { const i = p.trecho ? t.indexOf(p.trecho) : -1; if (i >= 0) marcas.push({ i, f: i + p.trecho.length, n }); });
+  l.forEach((p, n) => { const k = p.trecho ? tp.indexOf(p.trecho) : -1; if (k >= 0) marcas.push({ i: plano[k], f: plano[k + p.trecho.length - 1] + 1, n }); });
   const pedaco = (de, ate) => {   // texto de..ate com as marcas que caem nele
     let h = '', pos = de;
     for (const m of marcas.filter((m) => m.f > de && m.i < ate).sort((x, y) => x.i - y.i)) {
       const i = Math.max(m.i, pos), f = Math.min(m.f, ate); if (f <= i) continue;
       h += esc(t.slice(pos, i)) + `<mark data-n="${m.n}" tabindex="0" role="button" title="Ver este ajuste">${esc(t.slice(i, f))}${m.f <= ate ? `<sup>${m.n + 1}</sup>` : ''}</mark>`; pos = f;
     }
-    return h + esc(t.slice(pos, ate));
+    h += esc(t.slice(pos, ate));
+    let on = false;
+    h = h.replace(/\*\*/g, () => ((on = !on) ? '<b class="cl-g">' : '</b>'));
+    return on ? h + '</b>' : h;
   };
+  /* Linhas com sinal no começo ganham o desenho do PDF: # página, ## seção, ### item, > rótulo (onde fica no site),
+     ^ título do site, ~ nota. **destaque** vira a frase em cor da marca. */
+  const TAGS = { '#': ['h2', 'cl-copia__h cl-copia__h--pag'], '##': ['h3', 'cl-copia__h cl-copia__h--sec'], '###': ['h4', 'cl-copia__h cl-copia__h--item'], '>': ['p', 'cl-rot'], '^': ['p', 'cl-tit'], '~': ['p', 'cl-nota'] };
   let html = '';
   for (const b of t.matchAll(/[^\n]+(?:\n[^\n]+)*/g)) {
-    const txt = b[0], s = b.index, h = /^(#{1,3})\s+/.exec(txt);
+    const txt = b[0], s = b.index, h = /^(#{1,3}|>|\^|~)\s+/.exec(txt);
     const caps = !h && !txt.includes('\n') && txt.length <= 60 && txt === txt.toUpperCase() && /[A-ZÀ-Ú]/.test(txt) && !/[.!?:]$/.test(txt);
-    if (h) html += `<h${h[1].length + 1} class="cl-copia__h">${pedaco(s + h[0].length, s + txt.length)}</h${h[1].length + 1}>`;
+    if (h) { const [tag, cls] = TAGS[h[1]]; html += `<${tag} class="${cls}">${pedaco(s + h[0].length, s + txt.length)}</${tag}>`; }
     else if (caps) html += `<h2 class="cl-copia__h">${pedaco(s, s + txt.length)}</h2>`;
     else html += `<p>${pedaco(s, s + txt.length)}</p>`;
   }

@@ -369,6 +369,21 @@ export function publicarEntrega(clienteId, entregaId) {
   });
 }
 
+/* Rascunho ainda pode mudar de texto ou de título antes de ir para ela. */
+export function editarRascunho(clienteId, entregaId, dado) {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const e = c?.projetos?.flatMap((p) => p.entregas || []).find((x) => x.id === entregaId);
+    if (!e || e.estado !== 'rascunho') throw new Error('Só rascunho pode ser editado.');
+    if (e.tipo === 'texto' && corte(dado.texto, 60000)) e.texto = corte(dado.texto, 60000);
+    if (corte(dado.titulo, 200)) e.titulo = corte(dado.titulo, 200);
+    c.atualizadoEm = new Date().toISOString();
+    await gravar(lista);
+    return c;
+  });
+}
+
 /* Tira uma entrega da aprovação. Se era a única esperando aquela etapa, a etapa
    volta ao normal. O arquivo guardado continua na ficha. */
 export function apagarEntrega(clienteId, entregaId) {
