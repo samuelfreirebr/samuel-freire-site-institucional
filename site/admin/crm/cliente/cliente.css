@@ -452,3 +452,7 @@ body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selec
 .crm-card-box:has(> .crm-box__topo + .fc-dica) { row-gap: var(--sp-sm); }
 .crm-card-box > .crm-box__topo + .fc-dica { margin-bottom: 0; }
 .pa-copia-pdf { display: flex; align-items: center; gap: var(--sp-sm); flex-wrap: wrap; }
+.cl-doc { background: #2a2a2a; padding: 8px; display: grid; gap: 8px; min-height: 200px; }
+.cl-doc canvas, .cl-doc img { display: block; width: 100%; height: auto; background: #fff; }
+.cl-doc[data-estado=lendo]::before { content: 'Abrindo o arquivo…'; color: #fff; padding: 16px; }
+.cl-doc[data-estado=erro] { color: #fff; padding: 20px; }

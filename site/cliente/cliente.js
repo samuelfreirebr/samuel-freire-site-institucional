@@ -90,7 +90,7 @@ const urlDoc = (e) => `/cliente/api/documento/${encodeURIComponent(e.docId)}${ve
 const verNaTela = (e) => e.tipo === 'link' || (e.tipo === 'arquivo' && /\.(pdf|jpe?g|png|webp|gif)$/i.test(e.docNome || ''));
 function telaDoSite(e) {
   if (e.tipo === 'arquivo') return `<div class="cl-nav"><div class="cl-nav__barra"><span class="cl-nav__bolas"><i></i><i></i><i></i></span><span class="cl-nav__url">${ico('doc')}<span>${esc(e.docNome)}</span></span></div>
-  <div class="cl-ent__tela cl-ent__tela--doc"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(urlDoc(e))}" title="${esc(e.titulo)}" loading="lazy"></iframe></div></div>`;
+  <div class="cl-ent__tela cl-ent__tela--doc"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><div class="cl-doc" data-url="${esc(urlDoc(e))}" data-img="${/\.pdf$/i.test(e.docNome || '') ? '' : '1'}"></div></div></div>`;
   let end = e.url; try { const u = new URL(e.url); end = u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch {}
   return `<div class="cl-nav"><div class="cl-nav__barra"><span class="cl-nav__bolas"><i></i><i></i><i></i></span><span class="cl-nav__url">${ico('cadeado')}<span>${esc(end)}</span></span></div>
   <div class="cl-ent__tela"><div class="cl-marca" hidden><p class="cl-marca__dica">Circule o que quer mudar</p><svg class="cl-marca__svg"></svg></div><iframe src="${esc(e.url)}" title="${esc(e.titulo)}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>`;
@@ -280,6 +280,7 @@ function render(d) {
     const vt = $('#voltar-topo'); vt.href = '/cliente/' + (verCrm ? '?crm=' + encodeURIComponent(verCrm) : ''); vt.innerHTML = ico('voltar') + '<span>Voltar ao painel</span>'; vt.hidden = false;
     $('#relatorio').innerHTML = (e ? (e.estado === 'pendente' && e.tipo === 'texto' ? copiaHtml(e) : e.estado === 'pendente' && verNaTela(e) ? siteHtml(e) : entregaHtml(e)) : '<p class="cl-vazio">Esta entrega não está mais disponível.</p>');
     const copia = $('#relatorio .cl-copia'); if (copia) atualizarCopia(copia);
+    document.querySelectorAll('#relatorio .cl-doc').forEach((d) => import('/js/pdf-paginas.js?v=20261214a').then((m) => m.mostrarPdf(d, d.dataset.url, Boolean(d.dataset.img))));
     const cartaoRev = $('#relatorio .cl-entrega[data-entrega]'); if (cartaoRev && e?.estado === 'pendente') restaurarRascunho(cartaoRev);
     return;
   }

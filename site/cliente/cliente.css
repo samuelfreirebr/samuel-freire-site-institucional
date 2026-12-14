@@ -903,3 +903,7 @@ a.cl-entrega--resumo[data-estado="aprovada"]:hover { box-shadow: inset 0 0 0 2px
 @media (prefers-reduced-motion: reduce) { .tr-docs span, .tr-docs span em { animation: none; } }
 .cl-avatar { overflow: hidden; }
 .cl-avatar > img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+.cl-doc { background: #2a2a2a; padding: 8px; display: grid; gap: 8px; min-height: 200px; }
+.cl-doc canvas, .cl-doc img { display: block; width: 100%; height: auto; background: #fff; }
+.cl-doc[data-estado=lendo]::before { content: 'Abrindo o arquivo…'; color: #fff; padding: 16px; }
+.cl-doc[data-estado=erro] { color: #fff; padding: 20px; }

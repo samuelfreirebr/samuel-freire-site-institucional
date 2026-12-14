@@ -281,12 +281,13 @@ function verMarca(chave) {
   const disp = Math.min(innerWidth * 0.86, 1100), fator = Math.min(1, disp / vw);
   dlg.innerHTML = `<header class="pa-marca__topo"><b>Onde ela circulou</b><button class="mini" type="button" data-fechar-marca>Fechar</button></header>
     <p class="fc-dica">${item.parte ? 'Ela disse: ' + esc(item.parte) + '. ' : ''}Se ela rolou a página antes de circular, a marca fica mais acima ou abaixo do que aparece aqui.</p>
-    <div class="pa-marca__quadro" style="width:${vw * fator}px;height:${vh * fator}px">
-      <iframe src="${esc(e.tipo === 'arquivo' ? arquivoDoc(ctx.cliente(), e.docId) : e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>
+    <div class="pa-marca__quadro" style="width:${vw * fator}px;${e.tipo === 'arquivo' ? '' : `height:${vh * fator}px`}">
+      ${e.tipo === 'arquivo' ? '<div class="cl-doc"></div>' : `<iframe src="${esc(e.url)}" title="Site" style="width:${vw}px;height:${vh}px;transform:scale(${fator})"></iframe>`}
       ${item.traco?.length > 1 ? `<svg viewBox="0 0 1 1" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><polyline points="${item.traco.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#E5322D" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<i style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></i>`}
     </div>`;
   dlg.querySelector('[data-fechar-marca]').onclick = () => dlg.close();
   dlg.showModal();
+  if (e.tipo === 'arquivo') import('/js/pdf-paginas.js?v=20261214a').then((m) => m.mostrarPdf(dlg.querySelector('.cl-doc'), arquivoDoc(ctx.cliente(), e.docId), !/\.pdf$/i.test(ctx.cliente().documentos?.find((d) => d.id === e.docId)?.nome || '')));
 }
 
 const ORDEM_ENTREGA = { ajustes: 0, pendente: 1, aprovada: 2 };
