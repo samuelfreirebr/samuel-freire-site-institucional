@@ -352,6 +352,11 @@ async function apiCrm(req, res, rota, origem) {
     try { return json(res, await crm.enviarEntrega(en[1], String(dado.projeto || ''), dado, origem)); }
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
+  const pb = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})\/publicar$/);
+  if (pb && req.method === 'POST') {
+    try { return json(res, { cliente: await crm.publicarEntrega(pb[1], pb[2]) }); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
+  }
   const ap = rota.match(/^crm\/([a-f0-9]{12})\/entregas\/([a-z0-9]{1,20})$/);
   if (ap && req.method === 'DELETE') {
     try { return json(res, { cliente: await crm.apagarEntrega(ap[1], ap[2]) }); }
@@ -960,7 +965,7 @@ const servidor = http.createServer(async (req, res) => {
       let a;
       if (verSite || verCrm) {
         if (!liberado(req)) return json(res, { erro: 'Entre no painel para ver o painel do cliente.' }, 401);
-        a = { site: verSite || '', crm: verCrm || '', email: '' };
+        a = { site: verSite || '', crm: verCrm || '', email: '', previa: true };
       } else {
         a = await clientes.sessao(req);
         if (!a) return json(res, { erro: 'Entre com seu e-mail e senha.' }, 401);
@@ -972,7 +977,7 @@ const servidor = http.createServer(async (req, res) => {
       // Documento que o Samuel liberou para o cliente ver.
       const doc = rota.match(/^documento\/([a-z0-9]{1,20})$/);
       if (doc && req.method === 'GET' && a.crm) {
-        const d = (await crm.listar()).find((x) => x.id === a.crm)?.documentos?.find((x) => x.id === doc[1] && x.visivel);
+        const d = (await crm.listar()).find((x) => x.id === a.crm)?.documentos?.find((x) => x.id === doc[1] && (x.visivel || a.previa));
         return d ? servirDoc(res, a.crm, d) : texto(res, 'Documento não encontrado.', 404);
       }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);

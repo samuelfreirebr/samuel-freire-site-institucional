@@ -458,3 +458,6 @@ body .fc-abas button[aria-selected="true"] span, body .fc-abas button[aria-selec
 .cl-doc[data-estado=erro] { color: #fff; padding: 20px; }
 .pa-solta textarea { outline: 2px dashed var(--brand); background: var(--brand-wash, #fff4ee); }
 .pa-aprov__cab .pa-chip { margin-left: auto; }
+.pa-rascunho { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-sm); margin-top: var(--sp-sm); }
+.pa-rascunho span { color: var(--muted); font-size: var(--t-small, .875rem); margin-right: auto; }
+.pa-chip[data-estado=rascunho] { background: #fff4d6; color: #7a5b00; }

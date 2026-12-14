@@ -109,7 +109,7 @@ function limparEtapas(lista) {
 
 /* Entregas para o cliente aprovar (site em teste, copy, arquivo). Cada
    uma nasce "pendente"; o cliente responde aprovada ou ajustes. */
-export const ESTADOS_ENTREGA = ['pendente', 'aprovada', 'ajustes'];
+export const ESTADOS_ENTREGA = ['pendente', 'aprovada', 'ajustes', 'rascunho'];   // rascunho: o cliente ainda não vê
 export const TIPOS_ENTREGA = ['link', 'texto', 'arquivo'];
 export const RODADAS_AJUSTE = 3;   // contrato, cláusula 1.3: 3 rodadas de revisão por entrega
 /* Pontos de um pedido de ajuste: onde (região circulada no site, em
@@ -190,16 +190,16 @@ export function apagarDoc(clienteId, docId) {
 /* O que o cliente vê no /cliente: só os projetos marcados como
    visíveis e os documentos liberados. Nada de notas, valor, tarefas
    ou linha do tempo interna. */
-export function visaoDoCliente(c) {
+export function visaoDoCliente(c, previa = false) {
   return {
     nome: c.nome,
     foto: c.foto || '',
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
-      entregas: (p.entregas || []).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, assinatura, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, assinatura: assinatura ? { tipo: assinatura.tipo, nome: assinatura.nome, imagem: assinatura.imagem, em: assinatura.em } : null, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, novo: i.novo, parte: i.parte, texto: i.texto, temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
+      entregas: (p.entregas || []).filter((e) => previa || e.estado !== 'rascunho').map((e) => (e.estado === 'rascunho' ? { ...e, estado: 'pendente', titulo: 'Rascunho (só você vê): ' + e.titulo } : e)).map(({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao, ajustesUsados, assinatura, historico }) => ({ id, titulo, tipo, url, texto, docId, enviadaEm, estado, comentario, respondidaEm, etapaId, versao: versao || 1, ajustesUsados: ajustesUsados || 0, assinatura: assinatura ? { tipo: assinatura.tipo, nome: assinatura.nome, imagem: assinatura.imagem, em: assinatura.em } : null, historico: (historico || []).map((h) => ({ ...h, itens: (h.itens || []).map((i) => ({ id: i.id, regiao: i.regiao, trecho: i.trecho, novo: i.novo, parte: i.parte, texto: i.texto, temArquivo: Boolean(i.arquivo) })) })), rodadas: RODADAS_AJUSTE, etapa: p.etapas.find((x) => x.id === etapaId)?.titulo || '', docNome: c.documentos?.find((d) => d.id === docId)?.nome || '' })),
     })),
-    documentos: (c.documentos || []).filter((d) => d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
+    documentos: (c.documentos || []).filter((d) => previa || d.visivel).map(({ id, nome, tamanho, em }) => ({ id, nome, tamanho, em })),
   };
 }
 
@@ -334,16 +334,38 @@ export function enviarEntrega(clienteId, projetoId, dado, origem = 'painel') {
     if (tipo === 'texto' && !corte(dado.texto, 60000)) throw new Error('Escreva o texto que ela vai aprovar.');
     const doc = tipo === 'arquivo' ? c.documentos?.find((d) => d.id === dado.docId) : null;
     if (tipo === 'arquivo' && !doc) throw new Error('Escolha um arquivo guardado deste cliente.');
-    if (doc) doc.visivel = true;
+    const rascunho = Boolean(dado.rascunho);
+    if (doc && !rascunho) doc.visivel = true;
     const etapa = p.etapas.find((x) => x.id === dado.etapaId);
-    if (etapa) etapa.estado = 'aprovacao';
+    if (etapa && !rascunho) etapa.estado = 'aprovacao';
     const agora = new Date().toISOString();
-    const entrega = limparEntregas([{ ...dado, titulo, tipo, id: novoId(), etapaId: etapa?.id || '', enviadaEm: agora, estado: 'pendente', comentario: '', respondidaEm: '', versao: 1, ajustesUsados: 0, historico: [] }])[0];
+    const entrega = limparEntregas([{ ...dado, titulo, tipo, id: novoId(), etapaId: etapa?.id || '', enviadaEm: agora, estado: rascunho ? 'rascunho' : 'pendente', comentario: '', respondidaEm: '', versao: 1, ajustesUsados: 0, historico: [] }])[0];
     p.entregas = [...(p.entregas || []), entrega];
-    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega enviada para aprovação: ${titulo}.`, origem, tipo: 'evento' }].slice(-MAX_LINHA);
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: rascunho ? `Rascunho de aprovação criado: ${titulo}.` : `Entrega enviada para aprovação: ${titulo}.`, origem, tipo: 'evento' }].slice(-MAX_LINHA);
     c.atualizadoEm = agora;
     await gravar(lista);
     return { cliente: c, entrega };
+  });
+}
+
+/* Rascunho vira envio de verdade: o cliente passa a ver e a etapa fica em aprovação. */
+export function publicarEntrega(clienteId, entregaId) {
+  return naFila(async () => {
+    const lista = await listar();
+    const c = lista.find((x) => x.id === clienteId);
+    const p = c?.projetos?.find((x) => (x.entregas || []).some((e) => e.id === entregaId));
+    const e = p?.entregas.find((x) => x.id === entregaId);
+    if (!e || e.estado !== 'rascunho') throw new Error('Rascunho não encontrado.');
+    const agora = new Date().toISOString();
+    e.estado = 'pendente'; e.enviadaEm = agora;
+    const doc = e.tipo === 'arquivo' ? c.documentos?.find((d) => d.id === e.docId) : null;
+    if (doc) doc.visivel = true;
+    const etapa = p.etapas.find((x) => x.id === e.etapaId);
+    if (etapa) etapa.estado = 'aprovacao';
+    c.linha = [...(c.linha || []), { id: novoId(), data: agora, texto: `Entrega enviada para aprovação: ${e.titulo}.`, origem: 'painel', tipo: 'evento' }].slice(-MAX_LINHA);
+    c.atualizadoEm = agora;
+    await gravar(lista);
+    return c;
   });
 }
 

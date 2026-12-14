@@ -290,14 +290,15 @@ function verMarca(chave) {
   if (e.tipo === 'arquivo') import('/js/pdf-paginas.js?v=20261214a').then((m) => m.mostrarPdf(dlg.querySelector('.cl-doc'), arquivoDoc(ctx.cliente(), e.docId), !/\.pdf$/i.test(ctx.cliente().documentos?.find((d) => d.id === e.docId)?.nome || '')));
 }
 
-const ORDEM_ENTREGA = { ajustes: 0, pendente: 1, aprovada: 2 };
-const CHIP_ENTREGA = { ajustes: 'Pediu ajustes', pendente: 'Esperando ela', aprovada: 'Aprovada' };
+const ORDEM_ENTREGA = { rascunho: 0, ajustes: 1, pendente: 2, aprovada: 3 };
+const CHIP_ENTREGA = { rascunho: 'Rascunho', ajustes: 'Pediu ajustes', pendente: 'Esperando ela', aprovada: 'Aprovada' };
 
 function entregasHtml(c, p) {
   const docs = c.documentos || [];
   const lista = [...(p.entregas || [])].sort((a, b) => ORDEM_ENTREGA[a.estado] - ORDEM_ENTREGA[b.estado] || b.enviadaEm.localeCompare(a.enviadaEm)).map((e) => `<li data-estado="${e.estado}">
       <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span><button class="fc-ibtn" type="button" data-apagar-entrega="${esc(e.id)}" title="Tirar da aprovação" aria-label="Tirar ${esc(e.titulo)} da aprovação">${ico('apagar').outerHTML}</button></div>
       <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
+      ${e.estado === 'rascunho' ? `<div class="pa-rascunho"><span>Só você vê. Ela ainda não recebeu.</span><a class="mini" href="/cliente/?crm=${c.id}&revisar=${esc(e.id)}" target="_blank" rel="noopener">Ver como ela vê</a><button class="mini mini--ativo" type="button" data-publicar-entrega="${esc(e.id)}">Enviar para ela</button></div>` : ''}
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Aprovações</h3><button class="mini mini--ativo" type="button" data-abrir-envio${envioAberto ? ' hidden' : ''}>${ico('enviar').outerHTML}Enviar para aprovação</button></div>
@@ -317,7 +318,8 @@ function entregasHtml(c, p) {
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
       <div class="pa-envio__rodape">
-        <button class="pa-enviar" type="submit">Enviar para aprovação</button>
+        <button class="pa-enviar" type="submit" value="enviar">Enviar para aprovação</button>
+        <button class="mini" type="submit" value="rascunho">Salvar como rascunho</button>
         <button class="mini" type="button" data-cancelar-reenvio hidden>Cancelar reenvio</button>
         <button class="mini" type="button" data-fechar-envio>Fechar</button>
         <p class="fc-dica">Ela vê no painel dela e aprova ou pede ajustes (3 rodadas). Aprovar finaliza a etapa.${p.visivel ? '' : ' <b>Este projeto está escondido dela: marque "O cliente vê este projeto" mais abaixo.</b>'}</p>
@@ -359,6 +361,14 @@ function ligarEntregas(raiz) {
     if (e.target.closest('[data-abrir-envio]')) { modoEntrega(f, null); return abrirEnvio(f, true); }
     if (e.target.closest('[data-fechar-envio]')) { modoEntrega(f, null); return abrirEnvio(f, false); }
     if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
+    const pu = e.target.closest('[data-publicar-entrega]');
+    if (pu) {
+      const r = await fetch(`/api/crm/${ctx.cliente().id}/entregas/${pu.dataset.publicarEntrega}/publicar`, { method: 'POST' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return erro(new Error(j.erro || 'Não deu para enviar.'));
+      ctx.guardar(j.cliente); ctx.avisar('Enviada. Ela já vê no painel dela.');
+      return;
+    }
     const ap = e.target.closest('[data-apagar-entrega]');
     if (ap) {
       const en = atual().entregas.find((x) => x.id === ap.dataset.apagarEntrega);
@@ -415,7 +425,7 @@ function ligarEntregas(raiz) {
     if (e.target.id !== 'pa-entrega') return;
     e.preventDefault();
     const f = e.target.elements, c = ctx.cliente(), p = atual(), reenvio = f.reenviar.value;
-    const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, etapaId: f.etapaId.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value };
+    const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, etapaId: f.etapaId.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value, rascunho: e.submitter?.value === 'rascunho' };
     try {
       const arq = f.tipo.value === 'arquivo' && f.arq.files[0];
       if (arq) {

@@ -173,7 +173,7 @@ export async function painel(a, dias) {
   const d = { email: a.email };
   if (a.crm) {
     const c = (await crm.listar()).find((x) => x.id === a.crm);
-    if (c) d.cliente = crm.visaoDoCliente(c);
+    if (c) d.cliente = crm.visaoDoCliente(c, Boolean(a.previa));
   }
   if (a.site) {
     const r = await metricas.resumo(a.site, dias);
