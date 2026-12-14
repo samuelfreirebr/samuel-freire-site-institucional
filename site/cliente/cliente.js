@@ -249,6 +249,7 @@ function render(d) {
   const quem = d.cliente?.nome || d.site?.nome || '';
   $('#ola-nome').textContent = quem.split(/\s+/)[0] || 'tudo bem';
   $('#eu-nome').textContent = quem;
+  if (d.cliente?.cor) document.documentElement.style.setProperty('--cl-destaque', d.cliente.cor);
   $('#eu-ini').innerHTML = d.cliente?.foto ? `<img src="${esc(d.cliente.foto)}" alt="">` : '';
   if (!d.cliente?.foto) $('#eu-ini').textContent = quem.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   $('#eu-email').textContent = d.email || (comoSamuel ? 'Visto pelo Samuel' : '');

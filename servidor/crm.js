@@ -194,6 +194,7 @@ export function visaoDoCliente(c, previa = false) {
   return {
     nome: c.nome,
     foto: c.foto || '',
+    cor: c.corMarca || '',
     projetos: (c.projetos || []).filter((p) => p.visivel && p.etapas?.length).map((p) => ({
       id: p.id, nome: p.nome, inicio: p.inicio, prazo: p.prazo, aviso: p.aviso,
       etapas: p.etapas.map(({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota }) => ({ id, titulo, fase, quem, aprova, inicio, fim, estado, nota })),
@@ -244,6 +245,7 @@ function limpar(d) {
     propostas: [...new Set((Array.isArray(d.propostas) ? d.propostas : []).map((x) => corte(x, 61)).filter((x) => /^[a-z0-9][a-z0-9-]{1,60}$/.test(x)))].slice(0, 30),
     drive: link(d.drive),   // pasta do Drive com os materiais do cliente
     // Foto ou logo do cliente, já reduzida pelo navegador (círculo do painel). Só imagem em base64, até ~120 KB.
+    corMarca: /^#[0-9a-fA-F]{6}$/.test(d.corMarca || '') ? d.corMarca : '',   // cor da marca do cliente: destaque da copy
     foto: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.foto || '') && d.foto.length < 120000 ? d.foto : '',
     materiais: (Array.isArray(d.materiais) ? d.materiais : []).slice(0, 100).map((m) => ({
       id: idDe(m.id), nome: corte(m.nome, 200), estado: m.estado === 'recebido' ? 'recebido' : 'falta', link: link(m.link),

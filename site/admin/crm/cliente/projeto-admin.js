@@ -298,7 +298,7 @@ function entregasHtml(c, p) {
   const lista = [...(p.entregas || [])].sort((a, b) => ORDEM_ENTREGA[a.estado] - ORDEM_ENTREGA[b.estado] || b.enviadaEm.localeCompare(a.enviadaEm)).map((e) => `<li data-estado="${e.estado}">
       <div class="pa-aprov__cab"><b>${esc(e.titulo)}</b><span class="pa-chip" data-estado="${e.estado}">${CHIP_ENTREGA[e.estado]}</span><button class="fc-ibtn" type="button" data-apagar-entrega="${esc(e.id)}" title="Tirar da aprovação" aria-label="Tirar ${esc(e.titulo)} da aprovação">${ico('apagar').outerHTML}</button></div>
       <small>${esc(TIPO_ENTREGA[e.tipo])} · versão ${e.versao || 1} · ajustes usados: ${e.ajustesUsados || 0} de ${RODADAS}${e.estado === 'aprovada' && e.etapaId ? ' · etapa finalizada' : ''}${e.assinatura ? ` · assinado por ${esc(e.assinatura.nome || 'desenho')}` : ''}</small>
-      ${e.estado === 'rascunho' ? `<div class="pa-rascunho"><span>Só você vê. Ela ainda não recebeu.</span><a class="mini" href="/cliente/?crm=${c.id}&revisar=${esc(e.id)}" target="_blank" rel="noopener">Ver como ela vê</a><button class="mini mini--ativo" type="button" data-publicar-entrega="${esc(e.id)}">Enviar para ela</button></div>` : ''}
+      ${e.estado === 'rascunho' ? `<div class="pa-rascunho"><span>Só você vê. Ela ainda não recebeu.</span><a class="mini" href="/cliente/?crm=${c.id}&revisar=${esc(e.id)}" target="_blank" rel="noopener">Ver como ela vê</a>${e.tipo === 'texto' ? `<button class="mini" type="button" data-editar-rascunho="${esc(e.id)}">Editar texto</button>` : ''}<button class="mini mini--ativo" type="button" data-publicar-entrega="${esc(e.id)}">Enviar para ela</button></div>` : ''}
       ${ajustesHtml(c, e)}</li>`).join('');
   return `<article class="crm-card-box">
     <div class="crm-box__topo"><h3>Aprovações</h3><button class="mini mini--ativo" type="button" data-abrir-envio${envioAberto ? ' hidden' : ''}>${ico('enviar').outerHTML}Enviar para aprovação</button></div>
@@ -317,6 +317,7 @@ function entregasHtml(c, p) {
         <span class="pa-copia-pdf"><input type="file" name="copiaPdf" accept=".pdf,.docx,.txt,.md,image/*" hidden><button class="mini" type="button" data-copia-pdf>${ico('doc').outerHTML}Escolher arquivo da copy</button><small class="fc-dica" data-copia-estado></small></span></label>
       <input type="hidden" name="titulo" value="">
       <input type="hidden" name="reenviar" value="">
+      <input type="hidden" name="editarRascunho" value="">
       <div class="pa-envio__rodape">
         <button class="pa-enviar" type="submit" value="enviar">Enviar para aprovação</button>
         <button class="mini" type="submit" value="rascunho">Salvar como rascunho</button>
@@ -348,6 +349,7 @@ function modoEntrega(f, e) {
   mostrarCampo(f);
   f.querySelector('.pa-enviar').textContent = e ? `Reenviar versão ${(e.versao || 1) + 1}` : 'Enviar para aprovação';
   f.querySelector('[data-cancelar-reenvio]').hidden = !e;
+  f.editarRascunho.value = ''; f.querySelector('[value=rascunho]').hidden = false;
 }
 
 function ligarEntregas(raiz) {
@@ -361,6 +363,18 @@ function ligarEntregas(raiz) {
     if (e.target.closest('[data-abrir-envio]')) { modoEntrega(f, null); return abrirEnvio(f, true); }
     if (e.target.closest('[data-fechar-envio]')) { modoEntrega(f, null); return abrirEnvio(f, false); }
     if (e.target.closest('[data-cancelar-reenvio]')) return modoEntrega(f, null);
+    const er = e.target.closest('[data-editar-rascunho]');
+    if (er) {
+      const en = atual().entregas.find((x) => x.id === er.dataset.editarRascunho);
+      modoEntrega(f, null);
+      f.editarRascunho.value = en.id; f.tipo.value = 'texto'; f.querySelector('.pa-tipos').disabled = true; f.etapaId.disabled = true;
+      f.texto.value = en.texto || ''; f.titulo.value = en.titulo;
+      mostrarCampo(f); abrirEnvio(f, true);
+      f.querySelector('.pa-enviar').textContent = 'Salvar texto do rascunho';
+      f.querySelector('[value=rascunho]').hidden = true;
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const pu = e.target.closest('[data-publicar-entrega]');
     if (pu) {
       const r = await fetch(`/api/crm/${ctx.cliente().id}/entregas/${pu.dataset.publicarEntrega}/publicar`, { method: 'POST' });
@@ -425,6 +439,15 @@ function ligarEntregas(raiz) {
     if (e.target.id !== 'pa-entrega') return;
     e.preventDefault();
     const f = e.target.elements, c = ctx.cliente(), p = atual(), reenvio = f.reenviar.value;
+    if (f.editarRascunho.value) {
+      try {
+        const r = await fetch(`/api/crm/${c.id}/entregas/${f.editarRascunho.value}/rascunho`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto: f.texto.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.erro || 'Não deu para salvar.');
+        envioAberto = false; ctx.guardar(j.cliente); ctx.avisar('Texto do rascunho salvo.');
+      } catch (err) { erro(err); }
+      return;
+    }
     const corpo = { projeto: p.id, titulo: f.titulo.value.trim(), tipo: f.tipo.value, etapaId: f.etapaId.value, url: f.url.value.trim(), texto: f.texto.value, docId: f.docId.value, rascunho: e.submitter?.value === 'rascunho' };
     try {
       const arq = f.tipo.value === 'arquivo' && f.arq.files[0];
