@@ -229,6 +229,7 @@ function perguntaEl(b, q, qi) {
       q.obrigatoria ? h('span', { class: 'br-obr' }, 'obrigatória') : null,
       q.se ? h('span', { class: 'br-cond' }, 'se ' + [].concat(q.se.valor || '').join(' ou ')) : null,
       h('span', { class: 'br-q__tipo' }, tipoRot),
+      fixa ? null : h('button', { type: 'button', class: 'br-q__apagar', title: 'Apagar pergunta', 'aria-label': 'Apagar pergunta', onclick: (e) => { e.preventDefault(); e.stopPropagation(); b.perguntas.splice(qi, 1); pintar(); } }, ico('apagar')),
       h('span', { class: 'br-q__seta', 'aria-hidden': 'true' }, '+')),
     h('div', { class: 'br-q__corpo' },
       h('label', { class: 'br-campo' }, h('span', {}, 'Pergunta'), enun),

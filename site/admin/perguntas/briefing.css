@@ -104,6 +104,12 @@ html:has(body.br) { height: auto; }
   color: var(--brand); background: var(--brand-wash); padding: .15em .6em; border-radius: var(--radius-pill); flex: none;
 }
 .br-q__seta { flex: none; width: 1.5rem; text-align: center; color: var(--muted); font-size: 1.1rem; transition: transform var(--d-base) var(--ease-out); }
+.br-q__apagar {
+  flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); cursor: pointer;
+  transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+}
+.br-q__apagar:hover, .br-q__apagar:focus-visible { background: var(--brand-wash); color: var(--brand); }
 .br-q[open] .br-q__seta { transform: rotate(45deg); color: var(--brand); }
 .br-q[open] summary { background: var(--bg-2); }
 @media (max-width: 620px) { .br-q__tipo { display: none; } }
