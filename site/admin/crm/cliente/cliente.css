@@ -173,7 +173,7 @@ body.com-casca .pa-checar li input[type=date] { flex: 0 0 11rem; width: 11rem; }
 .pa-quem label { display: inline-flex; align-items: center; gap: .4em; padding: .45em .9em; border: var(--hair) solid var(--line-2); border-radius: var(--radius-pill); cursor: pointer; font-size: var(--t-small); }
 .pa-quem label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .pa-quem input { position: absolute; opacity: 0; pointer-events: none; }
-.pa-jan__acoes { display: flex; justify-content: space-between; gap: var(--sp-sm); }
+.pa-jan__acoes { display: flex; justify-content: flex-end; gap: var(--sp-sm); }
 .pa-previa .pj-cartao { border: var(--hair) solid var(--line); }
 .pj-cab h3::before { content: none !important; }
 

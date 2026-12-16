@@ -123,7 +123,7 @@ function formNovo(c) {
 
 const JANELA = `<dialog id="pa-jan" class="pa-jan" aria-labelledby="pa-jan-tit">
   <form method="dialog" id="pa-jan-form">
-    <header class="modal__topo"><b id="pa-jan-tit">Etapa</b><button class="mini" type="button" data-fechar>Fechar</button></header>
+    <header class="modal__topo"><b id="pa-jan-tit">Etapa</b><button class="mini mini--perigo" type="button" data-tirar>Apagar etapa</button><button class="mini" type="button" data-fechar>Fechar</button></header>
     <div class="modal__corpo pa-jan__corpo">
       <label><span>Etapa</span><input type="text" name="titulo" maxlength="200" required></label>
       <div class="linha linha--2">
@@ -139,7 +139,6 @@ const JANELA = `<dialog id="pa-jan" class="pa-jan" aria-labelledby="pa-jan-tit">
       <label><span>Nota para o cliente</span><textarea name="nota" rows="3" maxlength="2000" placeholder="O que o cliente precisa saber nesta etapa (opcional)"></textarea></label>
       <datalist id="pa-fases"></datalist>
       <div class="pa-jan__acoes">
-        <button class="mini mini--perigo" type="button" data-tirar>Tirar etapa</button>
         <button class="mini mini--ativo" type="submit">Salvar</button>
       </div>
     </div>
@@ -171,7 +170,7 @@ function ligarJanela() {
   });
   jan.querySelector('[data-tirar]').onclick = () => {
     const p = structuredClone(atual()), e = p.etapas.find((x) => x.id === editando);
-    if (!confirm(`Tirar a etapa "${e.titulo}"?`)) return;
+    if (!confirm(`Apagar a etapa "${e.titulo}"?`)) return;
     p.etapas = p.etapas.filter((x) => x.id !== editando);
     salvarProjeto(p).then(() => jan.close()).catch(erro);
   };
