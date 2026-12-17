@@ -1315,7 +1315,7 @@ if (plantadas.length) console.log('propostas instaladas:', plantadas.join(', '))
 
 servidor.listen(PORTA, () => {
   relatorios.ligar();
-  lembretes.iniciar();   // lista do dia no celular às 8h e o que falta às 14h
+  // lembretes.iniciar();   // desligado em 17/12/2026 a pedido do Samuel (lista das 8h e das 14h no celular)
   console.log(`site em http://localhost:${PORTA}`);
   console.log(`arquivos:  ${SITE}`);
   console.log(`dados:     ${dados.RAIZ_DADOS}`);
