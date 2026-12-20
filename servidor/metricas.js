@@ -94,6 +94,20 @@ export async function apagarSite(id) {
   await fs.rename(arq, path.join(PASTA, `${id}.apagado-${Date.now()}.json`)).catch(() => {});
 }
 
+/* Zera os números do site (ex.: saiu da prévia e foi publicado no domínio
+   dele). Nada some: o arquivo vira <id>.zerado-<data>.json na mesma pasta.
+   Os testes também saem, porque contavam sobre os números antigos. */
+export async function zerar(id) {
+  const site = (await listarSites()).find((s) => s.id === id);
+  if (!site) throw new Error('Site não encontrado.');
+  clearTimeout(timers.get(id)); cache.delete(id);
+  const arq = path.join(PASTA, id + '.json');
+  await fs.rename(arq, path.join(PASTA, `${id}.zerado-${Date.now()}.json`)).catch(() => {});
+  site.testes = [];
+  await gravarLista();
+  return site;
+}
+
 /* ---------- dados por site ---------- */
 
 const cache = new Map();     // id -> { dias: { 'AAAA-MM-DD': {...} } }

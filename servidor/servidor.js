@@ -461,6 +461,12 @@ async function api(req, res, url) {
     if (dado === undefined) return;
     return json(res, { apagados: await clientes.apagarLeads(ml[1], dado.ids) });
   }
+  // Zerar os números do site (só o Samuel logado: DELETE com a chave do Claude volta 403).
+  const mz = rota.match(/^metricas\/([a-z0-9-]+)\/numeros$/);
+  if (mz && req.method === 'DELETE') {
+    try { return json(res, { site: await metricas.zerar(mz[1]) }); }
+    catch (e) { return json(res, { erro: e.message }, 404); }
+  }
   if (rota.startsWith('metricas/') && req.method === 'DELETE') {
     try { await metricas.apagarSite(rota.slice('metricas/'.length)); return json(res, { ok: true }); }
     catch (e) { return json(res, { erro: e.message }, 404); }

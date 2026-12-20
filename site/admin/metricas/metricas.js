@@ -112,6 +112,7 @@ function barraTestes(site) {
       <a class="mini" href="/cliente/?site=${encodeURIComponent(site.id)}" target="_blank" rel="noopener">Ver painel do cliente</a>
       <button type="button" class="mini" data-acao="acesso-cliente">${acesso ? 'Login e senha' : 'Criar login'}</button>
       <button type="button" class="mini" data-acao="novo-teste">+ Teste</button>
+      <button type="button" class="mini" data-acao="zerar">Zerar números</button>
     </div>
     ${chips}
   </div>`;
@@ -214,6 +215,14 @@ $('#relatorio').addEventListener('click', async (e) => {
     return aviso(acesso ? 'Link e login copiados. A senha você manda à parte.' : 'Link copiado. Crie o login do cliente.');
   }
   if (ac.dataset.acao === 'acesso-cliente') return abrirSite(site.id);
+  if (ac.dataset.acao === 'zerar') {
+    if (!confirm(`Zerar todos os números de "${site.nome}"? O painel (seu e do cliente) volta a contar do zero a partir de agora. Os números antigos ficam guardados no servidor.`)) return;
+    try {
+      const r = await api(`metricas/${encodeURIComponent(site.id)}/numeros`, { method: 'DELETE' });
+      atualizarSite(r.site); teste = ''; carregar();
+      return aviso('Números zerados. A contagem começa agora.');
+    } catch (err) { if (err.message) aviso(err.message, 'erro'); return; }
+  }
   const nome = prompt('Nome do novo teste (ele conta a partir de hoje):', `Teste ${(site.testes || []).length + 1}`);
   if (nome === null) return;
   try {
