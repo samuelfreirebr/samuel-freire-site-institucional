@@ -10,6 +10,7 @@
 import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
 import { iniciarTour, abrirTour } from './tour.js?v=20261213c';
+import { blogHtml, ligarBlog } from './blog.js?v=20261221a';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -261,6 +262,7 @@ function render(d) {
     d.cliente?.documentos?.length && ['#docs', 'doc', 'Documentos'],
     d.site && ['#numeros', 'numeros', 'Números do site'],
     d.site && ['#pedidos', 'pedidos', 'Pedidos'],
+    d.blog && ['#blog', 'editar', 'Blog'],
     temProjeto && ['#tour', 'ajuda', 'Como funciona'],
   ].filter(Boolean);
   $('#menu').innerHTML = itens.map(([href, icone, nome], i) => `<a class="cl-item" href="${href}"${i ? '' : ' aria-current="true"'}>${ico(icone)}<span>${nome}</span></a>`).join('');
@@ -299,7 +301,8 @@ function render(d) {
       ? leads.map(leadHtml).join('')
       : `<li class="cl-vazio">${dias === 'max' ? 'Nenhum pedido ainda.' : `Nenhum pedido nos últimos ${dias} dias.`} Os pedidos de orçamento do seu site aparecem aqui.</li>`}</ul>
   </section>`;
-  $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos });
+  const blog = d.blog ? blogHtml(d.blog, verSite || d.blog.site, Boolean(comoSamuel)) : '';
+  $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos + blog });
 }
 
 async function carregar() {
@@ -327,6 +330,9 @@ $('#form-entrar').addEventListener('submit', async (e) => {
   } catch (err) { $('#erro-entrar').textContent = err.message; }
   finally { botao.disabled = false; }
 });
+
+ligarBlog($('#relatorio'), async (msg) => { await carregar(); document.querySelector('#blog')?.scrollIntoView({ block: 'start' }); if (msg) mostrarAviso(msg); });
+function mostrarAviso(msg) { const p = document.createElement('p'); p.className = 'cl-dica cl-blog-aviso'; p.textContent = msg; document.querySelector('#blog .cl-bloco__cab')?.after(p); setTimeout(() => p.remove(), 8000); }
 
 $('#sair').addEventListener('click', async () => { await api('sair', { method: 'POST' }).catch(() => {}); mostrar('entrar'); });
 

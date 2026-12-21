@@ -27,6 +27,10 @@
 #    TOKEN_CLAUDE       chave que o Claude usa no painel inteiro pela
 #                       API (cabeçalho x-token): lê, cria e edita,
 #                       nunca apaga. Sem ela: só o painel com login.
+#    GITHUB_TOKEN_BLOG  chave do GitHub (fine-grained, Contents: read and
+#                       write nos repositórios dos sites com blog). Avisa o
+#                       robô do site na hora em que o cliente publica um post.
+#                       Sem ela: o post entra na próxima rodada (até 6 h).
 #
 #  A imagem vem do ghcr.io, montada pela Action a cada push na
 #  main. Para atualizar: git push → Action verde → Update the
@@ -70,6 +74,8 @@ services:
       # Chave do Claude para usar a API do painel (cabeçalho x-token):
       # tudo menos apagar. Vazia, só o painel com login.
       - TOKEN_CLAUDE=${TOKEN_CLAUDE:-}
+      # Blog dos clientes: avisa o GitHub do site quando sai post novo.
+      - GITHUB_TOKEN_BLOG=${GITHUB_TOKEN_BLOG:-}
       # Chaves pessoais do ClickUp (Settings > Apps > API Token), uma por conta.
       - CLICKUP_TOKEN_ETRIA=${CLICKUP_TOKEN_ETRIA:-}
       - CLICKUP_TOKEN_EDA=${CLICKUP_TOKEN_EDA:-}

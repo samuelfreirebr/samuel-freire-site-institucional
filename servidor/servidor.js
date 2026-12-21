@@ -61,6 +61,7 @@ import * as novidades from './novidades.js';
 import * as push from './push.js';
 import * as metricas from './metricas.js';
 import * as clientes from './clientes.js';
+import * as blog from './blog.js';
 import * as relatorios from './relatorios.js';
 import * as lembretes from './lembretes.js';
 
@@ -950,6 +951,17 @@ const servidor = http.createServer(async (req, res) => {
       return enviarCorpo(res, erro ? 400 : 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors }, JSON.stringify(erro ? { erro } : { ok: true }));
     }
 
+    /* --- Blog dos sites dos clientes: aberto, só o que já está publicado.
+       O robô do GitHub do site lê daqui para montar as páginas. --- */
+    const bl = caminho.match(/^\/b\/([a-z0-9-]{1,40})\/(posts\.json|img\/([^/]+))$/);
+    if (bl && req.method === 'GET') {
+      if (!blog.temBlog(bl[1])) return texto(res, 'Não encontrado.', 404);
+      if (bl[2] === 'posts.json') return json(res, await blog.publicados(bl[1]));
+      const foto = blog.caminhoFoto(bl[1], bl[3]);
+      if (!foto || !(await fs.stat(foto).catch(() => null))) return texto(res, 'Imagem não encontrada.', 404);
+      return enviarArquivo(req, res, foto, 'public, max-age=31536000, immutable', { 'x-robots-tag': 'noindex' });
+    }
+
     /* --- Painel do cliente: login próprio, só o site dele --- */
     if (caminho === '/cliente') {
       res.writeHead(308, { location: '/cliente/', 'cache-control': 'no-store' });
@@ -985,7 +997,7 @@ const servidor = http.createServer(async (req, res) => {
       }
       if (rota === 'painel' && req.method === 'GET') {
         const d = await clientes.painel(a, url.searchParams.get('dias'));
-        return d ? json(res, { ...d, transcricao: temChaveAudio() }) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
+        return d ? json(res, { ...d, blog: a.site ? await blog.listar(a.site) : null, transcricao: temChaveAudio() }) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
       }
       // Documento que o Samuel liberou para o cliente ver.
       const doc = rota.match(/^documento\/([a-z0-9]{1,20})$/);
@@ -1039,6 +1051,19 @@ const servidor = http.createServer(async (req, res) => {
           push.avisar({ titulo: entrega.estado === 'aprovada' ? '✅ Entrega aprovada' : '✏️ Ajustes pedidos', texto: `${cliente.nome}: ${entrega.titulo}`.slice(0, 300), url: `/admin/crm/cliente/#${cliente.id}` }).catch(() => {});
           return json(res, { ok: true });
         } catch (e) { return json(res, { erro: e.message }, 400); }
+      }
+      /* Post do blog: multipart, campo "dados" (JSON) e as fotos novas
+         em "foto" (várias, na ordem). Publicar ou tirar do ar é o mesmo envio. */
+      if (rota === 'blog' && req.method === 'POST') {
+        if (!blog.temBlog(a.site)) return json(res, { erro: 'O blog não está ligado neste painel.' }, 400);
+        let corpo;
+        try { corpo = await lerCorpo(req, 13 * blog.LIMITE_FOTO); }
+        catch (e) { return json(res, { erro: 'As fotos passam do limite. Mande menos fotos por vez.' }, 413); }
+        const form = lerMultipart(corpo, req.headers['content-type']);
+        let dado;
+        try { dado = JSON.parse(form?.campos?.dados || ''); } catch { return json(res, { erro: 'Envio inválido.' }, 400); }
+        try { return json(res, await blog.salvar(a.site, dado, form.lista.filter((f) => f.campo === 'foto'))); }
+        catch (e) { return json(res, { erro: e.message }, 400); }
       }
       if (rota.startsWith('push/') && !a.site) return json(res, { erro: 'Os avisos são dos pedidos do site, que ainda não está ligado a este painel.' }, 400);
       /* Notificações no celular do cliente (Web Push, só do site dele). */

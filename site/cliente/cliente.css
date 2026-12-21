@@ -920,3 +920,34 @@ body.cl-revisando .cl-rel { max-width: 1180px; }
 .cl-copia__texto .cl-nota { margin: .5em 0; padding: .7em 1em; background: var(--nv-claro, #f4f5f6); border-left: 3px solid var(--ink); border-radius: 0 10px 10px 0; font-size: .92rem; color: var(--ink-2, #4a5160); }
 .cl-copia__texto .cl-g { color: var(--cl-destaque, var(--ink)); font-weight: 800; }
 .cl-copia__texto .cl-nota .cl-g { color: var(--ink); }
+
+/* ---------- Blog (posts do site do cliente) ---------- */
+.cl-bloco__cab:has(> .cl-btn) { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm); }
+.cl-posts { list-style: none; margin: 0; padding: 0; }
+.cl-post { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); }
+.cl-post + .cl-post { border-top: var(--hair) solid var(--line); }
+.cl-post__capa { width: 72px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--nv-claro); display: block; }
+.cl-post__tit { margin: 0; font-weight: var(--w-semi); overflow-wrap: anywhere; }
+.cl-post__meta { margin: var(--sp-3xs) 0 0; font-size: var(--t-small); color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2xs); }
+.cl-post__estado { font-weight: var(--w-semi); color: var(--ink-2); background: var(--nv-claro); border-radius: 99px; padding: 2px 10px; }
+.cl-post__estado--ar { color: var(--brand-ink); background: var(--brand); }
+.cl-post__acoes { display: flex; flex-wrap: wrap; gap: var(--sp-2xs); justify-content: flex-end; }
+@media (max-width: 620px) { .cl-post { grid-template-columns: 56px minmax(0, 1fr); } .cl-post__capa { width: 56px; } .cl-post__acoes { grid-column: 1 / -1; justify-content: flex-start; } }
+
+.cl-blog-form { display: grid; gap: var(--sp-sm); padding: var(--sp-md); }
+.cl-blog-form__tit { margin: 0; font-size: 1.125rem; }
+.cl-blog-form__ajuda { font-weight: var(--w-regular, 400); color: var(--muted); }
+.cl-campo select, .cl-campo textarea { width: 100%; padding: var(--sp-xs) var(--sp-sm); border: var(--hair) solid transparent; border-radius: 16px; font: inherit; font-size: 1rem; font-weight: var(--w-regular, 400); background: var(--nv-claro); color: var(--ink); }
+.cl-campo select { min-height: 3.25rem; border-radius: 99px; }
+.cl-campo textarea { resize: vertical; line-height: 1.55; min-height: 14rem; }
+.cl-campo select:focus, .cl-campo textarea:focus { background: var(--bg); border-color: var(--nv-tinta); outline: none; }
+.cl-blog-form__acoes { display: flex; flex-wrap: wrap; gap: var(--sp-2xs); }
+.cl-fotos { list-style: none; margin: var(--sp-2xs) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp-2xs); }
+.cl-fotos:empty { display: none; }
+.cl-foto { position: relative; }
+.cl-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.cl-foto__capa { position: absolute; left: 8px; top: 8px; font-size: var(--t-eyebrow); font-weight: var(--w-semi); color: var(--brand-ink); background: var(--brand); border-radius: 99px; padding: 2px 8px; }
+.cl-foto__acoes { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; }
+.cl-foto__acoes button { min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 99px; background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-eyebrow); font-weight: var(--w-semi); cursor: pointer; }
+.cl-fotos__add { justify-self: start; cursor: pointer; }
+.cl-blog-aviso { margin: var(--sp-sm) var(--sp-md) 0; }
