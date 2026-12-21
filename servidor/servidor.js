@@ -1005,6 +1005,19 @@ const servidor = http.createServer(async (req, res) => {
         const d = (await crm.listar()).find((x) => x.id === a.crm)?.documentos?.find((x) => x.id === doc[1] && (x.visivel || a.previa));
         return d ? servirDoc(res, a.crm, d) : texto(res, 'Documento não encontrado.', 404);
       }
+      /* Post do blog (o cliente, ou o Samuel vendo o painel dele): multipart, campo "dados" (JSON) e as fotos novas
+         em "foto" (várias, na ordem). Publicar ou tirar do ar é o mesmo envio. */
+      if (rota === 'blog' && req.method === 'POST') {
+        if (!blog.temBlog(a.site)) return json(res, { erro: 'O blog não está ligado neste painel.' }, 400);
+        let corpo;
+        try { corpo = await lerCorpo(req, 13 * blog.LIMITE_FOTO); }
+        catch (e) { return json(res, { erro: 'As fotos passam do limite. Mande menos fotos por vez.' }, 413); }
+        const form = lerMultipart(corpo, req.headers['content-type']);
+        let dado;
+        try { dado = JSON.parse(form?.campos?.dados || ''); } catch { return json(res, { erro: 'Envio inválido.' }, 400); }
+        try { return json(res, await blog.salvar(a.site, dado, form.lista.filter((f) => f.campo === 'foto'))); }
+        catch (e) { return json(res, { erro: e.message }, 400); }
+      }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
       // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.
       /* Áudio do ajuste: chega o WAV, volta só o texto. O áudio não fica
@@ -1051,19 +1064,6 @@ const servidor = http.createServer(async (req, res) => {
           push.avisar({ titulo: entrega.estado === 'aprovada' ? '✅ Entrega aprovada' : '✏️ Ajustes pedidos', texto: `${cliente.nome}: ${entrega.titulo}`.slice(0, 300), url: `/admin/crm/cliente/#${cliente.id}` }).catch(() => {});
           return json(res, { ok: true });
         } catch (e) { return json(res, { erro: e.message }, 400); }
-      }
-      /* Post do blog: multipart, campo "dados" (JSON) e as fotos novas
-         em "foto" (várias, na ordem). Publicar ou tirar do ar é o mesmo envio. */
-      if (rota === 'blog' && req.method === 'POST') {
-        if (!blog.temBlog(a.site)) return json(res, { erro: 'O blog não está ligado neste painel.' }, 400);
-        let corpo;
-        try { corpo = await lerCorpo(req, 13 * blog.LIMITE_FOTO); }
-        catch (e) { return json(res, { erro: 'As fotos passam do limite. Mande menos fotos por vez.' }, 413); }
-        const form = lerMultipart(corpo, req.headers['content-type']);
-        let dado;
-        try { dado = JSON.parse(form?.campos?.dados || ''); } catch { return json(res, { erro: 'Envio inválido.' }, 400); }
-        try { return json(res, await blog.salvar(a.site, dado, form.lista.filter((f) => f.campo === 'foto'))); }
-        catch (e) { return json(res, { erro: e.message }, 400); }
       }
       if (rota.startsWith('push/') && !a.site) return json(res, { erro: 'Os avisos são dos pedidos do site, que ainda não está ligado a este painel.' }, 400);
       /* Notificações no celular do cliente (Web Push, só do site dele). */

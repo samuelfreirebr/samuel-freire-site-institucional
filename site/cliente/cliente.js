@@ -10,7 +10,7 @@
 import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
 import { iniciarTour, abrirTour } from './tour.js?v=20261213c';
-import { blogHtml, ligarBlog } from './blog.js?v=20261221a';
+import { blogHtml, ligarBlog } from './blog.js?v=20261221b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -301,7 +301,7 @@ function render(d) {
       ? leads.map(leadHtml).join('')
       : `<li class="cl-vazio">${dias === 'max' ? 'Nenhum pedido ainda.' : `Nenhum pedido nos últimos ${dias} dias.`} Os pedidos de orçamento do seu site aparecem aqui.</li>`}</ul>
   </section>`;
-  const blog = d.blog ? blogHtml(d.blog, verSite || d.blog.site, Boolean(comoSamuel)) : '';
+  const blog = d.blog ? blogHtml(d.blog, verSite || d.blog.site, false) : '';
   $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos + blog });
 }
 

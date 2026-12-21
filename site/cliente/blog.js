@@ -101,7 +101,7 @@ async function enviar(form, publicar) {
   fotosNovas.forEach((f) => fd.append('foto', f.arquivo, f.arquivo.name));
   botoes.forEach((b) => { b.disabled = true; });
   try {
-    const r = await fetch('/cliente/api/blog', { method: 'POST', body: fd });
+    const r = await fetch('/cliente/api/blog' + location.search, { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não consegui salvar. Tente de novo.');
     fecharEditor();
