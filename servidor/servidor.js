@@ -1018,6 +1018,11 @@ const servidor = http.createServer(async (req, res) => {
         try { return json(res, await blog.salvar(a.site, dado, form.lista.filter((f) => f.campo === 'foto'))); }
         catch (e) { return json(res, { erro: e.message }, 400); }
       }
+      const bm = rota.match(/^blog\/([a-f0-9]{10})\/(publicar|tirar|apagar)$/);
+      if (bm && req.method === 'POST') {
+        try { return json(res, await blog.mudar(a.site, bm[1], bm[2])); }
+        catch (e) { return json(res, { erro: e.message }, 400); }
+      }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
       // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.
       /* Áudio do ajuste: chega o WAV, volta só o texto. O áudio não fica

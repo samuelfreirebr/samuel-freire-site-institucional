@@ -27,6 +27,7 @@ const PASTA = path.join(RAIZ_DADOS, 'blog');
 const BASE = (process.env.URL_PUBLICA || 'https://links.samuelfreire.com.br').replace(/\/$/, '');
 export const LIMITE_FOTO = 15 * 1024 * 1024;   // 15 MB por foto (celular manda grande)
 const MAX_FOTOS = 12;
+const MIN_TEXTO = 300;   // letras: menos que isso o Google trata como página vazia
 const FOTO_OK = /^image\/(jpeg|png|webp)$/;
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -51,8 +52,8 @@ const paraSlug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 
 export async function listar(site) {
   if (!temBlog(site)) return null;
-  const posts = await lerPosts(site);
-  return { site, temas: temas(site), url: SITES[site].url, posts: posts.sort((a, b) => (b.publicadoEm || b.criadoEm).localeCompare(a.publicadoEm || a.criadoEm)) };
+  const posts = (await lerPosts(site)).filter((p) => !p.apagado);
+  return { site, temas: temas(site), url: SITES[site].url, minimoTexto: MIN_TEXTO, imediato: Boolean(process.env.GITHUB_TOKEN_BLOG), posts: posts.sort((a, b) => (b.publicadoEm || b.criadoEm).localeCompare(a.publicadoEm || a.criadoEm)) };
 }
 
 /* Para o robô do site: os publicados, com o endereço completo das fotos,
@@ -65,6 +66,49 @@ export async function publicados(site) {
     publicadoEm: p.publicadoEm, atualizadoEm: p.atualizadoEm,
     fotos: p.fotos.map((f) => `${BASE}/b/${site}/img/${f}`),
   })) };
+}
+
+// O que ainda falta para o post poder ir ao ar (vazio = pronto).
+function falta(p) {
+  return [
+    !p.titulo && 'o título',
+    p.texto.length < MIN_TEXTO && `mais ${MIN_TEXTO - p.texto.length} letras no texto`,
+    !p.fotos.length && 'pelo menos uma foto',
+  ].filter(Boolean);
+}
+
+function irAoAr(p, posts) {
+  const f = falta(p);
+  if (f.length) throw new Error('Para publicar, falta: ' + f.join(', ') + '.');
+  if (!p.slug) {
+    const usados = new Set(posts.map((x) => x.slug).filter(Boolean));
+    let s = paraSlug(p.titulo), i = 2;
+    while (usados.has(s)) s = `${paraSlug(p.titulo)}-${i++}`;
+    p.slug = s;   // o endereço não muda mais, nem se o título mudar
+  }
+  if (!p.publicadoEm) p.publicadoEm = new Date().toISOString();
+  p.publicado = true;
+}
+
+/* Botões da lista: publicar, tirar do ar (volta a rascunho) e apagar.
+   Apagar some do painel e tira do site, mas o post fica guardado no
+   arquivo (marcado como apagado), para dar para recuperar se foi engano. */
+export function mudar(site, id, acao) {
+  return naFila(async () => {
+    if (!temBlog(site)) throw new Error('O blog não está ligado neste painel.');
+    const posts = await lerPosts(site);
+    const p = posts.find((x) => x.id === id && !x.apagado);
+    if (!p) throw new Error('Post não encontrado.');
+    const estavaNoAr = p.publicado;
+    if (acao === 'publicar') irAoAr(p, posts);
+    else if (acao === 'tirar') p.publicado = false;
+    else if (acao === 'apagar') { p.publicado = false; p.apagado = true; p.apagadoEm = new Date().toISOString(); }
+    else throw new Error('Ação inválida.');
+    p.atualizadoEm = new Date().toISOString();
+    await gravarPosts(site, posts);
+    if (estavaNoAr || p.publicado) avisarGithub(site);
+    return p;
+  });
 }
 
 export function caminhoFoto(site, nome) {
@@ -81,6 +125,7 @@ export function salvar(site, dado, fotos) {
     const posts = await lerPosts(site);
     const antigo = dado.id ? posts.find((p) => p.id === dado.id) : null;
     if (dado.id && !antigo) throw new Error('Post não encontrado.');
+    if (antigo?.apagado) throw new Error('Este post foi apagado.');
     const p = antigo || { id: randomBytes(5).toString('hex'), criadoEm: new Date().toISOString(), fotos: [], publicado: false };
     p.titulo = corte(dado.titulo, 140);
     p.subtitulo = corte(dado.subtitulo, 300);
@@ -104,19 +149,9 @@ export function salvar(site, dado, fotos) {
     }
     p.fotos = [...manter, ...gravadas];   // a foto tirada da lista fica no disco: nada é apagado
 
-    if (dado.publicar) {
-      if (p.texto.length < 300) throw new Error('O texto está curto demais para ir ao ar. Escreva pelo menos uns 3 parágrafos: o Google não mostra página quase vazia.');
-      if (!p.fotos.length) throw new Error('Coloque pelo menos uma foto. A primeira vira a capa.');
-      if (!p.slug) {
-        const usados = new Set(posts.map((x) => x.slug).filter(Boolean));
-        let s = paraSlug(p.titulo), i = 2;
-        while (usados.has(s)) s = `${paraSlug(p.titulo)}-${i++}`;
-        p.slug = s;   // o endereço não muda mais, nem se o título mudar
-      }
-      if (!p.publicadoEm) p.publicadoEm = new Date().toISOString();
-    }
     const mudouNoAr = p.publicado || Boolean(dado.publicar);
-    p.publicado = Boolean(dado.publicar);
+    if (dado.publicar) irAoAr(p, posts);
+    else p.publicado = false;
     p.atualizadoEm = new Date().toISOString();
     if (!antigo) posts.push(p);
     await gravarPosts(site, posts);
@@ -126,7 +161,7 @@ export function salvar(site, dado, fotos) {
 }
 
 /* Avisa o robô do site para montar de novo. Sem a chave, o robô roda
-   sozinho de hora em hora e o post entra na próxima rodada. */
+   sozinho a cada 6 horas e o post entra na próxima rodada. */
 async function avisarGithub(site) {
   const chave = process.env.GITHUB_TOKEN_BLOG;
   if (!chave) return;

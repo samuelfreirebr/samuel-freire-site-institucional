@@ -951,3 +951,7 @@ body.cl-revisando .cl-rel { max-width: 1180px; }
 .cl-foto__acoes button { min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 99px; background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-eyebrow); font-weight: var(--w-semi); cursor: pointer; }
 .cl-fotos__add { justify-self: start; cursor: pointer; }
 .cl-blog-aviso { margin: var(--sp-sm) var(--sp-md) 0; }
+.cl-blog-form__falta { margin: 0; font-size: var(--t-small); color: var(--ink-2); background: var(--nv-claro); border-radius: 12px; padding: var(--sp-xs) var(--sp-sm); }
+.cl-blog-form__falta--ok { color: var(--brand-ink); background: var(--brand); }
+.cl-btn--perigo { color: var(--brand); }
+.cl-blog-form .cl-btn:disabled { opacity: .45; cursor: not-allowed; }
