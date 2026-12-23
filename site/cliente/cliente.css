@@ -961,3 +961,5 @@ body.cl-revisando .cl-rel { max-width: 1180px; }
 .cl-ct-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2xs); }
 .cl-campo textarea.cl-ct-curto { min-height: 6rem; }
 @media (max-width: 620px) { .cl-post--sem-capa { grid-template-columns: minmax(0, 1fr); } }
+.cl-ct-audio { display: grid; gap: var(--sp-xs); }
+.cl-ct-audio summary { cursor: pointer; font-weight: var(--w-semi); }

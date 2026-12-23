@@ -990,7 +990,10 @@ const servidor = http.createServer(async (req, res) => {
       const verSite = url.searchParams.get('site'), verCrm = url.searchParams.get('crm');
       let a;
       if (verSite || verCrm) {
-        if (!liberado(req)) return json(res, { erro: 'Entre no painel para ver o painel do cliente.' }, 401);
+        if (!liberado(req)) {
+          if (!req.headers['x-token']) return json(res, { erro: 'Entre no painel para ver o painel do cliente.' }, 401);
+          if (!chaveDoClaude(req, res)) return;
+        }
         a = { site: verSite || '', crm: verCrm || '', email: '', previa: true };
       } else {
         a = await clientes.sessao(req);
@@ -1029,11 +1032,17 @@ const servidor = http.createServer(async (req, res) => {
       if (rota === 'contratos/modelo' && req.method === 'PUT') {
         const dado = await lerJson(req, res, 200000);
         if (dado === undefined) return;
-        try { return json(res, await contratosCliente.salvarModelo(a.site, dado.texto)); }
+        try { return json(res, await contratosCliente.salvarModelo(a.site, dado)); }
         catch (e) { return json(res, { erro: e.message }, 400); }
       }
+      if (rota === 'contratos/transcricao' && req.method === 'POST') {
+        const dado = await lerJson(req, res, 200000);
+        if (dado === undefined) return;
+        try { return json(res, await contratosCliente.lerTranscricao(a.site, dado)); }
+        catch (e) { console.error('[contrato-ia]', e.message); return json(res, { erro: e.message }, 400); }
+      }
       if (rota === 'contratos' && req.method === 'POST') {
-        const dado = await lerJson(req, res, 50000);
+        const dado = await lerJson(req, res, 250000);
         if (dado === undefined) return;
         try { return json(res, await contratosCliente.salvar(a.site, dado)); }
         catch (e) { return json(res, { erro: e.message }, 400); }

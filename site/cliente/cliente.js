@@ -11,7 +11,7 @@ import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
 import { iniciarTour, abrirTour } from './tour.js?v=20261213c';
 import { blogHtml, ligarBlog } from './blog.js?v=20261221c';
-import { contratosHtml, ligarContratos } from './contratos.js?v=20261223b';
+import { contratosHtml, ligarContratos } from './contratos.js?v=20261223c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
