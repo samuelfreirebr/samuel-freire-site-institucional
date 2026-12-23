@@ -62,6 +62,7 @@ import * as push from './push.js';
 import * as metricas from './metricas.js';
 import * as clientes from './clientes.js';
 import * as blog from './blog.js';
+import * as contratosCliente from './contratos-cliente.js';
 import * as relatorios from './relatorios.js';
 import * as lembretes from './lembretes.js';
 
@@ -997,7 +998,7 @@ const servidor = http.createServer(async (req, res) => {
       }
       if (rota === 'painel' && req.method === 'GET') {
         const d = await clientes.painel(a, url.searchParams.get('dias'));
-        return d ? json(res, { ...d, blog: a.site ? await blog.listar(a.site) : null, transcricao: temChaveAudio() }) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
+        return d ? json(res, { ...d, blog: a.site ? await blog.listar(a.site) : null, contratos: a.site ? await contratosCliente.listar(a.site) : null, transcricao: temChaveAudio() }) : json(res, { erro: 'Nada para mostrar neste painel.' }, 404);
       }
       // Documento que o Samuel liberou para o cliente ver.
       const doc = rota.match(/^documento\/([a-z0-9]{1,20})$/);
@@ -1022,6 +1023,27 @@ const servidor = http.createServer(async (req, res) => {
       if (bm && req.method === 'POST') {
         try { return json(res, await blog.mudar(a.site, bm[1], bm[2])); }
         catch (e) { return json(res, { erro: e.message }, 400); }
+      }
+      /* Contratos do cliente (ele, ou o Samuel vendo o painel dele): o modelo,
+         cada contrato preenchido e a página para salvar em PDF. */
+      if (rota === 'contratos/modelo' && req.method === 'PUT') {
+        const dado = await lerJson(req, res, 200000);
+        if (dado === undefined) return;
+        try { return json(res, await contratosCliente.salvarModelo(a.site, dado.texto)); }
+        catch (e) { return json(res, { erro: e.message }, 400); }
+      }
+      if (rota === 'contratos' && req.method === 'POST') {
+        const dado = await lerJson(req, res, 50000);
+        if (dado === undefined) return;
+        try { return json(res, await contratosCliente.salvar(a.site, dado)); }
+        catch (e) { return json(res, { erro: e.message }, 400); }
+      }
+      const cp = rota.match(/^contratos\/([a-f0-9]{10})\/pdf$/);
+      if (cp && req.method === 'GET') {
+        const c = contratosCliente.temContrato(a.site) ? await contratosCliente.lerContrato(a.site, cp[1]) : null;
+        if (!c) return texto(res, 'Contrato não encontrado.', 404);
+        const html = renderizarContrato(c.texto, { titulo: 'Contract ' + c.campos.CLIENT_NAME, marca: contratosCliente.empresa(a.site), imprimir: url.searchParams.get('imprimir') === '1' });
+        return enviarCorpo(res, 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }, html);
       }
       if (verSite || verCrm) return json(res, { erro: 'Só leitura.' }, 403);
       // O cliente responde uma entrega: aprovada, ou ajustes com o que mudar.

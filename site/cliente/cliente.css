@@ -955,3 +955,9 @@ body.cl-revisando .cl-rel { max-width: 1180px; }
 .cl-blog-form__falta--ok { color: var(--brand-ink); background: var(--brand); }
 .cl-btn--perigo { color: var(--brand); }
 .cl-blog-form .cl-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Contratos: mesma lista e formulário do Blog, sem a foto na linha. */
+.cl-post--sem-capa { grid-template-columns: minmax(0, 1fr) auto; }
+.cl-ct-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2xs); }
+.cl-campo textarea.cl-ct-curto { min-height: 6rem; }
+@media (max-width: 620px) { .cl-post--sem-capa { grid-template-columns: minmax(0, 1fr); } }

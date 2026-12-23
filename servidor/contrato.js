@@ -306,7 +306,8 @@ export async function gerarContrato({ proposta, transcricao, modelo, respostas, 
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const comLacunas = (t) => esc(t).replace(/\[PREENCHER[^\]]*\]/g, '<mark>$&</mark>');
 
-export function renderizarContrato(texto, { titulo = 'Contrato', imprimir = false, cliente = '', data = '' } = {}) {
+// `marca`: nome no topo (contrato do painel do cliente leva o nome da empresa dele).
+export function renderizarContrato(texto, { titulo = 'Contrato', imprimir = false, cliente = '', data = '', marca = '' } = {}) {
   const linhas = String(texto || '').split('\n');
   const iTitulo = linhas.findIndex((l) => l.trim());
   const cabecalho = linhas[iTitulo] ? linhas[iTitulo].trim() : titulo;
@@ -321,14 +322,14 @@ export function renderizarContrato(texto, { titulo = 'Contrato', imprimir = fals
     const t = linhas[i].trim();
     if (!t) continue;
     if (/^\d+\.\s+[^a-zà-ú]+$/.test(t)) { blocos.push({ tipo: 'secao', texto: t }); continue; }
-    if (/^(CONTRATANTE|CONTRATADA|PROJETO ÚNICO)$/.test(t)) {
+    if (/^(CONTRATANTE|CONTRATADA|CLIENT|CONTRACTOR|PROJETO ÚNICO)$/.test(t)) {
       const ficha = { tipo: 'ficha', rotulo: t, linhas: [], assina: false };
       while (i + 1 < linhas.length) {
         const p = linhas[i + 1].trim();
         if (!p) break;   // linha em branco fecha a ficha
         // Cláusula tem espaço depois do ponto ("1. OBJETO", "1.1. A ...").
         // Sem o espaço, "12.345.678/0001-90" cortava a ficha no CNPJ.
-        if (/^(CONTRATANTE|CONTRATADA|PROJETO ÚNICO)$/.test(p) || /^\d+(\.\d+)?\.\s/.test(p)) break;
+        if (/^(CONTRATANTE|CONTRATADA|CLIENT|CONTRACTOR|PROJETO ÚNICO)$/.test(p) || /^\d+(\.\d+)?\.\s/.test(p)) break;
         if (/^_{5,}$/.test(p)) { ficha.assina = true; i++; continue; }
         ficha.linhas.push(p); i++;
       }
@@ -399,8 +400,8 @@ export function renderizarContrato(texto, { titulo = 'Contrato', imprimir = fals
 
 <main class="ct-folha">
   <header class="ct-cab">
-    <p class="ct-marca">Samuel<em>Freire</em></p>
-    <p class="ct-cab__tag">Contrato de prestação de serviços</p>
+    <p class="ct-marca">${marca ? esc(marca) : 'Samuel<em>Freire</em>'}</p>
+    <p class="ct-cab__tag">${marca ? 'Contract' : 'Contrato de prestação de serviços'}</p>
   </header>
 
   <h1>${esc(cabecalho)}</h1>

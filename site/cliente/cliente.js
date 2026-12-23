@@ -11,6 +11,7 @@ import { relatorio } from './relatorio.js?v=20261124b';
 import { resumoDoProjeto, linhaDoTempo, listaDeEtapas } from './projeto.js?v=20261213b';
 import { iniciarTour, abrirTour } from './tour.js?v=20261213c';
 import { blogHtml, ligarBlog } from './blog.js?v=20261221c';
+import { contratosHtml, ligarContratos } from './contratos.js?v=20261223b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -263,6 +264,7 @@ function render(d) {
     d.site && ['#numeros', 'numeros', 'Números do site'],
     d.site && ['#pedidos', 'pedidos', 'Pedidos'],
     d.blog && ['#blog', 'editar', 'Blog'],
+    d.contratos && ['#contratos', 'doc', 'Contratos'],
     temProjeto && ['#tour', 'ajuda', 'Como funciona'],
   ].filter(Boolean);
   $('#menu').innerHTML = itens.map(([href, icone, nome], i) => `<a class="cl-item" href="${href}"${i ? '' : ' aria-current="true"'}>${ico(icone)}<span>${nome}</span></a>`).join('');
@@ -302,7 +304,7 @@ function render(d) {
       : `<li class="cl-vazio">${dias === 'max' ? 'Nenhum pedido ainda.' : `Nenhum pedido nos últimos ${dias} dias.`} Os pedidos de orçamento do seu site aparecem aqui.</li>`}</ul>
   </section>`;
   const blog = d.blog ? blogHtml(d.blog, verSite || d.blog.site, false) : '';
-  $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos + blog });
+  $('#relatorio').innerHTML = antes + `<div id="numeros"></div>` + relatorio(d, { lingua: 'pt', comparar: dias !== 'max', depois: pedidos + blog + (d.contratos ? contratosHtml(d.contratos) : '') });
 }
 
 async function carregar() {
@@ -332,7 +334,8 @@ $('#form-entrar').addEventListener('submit', async (e) => {
 });
 
 ligarBlog($('#relatorio'), async (msg) => { await carregar(); document.querySelector('#blog')?.scrollIntoView({ block: 'start' }); if (msg) mostrarAviso(msg); });
-function mostrarAviso(msg) { const p = document.createElement('p'); p.className = 'cl-dica cl-blog-aviso'; p.textContent = msg; document.querySelector('#blog .cl-bloco__cab')?.after(p); setTimeout(() => p.remove(), 8000); }
+function mostrarAviso(msg, secao = '#blog') { const p = document.createElement('p'); p.className = 'cl-dica cl-blog-aviso'; p.textContent = msg; document.querySelector(secao + ' .cl-bloco__cab')?.after(p); setTimeout(() => p.remove(), 8000); }
+ligarContratos($('#relatorio'), async (msg) => { await carregar(); document.querySelector('#contratos')?.scrollIntoView({ block: 'start' }); if (msg) mostrarAviso(msg, '#contratos'); });
 
 $('#sair').addEventListener('click', async () => { await api('sair', { method: 'POST' }).catch(() => {}); mostrar('entrar'); });
 
