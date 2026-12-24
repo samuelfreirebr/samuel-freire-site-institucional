@@ -62,6 +62,7 @@ export async function cotacoes() {
 async function conferir() {
   const e = await lerEstado();
   const agora = Date.now();
+  const primeira = !Object.keys(e.historico).length;
   for (const { moeda, valor, pct } of await cotacoes()) {
     let h = e.historico[moeda];
     if (!h?.length) {   // 1º uso: puxa os 30 dias da própria API para já comparar
@@ -78,6 +79,7 @@ async function conferir() {
     e.historico[moeda] = h;
   }
   await gravar(e);
+  if (primeira) await teste();   // 1ª checagem no ar: confirma no celular que ligou
 }
 
 /* Aviso de teste com os valores de agora. */
