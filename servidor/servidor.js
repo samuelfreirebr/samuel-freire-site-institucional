@@ -65,6 +65,7 @@ import * as blog from './blog.js';
 import * as contratosCliente from './contratos-cliente.js';
 import * as relatorios from './relatorios.js';
 import * as lembretes from './lembretes.js';
+import * as cambio from './cambio.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 // A pasta site/ ao lado desta. No container, copiada para /app/site.
@@ -441,6 +442,7 @@ async function api(req, res, url) {
     catch (e) { return json(res, { erro: e.message }, 400); }
   }
   if (rota === 'push/teste' && req.method === 'POST') return json(res, await push.avisar({ titulo: 'Avisos ligados', texto: 'Propostas e briefings do painel vão chegar aqui.', url: '/admin/' }));
+  if (rota === 'cambio/teste' && req.method === 'POST') return json(res, await cambio.teste());
 
   /* --- métricas dos sites dos clientes --- */
   if (rota === 'metricas') {
@@ -1382,6 +1384,7 @@ if (plantadas.length) console.log('propostas instaladas:', plantadas.join(', '))
 
 servidor.listen(PORTA, () => {
   relatorios.ligar();
+  cambio.iniciar();   // alerta do dólar e do euro no celular (servidor/cambio.js)
   // lembretes.iniciar();   // desligado em 17/12/2026 a pedido do Samuel (lista das 8h e das 14h no celular)
   console.log(`site em http://localhost:${PORTA}`);
   console.log(`arquivos:  ${SITE}`);
