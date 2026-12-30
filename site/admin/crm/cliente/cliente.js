@@ -58,6 +58,7 @@ function desenharCabecalho() {
   $('#whats').hidden = !zap;
   if (zap) $('#whats').href = zap;
   $('#ver-cliente').href = `/cliente/?crm=${c.id}`;
+  $('#relatorio').href = `/admin/relatorio/${c.id}`;
   $('#servico').textContent = [c.servico || 'Sem serviço na ficha', c.contato].filter(Boolean).join(' · ');
   $('#etapa').value = c.etapa;
   $('#ficha').dataset.etapa = c.etapa;

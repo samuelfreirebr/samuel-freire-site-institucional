@@ -1,0 +1,64 @@
+/* ============================================================
+   Relatório quinzenal do cliente. Usa a folha A4 da fatura
+   (fatura.css) e acrescenta só as listas, os números do site e
+   a caixa "só para você", que não sai na impressão.
+   ============================================================ */
+
+.rel-cab { grid-template-columns: 1fr auto; }
+
+.rel-bloco { padding-block: var(--sp-md); border-bottom: var(--hair) solid var(--line); }
+.rel-duas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-lg); border-bottom: var(--hair) solid var(--line); }
+.rel-duas .rel-bloco { border-bottom: 0; }
+
+.rel-lista { margin-top: 12px; list-style: none; padding: 0; display: grid; gap: 8px; }
+.rel-lista li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding-bottom: 8px; border-bottom: var(--hair) solid var(--line);
+  font-size: 10.5pt; font-weight: var(--w-semi); line-height: 1.35;
+}
+.rel-lista li:last-child { border-bottom: 0; padding-bottom: 0; }
+.rel-proj { font-size: 8pt; font-weight: 400; color: var(--muted); }
+.rel-nota { margin-left: auto; font-size: 7.5pt; font-weight: var(--w-semi); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.rel-nota--voce { color: var(--brand); }
+.rel-vazio { margin-top: 10px; font-size: 9pt; color: var(--muted); }
+
+.rel-nums { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-md); }
+.rel-num__v { font-size: 26pt; font-weight: var(--w-black); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.rel-num__r { margin-top: 6px; font-size: 9pt; font-weight: var(--w-semi); }
+.rel-num__a { margin-top: 2px; font-size: 8pt; color: var(--muted); }
+.rel-nums--miudo { padding-top: var(--sp-sm); border-top: var(--hair) solid var(--line); }
+.rel-nums--miudo .rel-num__v { font-size: 14pt; }
+
+.rel-link { font-size: 10pt; font-weight: var(--w-semi); color: var(--ink-2); margin-right: auto; }
+
+/* ---------- só na tela ---------- */
+.rel-interno {
+  width: 210mm; margin: 0 auto var(--sp-xl);
+  padding: var(--sp-md) 16mm;
+  background: var(--bg); border: var(--hair) solid var(--line);
+  font-size: 10pt;
+}
+.rel-interno h2 { margin-top: 12px; font-size: 14pt; font-weight: var(--w-bold); letter-spacing: -.02em; }
+.rel-interno h3 { margin-top: var(--sp-md); font-size: 10pt; font-weight: var(--w-bold); }
+.rel-interno ul { margin-top: 6px; padding-left: 1.1em; color: var(--ink-2); }
+.rel-interno li + li { margin-top: 4px; }
+.rel-msg {
+  margin-top: 10px; padding: var(--sp-sm) var(--sp-md);
+  background: var(--bg-2); border-radius: var(--radius-img);
+  font: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.rel-analise { margin-top: 10px; color: var(--muted); }
+.rel-acoes { margin-top: var(--sp-sm); display: flex; flex-wrap: wrap; gap: var(--sp-xs); }
+.rel-acoes .btn { min-height: 2.75rem; padding: .6em 1.2em; font-size: 10pt; }
+.rel-aviso { margin-top: 8px; color: var(--brand); }
+.rel-dica { margin-top: var(--sp-md); font-size: 8.5pt; color: var(--muted); }
+
+@media (max-width: 830px) { .rel-interno { width: 100%; padding: var(--sp-md); border: 0; } }
+@media (max-width: 560px) {
+  .rel-duas, .rel-nums { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rel-nums { gap: var(--sp-sm); }
+}
+@media print {
+  .rel-interno, .rel-link { display: none !important; }
+  .rel-bloco, .rel-nums { break-inside: avoid; }
+}

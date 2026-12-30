@@ -64,6 +64,7 @@ import * as clientes from './clientes.js';
 import * as blog from './blog.js';
 import * as contratosCliente from './contratos-cliente.js';
 import * as relatorios from './relatorios.js';
+import * as relatorioCliente from './relatorio-cliente.js';
 import * as lembretes from './lembretes.js';
 import * as cambio from './cambio.js';
 
@@ -493,6 +494,19 @@ async function api(req, res, url) {
       try { return json(res, { acesso: await clientes.salvarAcesso(ma[1], dado) }); }
       catch (e) { return json(res, { erro: e.message }, 400); }
     }
+  }
+  /* Relatório quinzenal completo por cliente: lista, dados e texto pela IA (não envia nada). */
+  if (rota === 'relatorios-clientes' && req.method === 'GET') return json(res, { clientes: await relatorioCliente.listar() });
+  const mrc = rota.match(/^relatorio-cliente\/([a-z0-9-]+)$/);
+  if (mrc && req.method === 'GET') {
+    const r = await relatorioCliente.montar(mrc[1], Object.fromEntries(url.searchParams));
+    return r ? json(res, r) : json(res, { erro: 'Cliente não encontrado.' }, 404);
+  }
+  if (mrc && req.method === 'POST') {
+    const dado = await lerJson(req, res, 4096);
+    if (dado === undefined) return;
+    try { return json(res, await relatorioCliente.gerarTexto(mrc[1], dado || {})); }
+    catch (e) { return json(res, { erro: e.message }, 400); }
   }
   // Gera agora as mensagens do ciclo quinzenal (normalmente roda sozinho no dia 15 e no fim do mês).
   if (rota === 'metricas-ciclo' && req.method === 'POST') {
@@ -1152,6 +1166,15 @@ const servidor = http.createServer(async (req, res) => {
       if (/^\/admin(\/site|\/propostas|\/faturas|\/cofre|\/crm|\/metricas)?$/.test(caminho)) {
         res.writeHead(308, { location: caminho + '/' + url.search, 'cache-control': 'no-store' });
         return res.end();
+      }
+
+      /* Relatório quinzenal do cliente: página montada no servidor, com a mesma tranca. */
+      const mrel = caminho.match(/^\/admin\/relatorio\/([a-z0-9-]+)\/?$/);
+      if (mrel) {
+        if (!liberado(req)) { res.writeHead(302, { location: '/admin/entrar?voltar=' + encodeURIComponent(caminho + url.search), 'cache-control': 'no-store' }); return res.end(); }
+        const r = await relatorioCliente.montar(mrel[1], Object.fromEntries(url.searchParams));
+        if (!r) return texto(res, 'Cliente não encontrado.', 404);
+        return enviarCorpo(res, 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' }, relatorioCliente.renderizar(r));
       }
 
       const ehLogin = caminho === '/admin/entrar' || caminho === '/admin/entrar/';

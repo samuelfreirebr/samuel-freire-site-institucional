@@ -242,6 +242,7 @@ $('#relatorio').addEventListener('change', async (e) => {
 });
 $('#sincronizar').addEventListener('click', async () => { await carregar(); aviso('Dados atualizados.'); });
 $('#pdf').addEventListener('click', () => window.print());
+$('#completo').addEventListener('click', () => { const id = $('#site').value; if (id) window.open(`/admin/relatorio/${encodeURIComponent(id)}?lingua=${lingua}`, '_blank'); else aviso('Escolha um site primeiro.', 'erro'); });
 for (const [grupo, chave, fn] of [['#periodo', 'dias', (v) => { dias = Number(v); teste = ''; carregar(); }], ['#idioma', 'lingua', (v) => { lingua = v; render(); }]]) {
   $(grupo).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
